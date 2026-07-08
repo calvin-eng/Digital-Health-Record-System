@@ -13,5 +13,8 @@ data class LoginResponse(
 data class UserDto(
     @Json(name = "id") val id: Int,
     @Json(name = "name") val name: String,
-    @Json(name = "email") val email: String
+    @Json(name = "email") val email: String,
+    @Json(name = "role") val role: String = "parent",
+    @Json(name = "phone") val phone: String? = null,
+    @Json(name = "avatar_url") val avatarUrl: String? = null
 )

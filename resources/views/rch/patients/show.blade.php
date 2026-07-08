@@ -1,4 +1,6 @@
-<x-app-layout>
+<x-sidebar-layout>
+<x-slot:sidebarLinks>@include('partials.sidebar-rch')</x-slot:sidebarLinks>
+@section('page-title', 'Patient Details')
     <x-slot name="header">
         <div class="flex justify-between items-center">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">
@@ -36,7 +38,7 @@
                 <div class="flex justify-between items-center mb-4">
                     <h3 class="text-lg font-medium text-gray-900">Maternal Records</h3>
                     <a href="{{ route('rch.patients.records.create', $patient) }}"
-                       class="bg-blue-600 text-white px-3 py-1.5 rounded text-sm hover:bg-blue-700">+ Add Record</a>
+                       class="bg-blue-600 text-white px-3 py-1.5 rounded text-sm hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600">+ Add Record</a>
                 </div>
                 @forelse($patient->maternalRecords as $record)
                 <div class="border rounded p-4 mb-3 text-sm">
@@ -46,11 +48,11 @@
                             <span class="ml-2 px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-xs capitalize">{{ $record->visit_type }}</span>
                         </div>
                         <div class="space-x-2">
-                            <a href="{{ route('rch.patients.records.edit', [$patient, $record]) }}" class="text-yellow-600 hover:underline">Edit</a>
+                            <a href="{{ route('rch.patients.records.edit', [$patient, $record]) }}" class="text-yellow-600 hover:underline dark:text-yellow-400">Edit</a>
                             <form action="{{ route('rch.patients.records.destroy', [$patient, $record]) }}" method="POST" class="inline"
                                   onsubmit="return confirm('Delete this record?')">
                                 @csrf @method('DELETE')
-                                <button class="text-red-600 hover:underline">Delete</button>
+                                <button class="text-red-600 hover:underline dark:text-red-400">Delete</button>
                             </form>
                         </div>
                     </div>
@@ -74,27 +76,28 @@
                 <div class="flex justify-between items-center mb-4">
                     <h3 class="text-lg font-medium text-gray-900">Children</h3>
                     <a href="{{ route('rch.patients.children.create', $patient) }}"
-                       class="bg-blue-600 text-white px-3 py-1.5 rounded text-sm hover:bg-blue-700">+ Add Child</a>
+                       class="bg-blue-600 text-white px-3 py-1.5 rounded text-sm hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600">+ Add Child</a>
                 </div>
                 @forelse($patient->children as $child)
                 <div class="border rounded p-4 mb-3 text-sm">
                     <div class="flex justify-between items-start">
                         <div>
-                            <span class="font-medium">{{ $child->name }}</span>
+                            <a href="{{ route('rch.children.show', $child) }}" class="font-medium text-blue-600 hover:underline dark:text-blue-400">
+                                {{ $child->name }}
+                            </a>
                             <span class="ml-2 text-gray-500">{{ $child->dob->format('d M Y') }} ({{ $child->ageInMonths() }} months)</span>
                             <span class="ml-2 capitalize text-gray-500">{{ $child->gender }}</span>
                         </div>
                         <div class="space-x-2">
-                            <a href="{{ route('rch.children.vaccinations.create', $child) }}" class="text-green-600 hover:underline">+ Vaccine</a>
-                            <a href="{{ route('rch.patients.children.edit', [$patient, $child]) }}" class="text-yellow-600 hover:underline">Edit</a>
+                            <a href="{{ route('rch.patients.children.edit', [$patient, $child]) }}" class="text-yellow-600 hover:underline dark:text-yellow-400">Edit</a>
                             <form action="{{ route('rch.patients.children.destroy', [$patient, $child]) }}" method="POST" class="inline"
                                   onsubmit="return confirm('Delete this child record?')">
                                 @csrf @method('DELETE')
-                                <button class="text-red-600 hover:underline">Delete</button>
+                                <button class="text-red-600 hover:underline dark:text-red-400">Delete</button>
                             </form>
                         </div>
                     </div>
-                    {{-- Vaccinations --}}
+                    {{-- Vaccinations summary --}}
                     @if($child->vaccinations->count())
                     <div class="mt-3 ml-2">
                         <p class="text-xs font-medium text-gray-500 mb-1">Vaccinations:</p>
@@ -116,4 +119,4 @@
 
         </div>
     </div>
-</x-app-layout>
+</x-sidebar-layout>

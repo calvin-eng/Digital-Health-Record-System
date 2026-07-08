@@ -3,18 +3,25 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ParentPortalController;
+use App\Http\Controllers\Api\ChildController;
+use App\Http\Controllers\Api\ProfileController;
 
 Route::post('/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+    Route::post('/profile/picture', [ProfileController::class, 'uploadProfilePicture']);
 
     Route::middleware('role:parent')->group(function () {
         Route::get('/patient', [ParentPortalController::class, 'patient']);
         Route::get('/maternal-records', [ParentPortalController::class, 'maternalRecords']);
         Route::get('/children', [ParentPortalController::class, 'children']);
         Route::get('/children/{child}/vaccinations', [ParentPortalController::class, 'vaccinations']);
+        Route::get('/children/{child}/health-summary', [ChildController::class, 'healthSummary']);
+        Route::get('/children/{child}/pdf/summary', [ChildController::class, 'pdfSummary']);
+        Route::get('/children/{child}/pdf/vaccinations', [ChildController::class, 'pdfVaccinations']);
+        Route::get('/children/{child}/pdf/growth', [ChildController::class, 'pdfGrowth']);
         Route::get('/appointments', [ParentPortalController::class, 'appointments']);
         Route::get('/notifications', [ParentPortalController::class, 'notifications']);
         Route::post('/notifications/read', [ParentPortalController::class, 'markNotificationsRead']);

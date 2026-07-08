@@ -1,4 +1,6 @@
-<x-app-layout>
+<x-sidebar-layout>
+<x-slot:sidebarLinks>@include('partials.sidebar-rch')</x-slot:sidebarLinks>
+@section('page-title', 'Patients')
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">Patients</h2>
     </x-slot>
@@ -23,7 +25,7 @@
                             <td class="px-6 py-4 text-sm text-gray-600">{{ $patient->age() }} yrs</td>
                             <td class="px-6 py-4 text-sm text-gray-600">{{ $patient->phone ?? '—' }}</td>
                             <td class="px-6 py-4 text-sm">
-                                <a href="{{ route('rch.patients.show', $patient) }}" class="text-blue-600 hover:underline">View</a>
+                                <a href="{{ route('rch.patients.show', $patient) }}" class="text-blue-600 hover:underline dark:text-blue-400">View</a>
                             </td>
                         </tr>
                         @empty
@@ -37,4 +39,4 @@
             </div>
         </div>
     </div>
-</x-app-layout>
+</x-sidebar-layout>

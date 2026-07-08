@@ -10,7 +10,7 @@ class RoleMiddleware
 {
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        $user = auth()->user();
+        $user = $request->user();
 
         if (!$user || !in_array($user->role, $roles)) {
             if ($request->expectsJson()) {
@@ -24,6 +24,8 @@ class RoleMiddleware
                 abort(403, 'Account deactivated.');
             }
             auth()->logout();
+            $request->session()?->invalidate();
+            $request->session()?->regenerateToken();
             return redirect()->route('login')->withErrors(['email' => 'Your account has been deactivated.']);
         }
 

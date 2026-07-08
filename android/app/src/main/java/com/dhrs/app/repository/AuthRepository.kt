@@ -19,6 +19,11 @@ class AuthRepository(
             if (response.isSuccessful) {
                 val body = response.body()!!
                 tokenManager.saveToken(body.token)
+                tokenManager.saveRole(body.user.role)
+                tokenManager.saveUserInfo(body.user.name, body.user.email, body.user.phone)
+                if (body.user.avatarUrl != null) {
+                    tokenManager.saveAvatarUrl(body.user.avatarUrl!!)
+                }
                 cachedUser = body.user
                 Resource.Success(body.user)
             } else {
@@ -45,4 +50,24 @@ class AuthRepository(
     suspend fun isLoggedIn(): Boolean {
         return tokenManager.getToken() != null
     }
+
+    suspend fun getRole(): String? {
+        return tokenManager.getRole()
+    }
+
+    fun getRoleFlow() = tokenManager.roleFlow
+
+    fun getCachedUser(): UserDto? = cachedUser
+
+    suspend fun getAvatarUrl(): String? = tokenManager.getAvatarUrl()
+
+    suspend fun saveAvatarUrl(url: String) {
+        tokenManager.saveAvatarUrl(url)
+    }
+
+    suspend fun getUserName(): String? = tokenManager.getUserName()
+
+    suspend fun getUserEmail(): String? = tokenManager.getUserEmail()
+
+    suspend fun getUserPhone(): String? = tokenManager.getUserPhone()
 }

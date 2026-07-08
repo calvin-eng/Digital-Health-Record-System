@@ -1,9 +1,11 @@
-<x-app-layout>
+<x-sidebar-layout>
+    <x-slot:sidebarLinks>@include('partials.sidebar-secretary')</x-slot:sidebarLinks>
+    @section('page-title', 'Appointments')
     <x-slot name="header">
         <div class="flex justify-between items-center">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">Appointments</h2>
             <a href="{{ route('secretary.appointments.create') }}"
-               class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm hover:bg-blue-700">+ Book Appointment</a>
+               class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600">+ Book Appointment</a>
         </div>
     </x-slot>
     <div class="py-12">
@@ -40,10 +42,10 @@
                                 </span>
                             </td>
                             <td class="px-6 py-4 text-sm space-x-2">
-                                <a href="{{ route('secretary.appointments.edit', $appt) }}" class="text-yellow-600 hover:underline">Edit</a>
+                                <a href="{{ route('secretary.appointments.edit', $appt) }}" class="text-yellow-600 hover:underline dark:text-yellow-400">Edit</a>
                                 <form action="{{ route('secretary.appointments.destroy', $appt) }}" method="POST" class="inline" onsubmit="return confirm('Remove this appointment?')">
                                     @csrf @method('DELETE')
-                                    <button class="text-red-600 hover:underline">Delete</button>
+                                    <button class="text-red-600 hover:underline dark:text-red-400">Delete</button>
                                 </form>
                             </td>
                         </tr>
@@ -56,4 +58,4 @@
             </div>
         </div>
     </div>
-</x-app-layout>
+</x-sidebar-layout>

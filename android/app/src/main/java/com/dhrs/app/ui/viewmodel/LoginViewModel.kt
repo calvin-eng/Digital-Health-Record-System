@@ -15,7 +15,8 @@ data class LoginUiState(
     val password: String = "",
     val isLoading: Boolean = false,
     val error: String? = null,
-    val isLoggedIn: Boolean = false
+    val isLoggedIn: Boolean = false,
+    val role: String? = null
 )
 
 class LoginViewModel(
@@ -44,7 +45,11 @@ class LoginViewModel(
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             when (val result = authRepository.login(state.email, state.password)) {
                 is Resource.Success -> {
-                    _uiState.value = _uiState.value.copy(isLoading = false, isLoggedIn = true)
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        isLoggedIn = true,
+                        role = result.data.role
+                    )
                 }
                 is Resource.Error -> {
                     _uiState.value = _uiState.value.copy(isLoading = false, error = result.message)

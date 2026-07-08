@@ -1,4 +1,6 @@
-<x-app-layout>
+<x-sidebar-layout>
+    <x-slot:sidebarLinks>@include('partials.sidebar-admin')</x-slot:sidebarLinks>
+    @section('page-title', 'Unda Mtumiaji')
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">Create User Account</h2>
     </x-slot>
@@ -42,11 +44,11 @@
                         <input type="password" name="password_confirmation" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">
                     </div>
                     <div class="flex justify-end gap-3">
-                        <a href="{{ route('admin.users.index') }}" class="px-4 py-2 text-sm text-gray-600 bg-gray-100 rounded-md hover:bg-gray-200">Cancel</a>
-                        <button type="submit" class="px-4 py-2 text-sm text-white bg-blue-600 rounded-md hover:bg-blue-700">Create User</button>
+                        <a href="{{ route('admin.users.index') }}" class="px-4 py-2 text-sm text-gray-800 bg-gray-200 hover:bg-gray-300 rounded-md dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-gray-100">Cancel</a>
+                        <button type="submit" class="px-4 py-2 text-sm text-white bg-blue-600 hover:bg-blue-700 rounded-md dark:bg-blue-500 dark:hover:bg-blue-600">Create User</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
-</x-app-layout>
+</x-sidebar-layout>

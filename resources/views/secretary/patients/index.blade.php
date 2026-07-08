@@ -1,9 +1,11 @@
-<x-app-layout>
+<x-sidebar-layout>
+    <x-slot:sidebarLinks>@include('partials.sidebar-secretary')</x-slot:sidebarLinks>
+    @section('page-title', 'Patients')
     <x-slot name="header">
         <div class="flex justify-between items-center">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">Patients</h2>
             <a href="{{ route('secretary.patients.create') }}"
-               class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm hover:bg-blue-700">
+               class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600">
                 + Register Patient
             </a>
         </div>
@@ -39,12 +41,12 @@
                             <td class="px-6 py-4 text-sm text-gray-600 capitalize">{{ $patient->gender }}</td>
                             <td class="px-6 py-4 text-sm text-gray-600">{{ $patient->phone ?? '—' }}</td>
                             <td class="px-6 py-4 text-sm space-x-2">
-                                <a href="{{ route('secretary.patients.show', $patient) }}" class="text-blue-600 hover:underline">View</a>
-                                <a href="{{ route('secretary.patients.edit', $patient) }}" class="text-yellow-600 hover:underline">Edit</a>
+                                <a href="{{ route('secretary.patients.show', $patient) }}" class="text-blue-600 hover:underline dark:text-blue-400">View</a>
+                                <a href="{{ route('secretary.patients.edit', $patient) }}" class="text-yellow-600 hover:underline dark:text-yellow-400">Edit</a>
                                 <form action="{{ route('secretary.patients.destroy', $patient) }}" method="POST" class="inline"
                                       onsubmit="return confirm('Remove this patient?')">
                                     @csrf @method('DELETE')
-                                    <button class="text-red-600 hover:underline">Delete</button>
+                                    <button class="text-red-600 hover:underline dark:text-red-400">Delete</button>
                                 </form>
                             </td>
                         </tr>
@@ -59,4 +61,4 @@
             </div>
         </div>
     </div>
-</x-app-layout>
+</x-sidebar-layout>

@@ -3,10 +3,12 @@ package com.dhrs.app.data.remote
 import com.dhrs.app.data.local.TokenManager
 import com.dhrs.app.data.remote.api.AppointmentsApi
 import com.dhrs.app.data.remote.api.AuthApi
+import com.dhrs.app.data.remote.api.ChildHealthSummaryApi
 import com.dhrs.app.data.remote.api.ChildrenApi
 import com.dhrs.app.data.remote.api.MaternalRecordsApi
 import com.dhrs.app.data.remote.api.NotificationsApi
 import com.dhrs.app.data.remote.api.PatientApi
+import com.dhrs.app.data.remote.api.ProfileApi
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.runBlocking
@@ -55,6 +57,8 @@ class NetworkModule(private val tokenManager: TokenManager) {
     val patientApi: PatientApi = retrofit.create(PatientApi::class.java)
     val maternalRecordsApi: MaternalRecordsApi = retrofit.create(MaternalRecordsApi::class.java)
     val childrenApi: ChildrenApi = retrofit.create(ChildrenApi::class.java)
+    val childHealthSummaryApi: ChildHealthSummaryApi = retrofit.create(ChildHealthSummaryApi::class.java)
     val appointmentsApi: AppointmentsApi = retrofit.create(AppointmentsApi::class.java)
     val notificationsApi: NotificationsApi = retrofit.create(NotificationsApi::class.java)
+    val profileApi: ProfileApi = retrofit.create(ProfileApi::class.java)
 }

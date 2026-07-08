@@ -5,10 +5,26 @@ namespace App\Http\Controllers\Rch;
 use App\Http\Controllers\Controller;
 use App\Models\Patient;
 use App\Models\Child;
+use App\Services\ChildHealthSummaryService;
 use Illuminate\Http\Request;
 
 class ChildController extends Controller
 {
+    public function show(Child $child)
+    {
+        $child->load([
+            'vaccinations',
+            'childGrowthRecords',
+            'childVitaminRecords',
+            'childDewormingRecords',
+            'patient.user',
+        ]);
+
+        $summary = app(ChildHealthSummaryService::class)->forChild($child);
+
+        return view('rch.children.show', compact('child', 'summary'));
+    }
+
     public function create(Patient $patient)
     {
         return view('rch.children.create', compact('patient'));
@@ -18,7 +34,7 @@ class ChildController extends Controller
     {
         $validated = $request->validate([
             'name'            => 'required|string|max:255',
-            'dob'             => 'required|date|before:today',
+            'dob'             => 'required|date|before_or_equal:today',
             'gender'          => 'required|in:male,female',
             'birth_weight_kg' => 'nullable|numeric',
             'notes'           => 'nullable|string',
@@ -39,7 +55,7 @@ class ChildController extends Controller
     {
         $validated = $request->validate([
             'name'            => 'required|string|max:255',
-            'dob'             => 'required|date|before:today',
+            'dob'             => 'required|date|before_or_equal:today',
             'gender'          => 'required|in:male,female',
             'birth_weight_kg' => 'nullable|numeric',
             'notes'           => 'nullable|string',

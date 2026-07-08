@@ -10,15 +10,19 @@ class Vaccination extends Model
     use HasFactory;
 
     protected $fillable = [
-        'child_id', 'rch_user_id', 'vaccine_name',
+        'child_id', 'rch_user_id', 'vaccine_name', 'dose_number',
+        'scheduled_age_weeks', 'scheduled_age_months',
         'date_given', 'next_due', 'batch_number', 'notes',
     ];
 
     protected function casts(): array
     {
         return [
-            'date_given' => 'date',
-            'next_due'   => 'date',
+            'date_given'          => 'date',
+            'next_due'            => 'date',
+            'dose_number'         => 'integer',
+            'scheduled_age_weeks'  => 'integer',
+            'scheduled_age_months' => 'integer',
         ];
     }
 

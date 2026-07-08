@@ -4,7 +4,22 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,28 C54,28 42,16 30,28 C18,40 30,54 54,72 C78,54 90,40 78,28 C66,16 54,28 54,28Z" />
+    <group>
+        <!-- Mother head -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M54,32m-9,0a9,9 0,1 1,18 0a9,9 0,1 1,-18 0" />
+        <!-- Mother body -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M46,40 C44,52 40,58 36,64 C34,68 34,74 38,78 L70,78 C74,74 74,68 72,64 C68,58 64,52 62,40 Z" />
+        <!-- Child head -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M32,56m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0" />
+        <!-- Child body -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M32,62 C30,66 28,70 30,74 C32,76 36,76 38,74 C36,70 36,66 32,62 Z" />
+    </group>
 </vector>

@@ -1,4 +1,6 @@
-<x-app-layout>
+<x-sidebar-layout>
+    <x-slot:sidebarLinks>@include('partials.sidebar-admin')</x-slot:sidebarLinks>
+    @section('page-title', 'Hariri Mtumiaji')
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">Edit User — {{ $user->name }}</h2>
     </x-slot>
@@ -34,11 +36,11 @@
                         </select>
                     </div>
                     <div class="flex justify-end gap-3">
-                        <a href="{{ route('admin.users.index') }}" class="px-4 py-2 text-sm text-gray-600 bg-gray-100 rounded-md hover:bg-gray-200">Cancel</a>
-                        <button type="submit" class="px-4 py-2 text-sm text-white bg-blue-600 rounded-md hover:bg-blue-700">Update User</button>
+                        <a href="{{ route('admin.users.index') }}" class="px-4 py-2 text-sm text-gray-800 bg-gray-200 hover:bg-gray-300 rounded-md dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-gray-100">Cancel</a>
+                        <button type="submit" class="px-4 py-2 text-sm text-white bg-blue-600 hover:bg-blue-700 rounded-md dark:bg-blue-500 dark:hover:bg-blue-600">Update User</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
-</x-app-layout>
+</x-sidebar-layout>

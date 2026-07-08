@@ -1,4 +1,6 @@
-<x-app-layout>
+<x-sidebar-layout>
+<x-slot:sidebarLinks>@include('partials.sidebar-rch')</x-slot:sidebarLinks>
+@section('page-title', 'Add Vaccination')
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">Add Vaccination — {{ $child->name }}</h2>
     </x-slot>
@@ -34,11 +36,11 @@
                         <textarea name="notes" rows="2" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">{{ old('notes') }}</textarea>
                     </div>
                     <div class="flex justify-end gap-3">
-                        <a href="{{ route('rch.patients.show', $child->patient_id) }}" class="px-4 py-2 text-sm text-gray-600 bg-gray-100 rounded-md hover:bg-gray-200">Cancel</a>
-                        <button type="submit" class="px-4 py-2 text-sm text-white bg-green-600 rounded-md hover:bg-green-700">Record Vaccination</button>
+                        <a href="{{ route('rch.patients.show', $child->patient_id) }}" class="px-4 py-2 text-sm text-gray-800 bg-gray-200 hover:bg-gray-300 rounded-md dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-gray-100">Cancel</a>
+                        <button type="submit" class="px-4 py-2 text-sm text-white bg-green-600 hover:bg-green-700 rounded-md dark:bg-green-500 dark:hover:bg-green-600">Record Vaccination</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
-</x-app-layout>
+</x-sidebar-layout>

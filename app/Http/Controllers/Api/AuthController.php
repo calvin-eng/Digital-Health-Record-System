@@ -41,9 +41,12 @@ class AuthController extends Controller
         return response()->json([
             'token' => $token,
             'user'  => [
-                'id'    => $user->id,
-                'name'  => $user->name,
-                'email' => $user->email,
+                'id'         => $user->id,
+                'name'       => $user->name,
+                'email'      => $user->email,
+                'role'       => $user->role,
+                'phone'      => $user->phone,
+                'avatar_url' => $user->avatar ? url('storage/' . $user->avatar) : null,
             ],
         ]);
     }
@@ -56,6 +59,14 @@ class AuthController extends Controller
 
     public function me(Request $request)
     {
-        return response()->json($request->user());
+        $user = $request->user();
+        return response()->json([
+            'id'         => $user->id,
+            'name'       => $user->name,
+            'email'      => $user->email,
+            'role'       => $user->role,
+            'phone'      => $user->phone,
+            'avatar_url' => $user->avatar ? url('storage/' . $user->avatar) : null,
+        ]);
     }
 }

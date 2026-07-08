@@ -8,19 +8,24 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChildCare
 import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -28,16 +33,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dhrs.app.data.remote.dto.PatientResponse
+import com.dhrs.app.ui.theme.ClinicalCard
+import com.dhrs.app.ui.theme.DHRSAppBar
+import com.dhrs.app.ui.theme.MedicalBlue
 import com.dhrs.app.ui.viewmodel.HomeViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     onNavigateToHealthRecords: () -> Unit,
     onNavigateToMyChildren: () -> Unit,
     onNavigateToAppointments: () -> Unit,
     onNavigateToNotifications: () -> Unit,
+    onNavigateToAccount: () -> Unit,
     onLoggedOut: () -> Unit,
     viewModel: HomeViewModel = viewModel()
 ) {
@@ -48,96 +60,99 @@ fun HomeScreen(
         return
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState())
-    ) {
-        Text(
-            text = "Dashboard",
-            style = MaterialTheme.typography.titleLarge
-        )
+    Scaffold(
+        topBar = {
+            DHRSAppBar(title = "Nyumbani", onBack = null)
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            Text(
+                text = "Karibu, ${state.patient?.name?.split(" ")?.firstOrNull() ?: "Mzazi"}",
+                style = MaterialTheme.typography.headlineMedium
+            )
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-        when {
-            state.isLoading -> {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
-            }
-            state.error != null -> {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer
-                    )
-                ) {
-                    Text(
-                        text = state.error!!,
-                        modifier = Modifier.padding(16.dp),
-                        color = MaterialTheme.colorScheme.onErrorContainer
-                    )
+            when {
+                state.isLoading -> {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+                }
+                state.error != null -> {
+                    ClinicalCard(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = state.error!!,
+                            modifier = Modifier.padding(16.dp),
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+                state.patient != null -> {
+                    PatientCard(state.patient!!)
                 }
             }
-            state.patient != null -> {
-                PatientCard(state.patient!!)
-            }
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        if (state.patient != null) {
-            Text(
-                text = "Menu",
-                style = MaterialTheme.typography.titleMedium
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            NavButton(
-                icon = Icons.Default.MedicalServices,
-                label = "Health Records",
-                onClick = onNavigateToHealthRecords
-            )
-            NavButton(
-                icon = Icons.Default.ChildCare,
-                label = "My Children",
-                onClick = onNavigateToMyChildren
-            )
-            NavButton(
-                icon = Icons.Default.CalendarMonth,
-                label = "Appointments",
-                onClick = onNavigateToAppointments
-            )
-            NavButton(
-                icon = Icons.Default.Notifications,
-                label = "Notifications",
-                onClick = onNavigateToNotifications
-            )
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Button(
-                onClick = viewModel::logout,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error
+            if (state.patient != null) {
+                Text(
+                    text = "Menyu",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
                 )
-            ) {
-                Text("Logout")
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                NavButton(
+                    icon = Icons.Default.MedicalServices,
+                    label = "Rekodi za Afya",
+                    onClick = onNavigateToHealthRecords
+                )
+                NavButton(
+                    icon = Icons.Default.ChildCare,
+                    label = "Watoto Wangu",
+                    onClick = onNavigateToMyChildren
+                )
+                NavButton(
+                    icon = Icons.Default.CalendarMonth,
+                    label = "Miadi",
+                    onClick = onNavigateToAppointments
+                )
+                NavButton(
+                    icon = Icons.Default.Notifications,
+                    label = "Arifa",
+                    onClick = onNavigateToNotifications
+                )
+                NavButton(
+                    icon = Icons.Default.AccountCircle,
+                    label = "Akaunti Yangu",
+                    onClick = onNavigateToAccount
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Button(
+                    onClick = viewModel::logout,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Text("Toka")
+                }
             }
         }
     }
 }
 
 @Composable
-private fun PatientCard(patient: com.dhrs.app.data.remote.dto.PatientResponse) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
-        )
-    ) {
+private fun PatientCard(patient: PatientResponse) {
+    ClinicalCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = patient.name,
@@ -145,8 +160,9 @@ private fun PatientCard(patient: com.dhrs.app.data.remote.dto.PatientResponse) {
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Reg No: ${patient.regNumber}",
-                style = MaterialTheme.typography.bodyMedium
+                text = "Namba: ${patient.regNumber}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -157,9 +173,10 @@ private fun NavButton(icon: ImageVector, label: String, onClick: () -> Unit) {
     Button(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+            containerColor = MedicalBlue.copy(alpha = 0.08f),
+            contentColor = MedicalBlue
         )
     ) {
         Row(
@@ -167,12 +184,12 @@ private fun NavButton(icon: ImageVector, label: String, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Start
         ) {
-            androidx.compose.material3.Icon(
+            Icon(
                 imageVector = icon,
                 contentDescription = label,
-                modifier = Modifier.padding(end = 12.dp)
+                modifier = Modifier.padding(end = 12.dp).size(20.dp)
             )
-            Text(text = label)
+            Text(text = label, fontWeight = FontWeight.SemiBold)
         }
     }
 }

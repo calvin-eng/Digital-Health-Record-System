@@ -17,18 +17,21 @@ class VaccinationController extends Controller
     public function store(Request $request, Child $child)
     {
         $validated = $request->validate([
-            'vaccine_name' => 'required|string|max:255',
-            'date_given'   => 'required|date',
-            'next_due'     => 'nullable|date|after:date_given',
-            'batch_number' => 'nullable|string|max:100',
-            'notes'        => 'nullable|string',
+            'vaccine_name'        => 'required|string|max:255',
+            'date_given'          => 'required|date',
+            'dose_number'         => 'nullable|integer|min:1',
+            'scheduled_age_weeks'  => 'nullable|integer|min:0',
+            'scheduled_age_months' => 'nullable|integer|min:0',
+            'next_due'            => 'nullable|date|after:date_given',
+            'batch_number'        => 'nullable|string|max:100',
+            'notes'               => 'nullable|string',
         ]);
 
         $validated['rch_user_id'] = auth()->id();
 
         $child->vaccinations()->create($validated);
 
-        return redirect()->route('rch.patients.show', $child->patient_id)
+        return redirect()->route('rch.children.show', $child)
             ->with('success', 'Vaccination recorded.');
     }
 
@@ -40,23 +43,26 @@ class VaccinationController extends Controller
     public function update(Request $request, Child $child, Vaccination $vaccination)
     {
         $validated = $request->validate([
-            'vaccine_name' => 'required|string|max:255',
-            'date_given'   => 'required|date',
-            'next_due'     => 'nullable|date|after:date_given',
-            'batch_number' => 'nullable|string|max:100',
-            'notes'        => 'nullable|string',
+            'vaccine_name'        => 'required|string|max:255',
+            'date_given'          => 'required|date',
+            'dose_number'         => 'nullable|integer|min:1',
+            'scheduled_age_weeks'  => 'nullable|integer|min:0',
+            'scheduled_age_months' => 'nullable|integer|min:0',
+            'next_due'            => 'nullable|date|after:date_given',
+            'batch_number'        => 'nullable|string|max:100',
+            'notes'               => 'nullable|string',
         ]);
 
         $vaccination->update($validated);
 
-        return redirect()->route('rch.patients.show', $child->patient_id)
+        return redirect()->route('rch.children.show', $child)
             ->with('success', 'Vaccination updated.');
     }
 
     public function destroy(Child $child, Vaccination $vaccination)
     {
         $vaccination->delete();
-        return redirect()->route('rch.patients.show', $child->patient_id)
+        return redirect()->route('rch.children.show', $child)
             ->with('success', 'Vaccination deleted.');
     }
 }

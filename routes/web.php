@@ -10,7 +10,11 @@ use App\Http\Controllers\Rch\ChildController;
 use App\Http\Controllers\Rch\VaccinationController;
 use App\Http\Controllers\Secretary\AppointmentController as SecAppointmentController;
 use App\Http\Controllers\Rch\AppointmentController as RchAppointmentController;
+use App\Http\Controllers\Rch\GrowthRecordController;
+use App\Http\Controllers\Rch\VitaminRecordController;
+use App\Http\Controllers\Rch\DewormingRecordController;
 use App\Http\Controllers\Parent\PortalController;
+use App\Http\Controllers\Parent\ChildPdfController;
 use App\Http\Controllers\Admin\UserController;
 
 Route::get('/', fn() => redirect()->route('login'));
@@ -24,6 +28,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/profile/show', [ProfileController::class, 'show'])->name('profile.show');
+    Route::post('/profile/update-info', [ProfileController::class, 'updateInfo'])->name('profile.update-info');
+    Route::post('/profile/avatar', [ProfileController::class, 'avatar'])->name('profile.avatar');
 
     Route::post('/notifications/read', function () {
         auth()->user()->unreadNotifications->markAsRead();
@@ -41,7 +48,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('patients', RchPatientController::class)->only(['index', 'show']);
         Route::resource('patients.records', MaternalRecordController::class)->except(['index']);
         Route::resource('patients.children', ChildController::class)->except(['index']);
+        Route::get('children/{child}', [ChildController::class, 'show'])->name('children.show');
         Route::resource('children.vaccinations', VaccinationController::class)->except(['index']);
+        Route::resource('children.growth-records', GrowthRecordController::class)->only(['store', 'destroy']);
+        Route::resource('children.vitamin-records', VitaminRecordController::class)->only(['store', 'destroy']);
+        Route::resource('children.deworming-records', DewormingRecordController::class)->only(['store', 'destroy']);
         Route::resource('appointments', RchAppointmentController::class)->only(['index', 'update']);
     });
 
@@ -55,5 +66,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'parent'])->name('dashboard');
         Route::get('/records', [PortalController::class, 'records'])->name('records');
         Route::get('/appointments', [PortalController::class, 'appointments'])->name('appointments');
+        Route::get('/children/{child}/card', [PortalController::class, 'childCard'])->name('child.card');
+        Route::get('/children/{child}/pdf/summary', [ChildPdfController::class, 'summary'])->name('child.pdf.summary');
+        Route::get('/children/{child}/pdf/vaccinations', [ChildPdfController::class, 'vaccinations'])->name('child.pdf.vaccinations');
+        Route::get('/children/{child}/pdf/growth', [ChildPdfController::class, 'growth'])->name('child.pdf.growth');
     });
 });

@@ -38,4 +38,24 @@ class Child extends Model
     {
         return $this->dob->diffInMonths(now());
     }
+
+    public function getAgeInMonthsAttribute(): int
+    {
+        return $this->dob->diffInMonths(now());
+    }
+
+    public function childGrowthRecords()
+    {
+        return $this->hasMany(ChildGrowthRecord::class);
+    }
+
+    public function childVitaminRecords()
+    {
+        return $this->hasMany(ChildVitaminRecord::class);
+    }
+
+    public function childDewormingRecords()
+    {
+        return $this->hasMany(ChildDewormingRecord::class);
+    }
 }
