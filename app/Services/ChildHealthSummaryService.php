@@ -147,6 +147,7 @@ class ChildHealthSummaryService
         $weightTrend = $sorted->take(5)->map(fn($r) => [
             'date'         => $r->visit_date->toDateString(),
             'weight_kg'    => (float) $r->weight_kg,
+            'return_date'  => $r->return_date?->toDateString(),
             'status'       => $r->growth_status,
         ])->values()->toArray();
 
@@ -155,9 +156,11 @@ class ChildHealthSummaryService
         return [
             'total_visits'       => $totalVisits,
             'latest_visit'       => $latest ? [
-                'date'   => $latest->visit_date->toDateString(),
-                'weight' => (float) $latest->weight_kg,
-                'status' => $latest->growth_status,
+                'date'        => $latest->visit_date->toDateString(),
+                'weight'      => (float) $latest->weight_kg,
+                'weight_kg'   => (float) $latest->weight_kg,
+                'return_date' => $latest->return_date?->toDateString(),
+                'status'      => $latest->growth_status,
             ] : null,
             'weight_trend'       => $weightTrend,
             'current_status'     => $latest?->growth_status,

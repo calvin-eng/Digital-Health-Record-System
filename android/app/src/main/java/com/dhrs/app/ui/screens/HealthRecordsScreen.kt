@@ -18,9 +18,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dhrs.app.data.remote.dto.MaternalRecordResponse
+import com.dhrs.app.R
 import com.dhrs.app.ui.viewmodel.HealthRecordsViewModel
 
 @Composable
@@ -37,7 +39,7 @@ fun HealthRecordsScreen(
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text(
-            text = "Health Records",
+            text = stringResource(R.string.health_records),
             style = MaterialTheme.typography.titleLarge
         )
 
@@ -63,7 +65,7 @@ fun HealthRecordsScreen(
             }
             state.records.isEmpty() -> {
                 Text(
-                    text = "No maternal records yet",
+                    text = stringResource(R.string.no_maternal_records),
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
@@ -100,7 +102,7 @@ private fun RecordCard(record: MaternalRecordResponse) {
             if (!record.diagnosis.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Diagnosis: ${record.diagnosis}",
+                    text = "${stringResource(R.string.diagnosis)}: ${record.diagnosis}",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -108,7 +110,7 @@ private fun RecordCard(record: MaternalRecordResponse) {
             if (record.gestationWeeks != null) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Gestation: ${record.gestationWeeks} weeks",
+                    text = "${stringResource(R.string.gestation)}: ${record.gestationWeeks} ${stringResource(R.string.weeks)}",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -116,7 +118,7 @@ private fun RecordCard(record: MaternalRecordResponse) {
             if (record.weightKg != null) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Weight: ${record.weightKg} kg",
+                    text = "${stringResource(R.string.weight)}: ${record.weightKg} ${stringResource(R.string.kg)}",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -124,7 +126,7 @@ private fun RecordCard(record: MaternalRecordResponse) {
             if (!record.bloodPressure.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "BP: ${record.bloodPressure}",
+                    text = "${stringResource(R.string.bp)}: ${record.bloodPressure}",
                     style = MaterialTheme.typography.bodySmall
                 )
             }

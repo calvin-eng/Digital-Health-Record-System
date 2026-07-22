@@ -16,12 +16,21 @@ use App\Http\Controllers\Rch\DewormingRecordController;
 use App\Http\Controllers\Parent\PortalController;
 use App\Http\Controllers\Parent\ChildPdfController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\ActivityLogController;
 
 Route::get('/', fn() => redirect()->route('login'));
 
 require __DIR__ . '/auth.php';
 
 Route::middleware(['auth', 'verified'])->group(function () {
+
+    Route::post('language/{locale}', function(string $locale) {
+        if (in_array($locale, ['en', 'sw'])) {
+            session(['locale' => $locale]);
+        }
+        return back();
+    })->name('language.switch')->middleware('auth');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -32,6 +41,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/profile/update-info', [ProfileController::class, 'updateInfo'])->name('profile.update-info');
     Route::post('/profile/avatar', [ProfileController::class, 'avatar'])->name('profile.avatar');
 
+    Route::post('/impersonate/leave', [UserController::class, 'impersonateLeave'])
+        ->name('admin.impersonate.leave');
+
     Route::post('/notifications/read', function () {
         auth()->user()->unreadNotifications->markAsRead();
         return back();
@@ -41,6 +53,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
         Route::resource('users', UserController::class)->except(['show']);
         Route::patch('/users/{user}/toggle-active', [UserController::class, 'toggleActive'])->name('users.toggle');
+        Route::post('/users/{user}/impersonate', [UserController::class, 'impersonate'])->name('users.impersonate');
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/patients/pdf', [ReportController::class, 'exportPatientsPdf'])->name('reports.patients.pdf');
+        Route::get('/reports/vaccinations/pdf', [ReportController::class, 'exportVaccinationsPdf'])->name('reports.vaccinations.pdf');
+        Route::get('/reports/appointments/pdf', [ReportController::class, 'exportAppointmentsPdf'])->name('reports.appointments.pdf');
+        Route::get('/reports/patients/xlsx', [ReportController::class, 'exportPatients'])->name('reports.patients.export');
+        Route::get('/reports/vaccinations/xlsx', [ReportController::class, 'exportVaccinations'])->name('reports.vaccinations.export');
+        Route::get('/reports/appointments/xlsx', [ReportController::class, 'exportAppointments'])->name('reports.appointments.export');
+        Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
     });
 
     Route::middleware('role:rch')->prefix('rch')->name('rch.')->group(function () {

@@ -1,5 +1,6 @@
 package com.dhrs.app.data.remote
 
+import com.dhrs.app.BuildConfig
 import com.dhrs.app.data.local.TokenManager
 import com.dhrs.app.data.remote.api.AppointmentsApi
 import com.dhrs.app.data.remote.api.AuthApi
@@ -21,7 +22,16 @@ import retrofit2.converter.moshi.MoshiConverterFactory
 class NetworkModule(private val tokenManager: TokenManager) {
 
     companion object {
-        private const val BASE_URL = "http://10.0.2.2:8005/api/"
+        /**
+         * Base URL for the DHRS API.
+         *
+         * Controlled via build.gradle.kts buildConfigField "API_BASE_URL".
+         *
+         * Default (physical device on LAN): http://192.168.1.24:8005/api/
+         * For emulator: ./gradlew assembleDebug -PapiBaseUrl=http://10.0.2.2:8005/api/
+         * Or edit the default in app/build.gradle.kts.
+         */
+        private const val BASE_URL = BuildConfig.API_BASE_URL
     }
 
     private val moshi: Moshi = Moshi.Builder()

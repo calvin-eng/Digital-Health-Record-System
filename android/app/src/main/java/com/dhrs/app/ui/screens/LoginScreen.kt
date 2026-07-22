@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -69,21 +70,21 @@ fun LoginScreen(
 
             androidx.compose.foundation.Image(
                 painter = painterResource(id = R.drawable.ic_dhrs_logo),
-                contentDescription = "DHRS",
+                contentDescription = stringResource(R.string.app_name),
                 modifier = Modifier.size(80.dp)
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
-                text = "DHRS",
+                text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
                 color = White
             )
 
             Text(
-                text = "Afya ya Mama na Mtoto",
+                text = stringResource(R.string.app_tagline),
                 style = MaterialTheme.typography.bodyMedium,
                 color = White.copy(alpha = 0.8f)
             )
@@ -100,7 +101,7 @@ fun LoginScreen(
                     OutlinedTextField(
                         value = state.email,
                         onValueChange = viewModel::onEmailChanged,
-                        label = { Text("Barua pepe") },
+                        label = { Text(stringResource(R.string.email)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Email,
@@ -115,7 +116,7 @@ fun LoginScreen(
                     OutlinedTextField(
                         value = state.password,
                         onValueChange = viewModel::onPasswordChanged,
-                        label = { Text("Nywila") },
+                        label = { Text(stringResource(R.string.password)) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(
@@ -151,7 +152,7 @@ fun LoginScreen(
                                 modifier = Modifier.size(20.dp)
                             )
                         } else {
-                            Text("Ingia", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.sign_in), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }

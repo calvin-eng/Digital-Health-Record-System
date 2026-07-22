@@ -24,9 +24,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dhrs.app.data.remote.dto.AppointmentResponse
+import com.dhrs.app.R
 import com.dhrs.app.ui.theme.StatusCancelled
 import com.dhrs.app.ui.theme.StatusCompleted
 import com.dhrs.app.ui.theme.StatusConfirmed
@@ -47,7 +49,7 @@ fun AppointmentsScreen(
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text(
-            text = "Appointments",
+            text = stringResource(R.string.appointments),
             style = MaterialTheme.typography.titleLarge
         )
 
@@ -73,7 +75,7 @@ fun AppointmentsScreen(
             }
             state.appointments.isEmpty() -> {
                 Text(
-                    text = "No appointments scheduled",
+                    text = stringResource(R.string.no_appointments),
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
@@ -128,7 +130,7 @@ private fun AppointmentCard(appointment: AppointmentResponse) {
                 )
                 if (!appointment.rchStaff.isNullOrBlank()) {
                     Text(
-                        text = "Staff: ${appointment.rchStaff}",
+                        text = stringResource(R.string.staff_label, appointment.rchStaff),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }

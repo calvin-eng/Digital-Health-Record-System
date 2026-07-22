@@ -5,6 +5,7 @@ import com.dhrs.app.data.remote.api.AuthApi
 import com.dhrs.app.data.remote.dto.LoginRequest
 import com.dhrs.app.data.remote.dto.UserDto
 import com.dhrs.app.util.Resource
+import kotlinx.coroutines.flow.Flow
 
 class AuthRepository(
     private val authApi: AuthApi,
@@ -56,6 +57,8 @@ class AuthRepository(
     }
 
     fun getRoleFlow() = tokenManager.roleFlow
+
+    val avatarUrlFlow: Flow<String?> = tokenManager.avatarUrlFlow
 
     fun getCachedUser(): UserDto? = cachedUser
 

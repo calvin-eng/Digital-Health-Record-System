@@ -27,6 +27,6 @@ class AppointmentController extends Controller
         $appointment->update($validated);
 
         return redirect()->route('rch.appointments.index')
-            ->with('success', 'Appointment status updated.');
+            ->with('success', __('Appointment booked successfully'));
     }
 }

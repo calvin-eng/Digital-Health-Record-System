@@ -43,10 +43,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dhrs.app.data.remote.dto.ChildResponse
 import com.dhrs.app.data.remote.dto.VaccinationResponse
+import com.dhrs.app.R
 import com.dhrs.app.ui.theme.ClinicalCard
 import com.dhrs.app.ui.theme.DHRSAppBar
 import com.dhrs.app.ui.theme.MedicalBlue
@@ -59,7 +61,9 @@ fun MyChildrenScreen(
     onLoggedOut: () -> Unit,
     onChildClick: (Int) -> Unit = {},
     onBack: (() -> Unit)? = null,
-    viewModel: MyChildrenViewModel = viewModel()
+    viewModel: MyChildrenViewModel = viewModel(),
+    currentLanguage: String = "en",
+    onToggleLanguage: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
 
@@ -70,7 +74,7 @@ fun MyChildrenScreen(
 
     Scaffold(
         topBar = {
-            DHRSAppBar(title = "Watoto", onBack = onBack)
+            DHRSAppBar(title = stringResource(R.string.my_children), onBack = onBack, currentLanguage = currentLanguage, onToggleLanguage = onToggleLanguage)
         }
     ) { padding ->
         Column(
@@ -99,7 +103,7 @@ fun MyChildrenScreen(
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            text = "Hakuna watoto waliosajiliwa",
+                            text = stringResource(R.string.no_children_registered),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color(0xFF9CA3AF)
                         )
@@ -167,7 +171,7 @@ private fun ChildCard(child: ChildResponse, onChildClick: (Int) -> Unit = {}) {
                             colors = CardDefaults.cardColors(containerColor = Teal.copy(alpha = 0.1f))
                         ) {
                             Text(
-                                text = "${child.ageMonths} miezi",
+                                text = stringResource(R.string.age_months, child.ageMonths),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Teal,
                                 fontWeight = FontWeight.Bold,
@@ -176,7 +180,7 @@ private fun ChildCard(child: ChildResponse, onChildClick: (Int) -> Unit = {}) {
                         }
                     }
                     Text(
-                        text = "Jinsia: ${child.gender}",
+                        text = "${stringResource(R.string.gender)}: ${child.gender}",
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0xFF6B7280)
                     )
@@ -186,7 +190,7 @@ private fun ChildCard(child: ChildResponse, onChildClick: (Int) -> Unit = {}) {
                     IconButton(onClick = { expanded = !expanded }) {
                         Icon(
                             imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                            contentDescription = if (expanded) "Collapse" else "Expand"
+                            contentDescription = stringResource(if (expanded) R.string.collapse else R.string.expand)
                         )
                     }
                 }
@@ -195,7 +199,7 @@ private fun ChildCard(child: ChildResponse, onChildClick: (Int) -> Unit = {}) {
             AnimatedVisibility(visible = expanded) {
                 Column(modifier = Modifier.padding(start = 8.dp, top = 8.dp)) {
                     Text(
-                        text = "Chanjo",
+                        text = stringResource(R.string.vaccinations),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold
                     )
@@ -241,7 +245,7 @@ private fun VaccinationRow(vax: VaccinationResponse) {
                 if (vax.isDue) {
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "IMEFIKA",
+                        text = stringResource(R.string.due),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error,
                         fontWeight = FontWeight.Bold

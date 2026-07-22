@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Patient;
+use App\Models\User;
+use App\Models\Appointment;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -21,7 +24,16 @@ class DashboardController extends Controller
 
     public function admin()
     {
-        return view('dashboards.admin');
+        $totalPatients = Patient::count();
+        $activeStaff = User::whereIn('role', ['rch', 'secretary'])
+            ->where('is_active', true)
+            ->count();
+        $todayAppointments = Appointment::whereDate('scheduled_at', today())->count();
+        $recentRegistrations = Patient::where('created_at', '>=', now()->subDays(7))->count();
+
+        return view('dashboards.admin', compact(
+            'totalPatients', 'activeStaff', 'todayAppointments', 'recentRegistrations'
+        ));
     }
 
     public function rch()

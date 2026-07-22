@@ -37,7 +37,7 @@ class PatientController extends Controller
         Patient::create($validated);
 
         return redirect()->route('secretary.patients.index')
-            ->with('success', 'Patient registered successfully.');
+            ->with('success', __('Patient registered successfully'));
     }
 
     public function show(Patient $patient)
@@ -67,14 +67,14 @@ class PatientController extends Controller
         $patient->update($validated);
 
         return redirect()->route('secretary.patients.index')
-            ->with('success', 'Patient updated successfully.');
+            ->with('success', __('Patient updated successfully'));
     }
 
     public function destroy(Patient $patient)
     {
         $patient->delete();
         return redirect()->route('secretary.patients.index')
-            ->with('success', 'Patient removed.');
+            ->with('success', __('Patient deleted successfully'));
     }
 
     private function generateRegNumber(): string

@@ -41,6 +41,10 @@
                                 </span>
                             </td>
                             <td class="px-6 py-4 text-sm space-x-2">
+                                <form action="{{ route('admin.users.impersonate', $user) }}" method="POST" class="inline">
+                                    @csrf
+                                    <button class="text-purple-600 hover:underline dark:text-purple-400">Impersonate</button>
+                                </form>
                                 <a href="{{ route('admin.users.edit', $user) }}" class="text-yellow-600 hover:underline dark:text-yellow-400">Edit</a>
                                 <form action="{{ route('admin.users.toggle', $user) }}" method="POST" class="inline">
                                     @csrf @method('PATCH')

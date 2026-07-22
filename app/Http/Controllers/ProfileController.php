@@ -84,7 +84,7 @@ class ProfileController extends Controller
         $user->phone = $request->phone;
         $user->save();
 
-        return Redirect::route('profile.show')->with('success', 'Profile updated successfully.');
+        return Redirect::route('profile.show')->with('success', __('Profile updated successfully'));
     }
 
     /**
@@ -106,6 +106,6 @@ class ProfileController extends Controller
         $user->avatar = $path;
         $user->save();
 
-        return Redirect::route('profile.show')->with('success', 'Profile picture updated successfully.');
+        return Redirect::route('profile.show')->with('success', __('Photo updated successfully'));
     }
 }

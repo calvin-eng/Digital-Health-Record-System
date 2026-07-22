@@ -25,7 +25,7 @@ class GrowthRecordController extends Controller
         $child->childGrowthRecords()->create($validated);
 
         return redirect()->route('rch.children.show', $child)
-            ->with('success', 'Growth record added.');
+            ->with('success', __('Record saved successfully'));
     }
 
     public function destroy(Child $child, ChildGrowthRecord $growthRecord)
@@ -33,6 +33,6 @@ class GrowthRecordController extends Controller
         $growthRecord->delete();
 
         return redirect()->route('rch.children.show', $child)
-            ->with('success', 'Growth record deleted.');
+            ->with('success', __('Record deleted successfully'));
     }
 }

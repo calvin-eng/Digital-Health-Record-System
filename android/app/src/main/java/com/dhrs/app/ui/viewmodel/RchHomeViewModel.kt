@@ -17,6 +17,7 @@ data class RchHomeUiState(
     val totalChildren: Int = 0,
     val todayAppointments: Int = 0,
     val userName: String = "Mtumiaji",
+    val avatarUrl: String? = null,
     val error: String? = null,
     val isLoggedOut: Boolean = false
 )
@@ -32,12 +33,18 @@ class RchHomeViewModel(
 
     init {
         loadData()
+        viewModelScope.launch {
+            authRepository.avatarUrlFlow.collect { url ->
+                _uiState.value = _uiState.value.copy(avatarUrl = url)
+            }
+        }
     }
 
     fun loadData() {
         viewModelScope.launch {
             val userName = authRepository.getUserName() ?: "Mtumiaji"
-            _uiState.value = RchHomeUiState(isLoading = true, userName = userName)
+            val avatarUrl = authRepository.getAvatarUrl()
+            _uiState.value = RchHomeUiState(isLoading = true, userName = userName, avatarUrl = avatarUrl)
             var children = 0
             var appointments = 0
             var loggedOut = false
@@ -72,6 +79,7 @@ class RchHomeViewModel(
                 totalChildren = children,
                 todayAppointments = appointments,
                 userName = userName,
+                avatarUrl = avatarUrl,
                 error = errorMsg,
                 isLoggedOut = loggedOut
             )

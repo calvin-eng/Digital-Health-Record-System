@@ -33,9 +33,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dhrs.app.R
 import com.dhrs.app.data.remote.dto.PatientResponse
 import com.dhrs.app.ui.theme.ClinicalCard
 import com.dhrs.app.ui.theme.DHRSAppBar
@@ -51,7 +53,9 @@ fun HomeScreen(
     onNavigateToNotifications: () -> Unit,
     onNavigateToAccount: () -> Unit,
     onLoggedOut: () -> Unit,
-    viewModel: HomeViewModel = viewModel()
+    viewModel: HomeViewModel = viewModel(),
+    currentLanguage: String = "en",
+    onToggleLanguage: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
 
@@ -62,7 +66,7 @@ fun HomeScreen(
 
     Scaffold(
         topBar = {
-            DHRSAppBar(title = "Nyumbani", onBack = null)
+            DHRSAppBar(title = stringResource(R.string.home), onBack = null, avatarUrl = state.avatarUrl, currentLanguage = currentLanguage, onToggleLanguage = onToggleLanguage)
         }
     ) { padding ->
         Column(
@@ -73,7 +77,7 @@ fun HomeScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             Text(
-                text = "Karibu, ${state.patient?.name?.split(" ")?.firstOrNull() ?: "Mzazi"}",
+                text = stringResource(R.string.welcome, state.patient?.name?.split(" ")?.firstOrNull() ?: "Mzazi"),
                 style = MaterialTheme.typography.headlineMedium
             )
 
@@ -101,7 +105,7 @@ fun HomeScreen(
 
             if (state.patient != null) {
                 Text(
-                    text = "Menyu",
+                    text = stringResource(R.string.menu),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -110,27 +114,27 @@ fun HomeScreen(
 
                 NavButton(
                     icon = Icons.Default.MedicalServices,
-                    label = "Rekodi za Afya",
+                    label = stringResource(R.string.health_records),
                     onClick = onNavigateToHealthRecords
                 )
                 NavButton(
                     icon = Icons.Default.ChildCare,
-                    label = "Watoto Wangu",
+                    label = stringResource(R.string.my_children),
                     onClick = onNavigateToMyChildren
                 )
                 NavButton(
                     icon = Icons.Default.CalendarMonth,
-                    label = "Miadi",
+                    label = stringResource(R.string.appointments),
                     onClick = onNavigateToAppointments
                 )
                 NavButton(
                     icon = Icons.Default.Notifications,
-                    label = "Arifa",
+                    label = stringResource(R.string.notifications),
                     onClick = onNavigateToNotifications
                 )
                 NavButton(
                     icon = Icons.Default.AccountCircle,
-                    label = "Akaunti Yangu",
+                    label = stringResource(R.string.account),
                     onClick = onNavigateToAccount
                 )
 
@@ -143,7 +147,7 @@ fun HomeScreen(
                         containerColor = MaterialTheme.colorScheme.error
                     )
                 ) {
-                    Text("Toka")
+                    Text(stringResource(R.string.logout))
                 }
             }
         }
@@ -160,7 +164,7 @@ private fun PatientCard(patient: PatientResponse) {
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Namba: ${patient.regNumber}",
+                text = stringResource(R.string.reg_number, patient.regNumber),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

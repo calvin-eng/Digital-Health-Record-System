@@ -54,7 +54,12 @@ object Routes {
 }
 
 @Composable
-fun NavGraph(navController: NavHostController, app: DHRSApplication) {
+fun NavGraph(
+    navController: NavHostController,
+    app: DHRSApplication,
+    currentLanguage: String = "en",
+    onToggleLanguage: () -> Unit = {}
+) {
     val authRepository = AuthRepository(app.networkModule.authApi, app.tokenManager)
 
     NavHost(navController = navController, startDestination = Routes.LOGIN) {
@@ -95,7 +100,9 @@ fun NavGraph(navController: NavHostController, app: DHRSApplication) {
                         popUpTo(0) { inclusive = true }
                     }
                 },
-                viewModel = viewModel
+                viewModel = viewModel,
+                currentLanguage = currentLanguage,
+                onToggleLanguage = onToggleLanguage
             )
         }
 
@@ -118,7 +125,9 @@ fun NavGraph(navController: NavHostController, app: DHRSApplication) {
                         popUpTo(0) { inclusive = true }
                     }
                 },
-                viewModel = viewModel
+                viewModel = viewModel,
+                currentLanguage = currentLanguage,
+                onToggleLanguage = onToggleLanguage
             )
         }
 
@@ -154,7 +163,9 @@ fun NavGraph(navController: NavHostController, app: DHRSApplication) {
                     navController.navigate(Routes.childHealthCard(childId))
                 },
                 onBack = { navController.popBackStack() },
-                viewModel = viewModel
+                viewModel = viewModel,
+                currentLanguage = currentLanguage,
+                onToggleLanguage = onToggleLanguage
             )
         }
 
@@ -184,7 +195,9 @@ fun NavGraph(navController: NavHostController, app: DHRSApplication) {
                     }
                 },
                 isRchStaff = isRchStaff,
-                viewModel = viewModel
+                viewModel = viewModel,
+                currentLanguage = currentLanguage,
+                onToggleLanguage = onToggleLanguage
             )
         }
 
@@ -234,7 +247,9 @@ fun NavGraph(navController: NavHostController, app: DHRSApplication) {
                     }
                 },
                 onBack = { navController.popBackStack() },
-                viewModel = viewModel
+                viewModel = viewModel,
+                currentLanguage = currentLanguage,
+                onToggleLanguage = onToggleLanguage
             )
         }
     }

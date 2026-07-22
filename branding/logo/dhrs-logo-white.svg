@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <!-- Shield outline on transparent - full white -->
+  <path d="M256 52 C220 52 188 68 164 92 C140 116 124 148 124 184 C124 230 144 276 170 312 C196 348 232 372 256 460 C280 372 316 348 342 312 C368 276 388 230 388 184 C388 148 372 116 348 92 C324 68 292 52 256 52Z" fill="white"/>
+  
+  <!-- Medical cross (slightly darker for contrast within) -->
+  <path d="M238 180 L238 160 L274 160 L274 180 L294 180 L294 216 L274 216 L274 236 L238 236 L238 216 L218 216 L218 180 L238 180Z" fill="#1F2937"/>
+  
+  <!-- Mother head -->
+  <ellipse cx="256" cy="270" rx="24" ry="26" fill="#1F2937"/>
+  
+  <!-- Mother body -->
+  <path d="M224 296 C218 314 212 332 206 344 C200 356 198 366 202 374 L310 374 C314 366 312 356 306 344 C300 332 294 314 288 296Z" fill="#1F2937"/>
+  
+  <!-- Baby head -->
+  <circle cx="222" cy="322" r="17" fill="#1F2937"/>
+  
+  <!-- Baby body -->
+  <path d="M212 340 C208 356 206 364 210 374 C214 378 226 378 230 374 C226 364 224 356 212 340Z" fill="#1F2937"/>
+  
+  <!-- Heart -->
+  <g transform="translate(296, 384)">
+    <path d="M18 6 C18 6 14 0 10 2 C6 4 8 10 18 18 C28 10 30 4 26 2 C22 0 18 6 18 6Z" fill="white"/>
+    <polyline points="8,10 12,10 14,6 16,14 18,8 20,12 22,10 28,10" stroke="#1F2937" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -23,7 +23,7 @@ class VitaminRecordController extends Controller
         $child->childVitaminRecords()->create($validated);
 
         return redirect()->route('rch.children.show', $child)
-            ->with('success', 'Vitamin A record added.');
+            ->with('success', __('Record saved successfully'));
     }
 
     public function destroy(Child $child, ChildVitaminRecord $vitaminRecord)
@@ -31,6 +31,6 @@ class VitaminRecordController extends Controller
         $vitaminRecord->delete();
 
         return redirect()->route('rch.children.show', $child)
-            ->with('success', 'Vitamin A record deleted.');
+            ->with('success', __('Record deleted successfully'));
     }
 }

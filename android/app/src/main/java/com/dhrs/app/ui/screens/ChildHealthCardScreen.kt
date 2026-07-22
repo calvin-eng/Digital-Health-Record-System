@@ -45,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -55,6 +56,7 @@ import com.dhrs.app.data.remote.dto.GrowthSummaryDto
 import com.dhrs.app.data.remote.dto.MilestoneDto
 import com.dhrs.app.data.remote.dto.VaccinationSummaryDto
 import com.dhrs.app.data.remote.dto.VitaminSummaryDto
+import com.dhrs.app.R
 import com.dhrs.app.ui.theme.ClinicalCard
 import com.dhrs.app.ui.theme.DHRSAppBar
 import com.dhrs.app.ui.theme.MedicalBlue
@@ -76,12 +78,18 @@ fun ChildHealthCardScreen(
     onBack: () -> Unit,
     onLoggedOut: () -> Unit,
     isRchStaff: Boolean = false,
-    viewModel: ChildHealthCardViewModel = viewModel()
+    viewModel: ChildHealthCardViewModel = viewModel(),
+    currentLanguage: String = "en",
+    onToggleLanguage: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var showDataEntry by remember { mutableStateOf(false) }
+
+    val pdfSaved = stringResource(R.string.pdf_saved)
+    val errorStr = stringResource(R.string.error)
+    val recordSaved = stringResource(R.string.record_saved)
 
     LaunchedEffect(childId) {
         viewModel.loadSummary(childId)
@@ -89,25 +97,25 @@ fun ChildHealthCardScreen(
 
     LaunchedEffect(state.downloadSuccess) {
         state.downloadSuccess?.let {
-            scope.launch { snackbarHostState.showSnackbar("PDF imehifadhiwa katika Downloads"); viewModel.clearDownloadState() }
+            scope.launch { snackbarHostState.showSnackbar(pdfSaved); viewModel.clearDownloadState() }
         }
     }
 
     LaunchedEffect(state.downloadError) {
         state.downloadError?.let {
-            scope.launch { snackbarHostState.showSnackbar("Hitilafu: $it"); viewModel.clearDownloadState() }
+            scope.launch { snackbarHostState.showSnackbar("$errorStr: $it"); viewModel.clearDownloadState() }
         }
     }
 
     LaunchedEffect(state.saveSuccess) {
         state.saveSuccess?.let {
-            scope.launch { snackbarHostState.showSnackbar("Rekodi imehifadhiwa \u2713"); viewModel.clearSaveState() }
+            scope.launch { snackbarHostState.showSnackbar(recordSaved); viewModel.clearSaveState() }
         }
     }
 
     LaunchedEffect(state.saveError) {
         state.saveError?.let {
-            scope.launch { snackbarHostState.showSnackbar("Hitilafu: $it"); viewModel.clearSaveState() }
+            scope.launch { snackbarHostState.showSnackbar("$errorStr: $it"); viewModel.clearSaveState() }
         }
     }
 
@@ -118,7 +126,7 @@ fun ChildHealthCardScreen(
 
     Scaffold(
         topBar = {
-            DHRSAppBar(title = "Kadi ya Kliniki ya Mtoto", onBack = onBack)
+            DHRSAppBar(title = stringResource(R.string.child_health_card), onBack = onBack, currentLanguage = currentLanguage, onToggleLanguage = onToggleLanguage)
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
@@ -127,7 +135,7 @@ fun ChildHealthCardScreen(
                     onClick = { showDataEntry = true },
                     containerColor = MedicalBlue
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Rekodi Mpya", tint = Color.White)
+                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.new_record), tint = Color.White)
                 }
             }
         }
@@ -156,15 +164,15 @@ fun ChildHealthCardScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     item { IdentityCard(child.name, child.dob, child.ageInMonths, child.gender, child.birthWeight) }
-                    item { SectionHeader("MAHUDHURIO") }
+                    item { SectionHeader(stringResource(R.string.section_attendance)) }
                     item { VisitLogTableCard(summary.growth) }
-                    item { SectionHeader("CHANJO") }
+                    item { SectionHeader(stringResource(R.string.section_vaccinations)) }
                     item { VaccinationChecklistCard(summary.vaccinations) }
-                    item { SectionHeader("VITAMINI A NA DAWA ZA MINYOO") }
+                    item { SectionHeader(stringResource(R.string.section_vitamin_deworming)) }
                     item { VitaminDewormingCard(summary.vitaminA, summary.deworming, child.ageInMonths) }
-                    item { SectionHeader("MAENDELEO YA JUMLA") }
+                    item { SectionHeader(stringResource(R.string.section_overall_progress)) }
                     item { OverallProgressCard(summary.overallCompletionPercent, summary.vaccinations.vaccinationCompletionPercent, summary.vitaminA.vitaminCompletionPercent, summary.deworming.dewormingCompletionPercent, summary.growth.totalVisits) }
-                    item { SectionHeader("PAKUA PDF") }
+                    item { SectionHeader(stringResource(R.string.section_download_pdf)) }
                     item {
                         DownloadButtons(
                             childId = childId,
@@ -205,7 +213,7 @@ private fun IdentityCard(name: String, dob: String, ageInMonths: Int, gender: St
     ClinicalCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = "KADI YA KLINIKI YA MTOTO",
+                text = stringResource(R.string.child_clinic_card).uppercase(),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
@@ -213,11 +221,11 @@ private fun IdentityCard(name: String, dob: String, ageInMonths: Int, gender: St
             )
             Spacer(modifier = Modifier.height(12.dp))
             Column(modifier = Modifier.fillMaxWidth()) {
-                InfoRow("Jina", name)
-                InfoRow("Tarehe ya Kuzaliwa", dob.take(10))
-                InfoRow("Umri", "$ageInMonths miezi")
-                InfoRow("Jinsia", gender.replaceFirstChar { it.uppercase() })
-                InfoRow("Uzito wa Kuzaliwa", birthWeight?.let { "$it kg" } ?: "\u2014")
+                InfoRow(stringResource(R.string.name), name)
+                InfoRow(stringResource(R.string.dob), dob.take(10))
+                InfoRow(stringResource(R.string.age), stringResource(R.string.age_months_value, ageInMonths))
+                InfoRow(stringResource(R.string.gender), gender.replaceFirstChar { it.uppercase() })
+                InfoRow(stringResource(R.string.birth_weight), birthWeight?.let { stringResource(R.string.weight_value, it) } ?: "\u2014")
             }
         }
     }
@@ -236,28 +244,28 @@ private fun VisitLogTableCard(growth: GrowthSummaryDto) {
     ClinicalCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             if (growth.totalVisits == 0 || growth.weightTrend.isEmpty()) {
-                EmptyState("Hakuna hudhurio bado")
+                EmptyState(stringResource(R.string.no_visits_yet))
             } else {
                 Column(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                     Row(modifier = Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("TAREHE", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                        Text("UZITO (Kilo)", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                        Text("HALI YA UKUAJI", modifier = Modifier.width(100.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                        Text("RUDI TAREHE", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        Text(stringResource(R.string.header_date), modifier = Modifier.width(80.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.header_weight_kg), modifier = Modifier.width(80.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        Text(stringResource(R.string.header_growth_status), modifier = Modifier.width(100.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        Text(stringResource(R.string.header_return_date), modifier = Modifier.width(80.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                     }
                     growth.weightTrend.forEach { visit ->
                         Row(modifier = Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(visit.date?.take(10) ?: "\u2014", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall)
-                            Text(visit.weightKg?.let { "$it kg" } ?: "\u2014", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                            Text(visit.weightKg?.let { stringResource(R.string.weight_value, it) } ?: "\u2014", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
                             val sColor = when (visit.status) { "nzuri" -> Green; "hafifu" -> Amber; "mbaya" -> Red; else -> Grey }
-                            val sLabel = when (visit.status) { "nzuri" -> "NZURI"; "hafifu" -> "HAFIFU"; "mbaya" -> "MBAYA"; else -> visit.status?.uppercase() ?: "\u2014" }
+                            val sLabel = when (visit.status) { "nzuri" -> stringResource(R.string.good); "hafifu" -> stringResource(R.string.fair); "mbaya" -> stringResource(R.string.poor); else -> visit.status?.uppercase() ?: "\u2014" }
                             Text(sLabel, modifier = Modifier.width(100.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = sColor, textAlign = TextAlign.Center)
                             Text("\u2014", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, color = Grey, textAlign = TextAlign.Center)
                         }
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
-                Text("Jumla ya Hudhurio: ${growth.totalVisits}", style = MaterialTheme.typography.bodySmall, color = Color(0xFF4B5563))
+                Text(stringResource(R.string.total_visits, growth.totalVisits), style = MaterialTheme.typography.bodySmall, color = Color(0xFF4B5563))
             }
         }
     }
@@ -285,7 +293,7 @@ private fun VaccinationChecklistCard(summary: VaccinationSummaryDto) {
     ClinicalCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             if (summary.schedule.isEmpty()) {
-                EmptyState("Hakuna rekodi za chanjo")
+                EmptyState(stringResource(R.string.no_vaccination_records))
             } else {
                 summary.schedule.forEach { vax ->
                     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -335,7 +343,7 @@ private fun VaccinationChecklistCard(summary: VaccinationSummaryDto) {
 
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "${summary.totalDosesGiven}/${summary.totalDosesExpected} dozi (${summary.vaccinationCompletionPercent}%)",
+                text = stringResource(R.string.doses_count, summary.totalDosesGiven, summary.totalDosesExpected, summary.vaccinationCompletionPercent),
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Medium,
                 color = Color(0xFF4B5563)
@@ -363,11 +371,11 @@ private fun EmptyState(message: String) {
 private fun VitaminDewormingCard(vitamin: VitaminSummaryDto, deworming: DewormingSummaryDto, childAgeMonths: Int) {
     ClinicalCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text("Vitamini A \u2014 Matone/Mdomoni", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium, color = Color(0xFF4B5563))
+            Text(stringResource(R.string.vitamin_a_label), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium, color = Color(0xFF4B5563))
             Spacer(modifier = Modifier.height(4.dp))
             val vaMonths = listOf(6, 12, 18, 24, 30, 36, 42, 48, 54).filter { it <= childAgeMonths }
             if (vaMonths.isEmpty()) {
-                EmptyState("Mtoto bado hajafikia umri")
+                EmptyState(stringResource(R.string.child_too_young))
             } else {
                 MilestoneRow(vaMonths, vitamin.milestones, vitamin.overdueMilestones)
             }
@@ -376,11 +384,11 @@ private fun VitaminDewormingCard(vitamin: VitaminSummaryDto, deworming: Dewormin
             HorizontalDivider(thickness = 0.5.dp, color = Grey.copy(alpha = 0.3f))
             Spacer(modifier = Modifier.height(12.dp))
 
-            Text("Dawa za Minyoo \u2014 Vidonge/Mdomoni", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium, color = Color(0xFF4B5563))
+            Text(stringResource(R.string.deworming_label), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium, color = Color(0xFF4B5563))
             Spacer(modifier = Modifier.height(4.dp))
             val dwMonths = listOf(12, 18, 24, 30, 36, 42, 48, 54).filter { it <= childAgeMonths }
             if (dwMonths.isEmpty()) {
-                EmptyState("Mtoto bado hajafikia umri")
+                EmptyState(stringResource(R.string.child_too_young))
             } else {
                 MilestoneRow(dwMonths, deworming.milestones, deworming.overdueMilestones)
             }
@@ -434,20 +442,20 @@ private fun OverallProgressCard(overallPercent: Int, vaxPercent: Int, vitaminPer
                 }
             }
             Spacer(modifier = Modifier.height(4.dp))
-            Text(text = "Maendeleo ya Jumla", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFF4B5563))
+            Text(text = stringResource(R.string.overall_progress), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFF4B5563))
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            MiniProgressBar("Chanjo", vaxPercent)
+            MiniProgressBar(stringResource(R.string.vaccinations), vaxPercent)
             Spacer(modifier = Modifier.height(6.dp))
-            MiniProgressBar("Vitamini A", vitaminPercent)
+            MiniProgressBar(stringResource(R.string.vitamin_a_short), vitaminPercent)
             Spacer(modifier = Modifier.height(6.dp))
-            MiniProgressBar("Minyoo", dewormingPercent)
+            MiniProgressBar(stringResource(R.string.deworming_short), dewormingPercent)
             Spacer(modifier = Modifier.height(6.dp))
 
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Ukuaji:", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, color = Color(0xFF4B5563))
-                Text("$totalVisits visits recorded", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, color = Color(0xFF374151))
+                Text(stringResource(R.string.growth_label), modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, color = Color(0xFF4B5563))
+                Text(stringResource(R.string.visits_recorded, totalVisits), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, color = Color(0xFF374151))
             }
         }
     }
@@ -472,11 +480,11 @@ private fun MiniProgressBar(label: String, percent: Int) {
 private fun DownloadButtons(childId: Int, downloadingType: String?, onDownloadPdf: (type: String) -> Unit) {
     ClinicalCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
-            PdfDownloadButton(label = "Pakua Muhtasari wa Afya (PDF)", isDownloading = downloadingType == "summary", onClick = { onDownloadPdf("summary") })
+            PdfDownloadButton(label = stringResource(R.string.download_summary_pdf), isDownloading = downloadingType == "summary", onClick = { onDownloadPdf("summary") })
             Spacer(modifier = Modifier.height(8.dp))
-            PdfDownloadButton(label = "Pakua Rekodi ya Chanjo (PDF)", isDownloading = downloadingType == "vaccinations", onClick = { onDownloadPdf("vaccinations") })
+            PdfDownloadButton(label = stringResource(R.string.download_vaccinations_pdf), isDownloading = downloadingType == "vaccinations", onClick = { onDownloadPdf("vaccinations") })
             Spacer(modifier = Modifier.height(8.dp))
-            PdfDownloadButton(label = "Pakua Ripoti ya Ukuaji (PDF)", isDownloading = downloadingType == "growth", onClick = { onDownloadPdf("growth") })
+            PdfDownloadButton(label = stringResource(R.string.download_growth_pdf), isDownloading = downloadingType == "growth", onClick = { onDownloadPdf("growth") })
         }
     }
 }

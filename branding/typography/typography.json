@@ -1,0 +1,93 @@
+{
+  "font_stack": {
+    "primary": "'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif",
+    "monospace": "'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace"
+  },
+  "google_fonts": {
+    "Inter": {
+      "weights": [300, 400, 500, 600, 700],
+      "usage": "Primary typeface for all UI"
+    },
+    "JetBrains Mono": {
+      "weights": [400, 500, 700],
+      "usage": "Code, monospaced data, medical reference numbers"
+    }
+  },
+  "type_scale": {
+    "logo": {
+      "size": "48px / 3rem",
+      "weight": 700,
+      "letter_spacing": "0.06em",
+      "usage": "Brand wordmark in headers, splash, login"
+    },
+    "heading_1": {
+      "size": "32px / 2rem",
+      "weight": 700,
+      "line_height": 1.25,
+      "usage": "Page titles"
+    },
+    "heading_2": {
+      "size": "24px / 1.5rem",
+      "weight": 600,
+      "line_height": 1.3,
+      "usage": "Section headings"
+    },
+    "heading_3": {
+      "size": "20px / 1.25rem",
+      "weight": 600,
+      "line_height": 1.4,
+      "usage": "Card titles, subsection headings"
+    },
+    "body": {
+      "size": "16px / 1rem",
+      "weight": 400,
+      "line_height": 1.6,
+      "usage": "Body text, paragraphs, descriptions"
+    },
+    "body_small": {
+      "size": "14px / 0.875rem",
+      "weight": 400,
+      "line_height": 1.5,
+      "usage": "Secondary text, metadata, table cells"
+    },
+    "caption": {
+      "size": "12px / 0.75rem",
+      "weight": 400,
+      "line_height": 1.4,
+      "usage": "Labels, timestamps, footnotes"
+    },
+    "button": {
+      "size": "14px / 0.875rem",
+      "weight": 500,
+      "letter_spacing": "0.025em",
+      "usage": "All button labels"
+    },
+    "form_label": {
+      "size": "14px / 0.875rem",
+      "weight": 500,
+      "usage": "Form input labels, field names"
+    },
+    "form_input": {
+      "size": "16px / 1rem",
+      "weight": 400,
+      "usage": "Input field text, select, textarea"
+    },
+    "nav_link": {
+      "size": "14px / 0.875rem",
+      "weight": 500,
+      "usage": "Navigation links, sidebar items"
+    }
+  },
+  "line_heights": {
+    "tight": 1.2,
+    "normal": 1.5,
+    "relaxed": 1.75
+  },
+  "letter_spacing": {
+    "tight": "-0.025em",
+    "normal": "0",
+    "wide": "0.025em",
+    "wider": "0.05em",
+    "widest": "0.1em"
+  }
+}

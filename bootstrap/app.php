@@ -12,11 +12,15 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware) {
-        $middleware->alias([
-            'role' => \App\Http\Middleware\RoleMiddleware::class,
-        ]);
-    })
+->withMiddleware(function (Middleware $middleware) {
+    $middleware->web(append: [
+        App\Http\Middleware\SetLocale::class,
+    ]);
+    $middleware->alias([
+        'role'   => App\Http\Middleware\RoleMiddleware::class,
+        'locale' => App\Http\Middleware\SetLocale::class,
+    ]);
+})
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn(Request $request) => $request->is('api/*'),

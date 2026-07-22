@@ -9,6 +9,12 @@ use Illuminate\Http\Request;
 
 class VaccinationController extends Controller
 {
+    public function show(Child $child, Vaccination $vaccination)
+    {
+        $vaccination->load('rchUser');
+        return view('rch.vaccinations.show', compact('child', 'vaccination'));
+    }
+
     public function create(Child $child)
     {
         return view('rch.vaccinations.create', compact('child'));
@@ -32,7 +38,7 @@ class VaccinationController extends Controller
         $child->vaccinations()->create($validated);
 
         return redirect()->route('rch.children.show', $child)
-            ->with('success', 'Vaccination recorded.');
+            ->with('success', __('Record saved successfully'));
     }
 
     public function edit(Child $child, Vaccination $vaccination)
@@ -56,13 +62,13 @@ class VaccinationController extends Controller
         $vaccination->update($validated);
 
         return redirect()->route('rch.children.show', $child)
-            ->with('success', 'Vaccination updated.');
+            ->with('success', __('Record saved successfully'));
     }
 
     public function destroy(Child $child, Vaccination $vaccination)
     {
         $vaccination->delete();
         return redirect()->route('rch.children.show', $child)
-            ->with('success', 'Vaccination deleted.');
+            ->with('success', __('Record deleted successfully'));
     }
 }

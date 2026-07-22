@@ -39,11 +39,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.dhrs.app.R
 import com.dhrs.app.ui.theme.ClinicalCard
 import com.dhrs.app.ui.theme.DHRSAppBar
 import com.dhrs.app.ui.theme.ErrorRed
@@ -56,7 +58,9 @@ import kotlinx.coroutines.launch
 fun AccountScreen(
     onLoggedOut: () -> Unit,
     onBack: () -> Unit,
-    viewModel: AccountViewModel
+    viewModel: AccountViewModel,
+    currentLanguage: String = "en",
+    onToggleLanguage: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
@@ -82,7 +86,7 @@ fun AccountScreen(
 
     Scaffold(
         topBar = {
-            DHRSAppBar(title = "Akaunti Yangu", onBack = onBack)
+            DHRSAppBar(title = stringResource(R.string.my_account), onBack = onBack, avatarUrl = state.avatarUrl, currentLanguage = currentLanguage, onToggleLanguage = onToggleLanguage)
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
@@ -98,15 +102,15 @@ fun AccountScreen(
                 if (state.avatarUrl != null) {
                     AsyncImage(
                         model = state.avatarUrl,
-                        contentDescription = "Profile picture",
-                        modifier = Modifier.size(90.dp).clip(CircleShape),
+                        contentDescription = stringResource(R.string.profile_picture),
+                        modifier = Modifier.size(80.dp).clip(CircleShape),
                         contentScale = ContentScale.Crop
                     )
                 } else {
                     val initials = state.name.split(" ").filter { it.isNotEmpty() }
                         .take(2).joinToString("") { it.first().uppercase() }
                     Box(
-                        modifier = Modifier.size(90.dp).clip(CircleShape).background(MedicalBlue),
+                        modifier = Modifier.size(80.dp).clip(CircleShape).background(MedicalBlue),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -127,7 +131,7 @@ fun AccountScreen(
                 OutlinedButton(
                     onClick = { imagePickerLauncher.launch("image/*") }
                 ) {
-                    Text("Badilisha Picha")
+                    Text(stringResource(R.string.change_photo))
                 }
             }
 
@@ -153,12 +157,12 @@ fun AccountScreen(
 
             ClinicalCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    ProfileInfoRow("Jina", state.name)
-                    ProfileInfoRow("Barua pepe", state.email)
+                    ProfileInfoRow(stringResource(R.string.name), state.name)
+                    ProfileInfoRow(stringResource(R.string.email), state.email)
                     if (state.phone != null) {
-                        ProfileInfoRow("Simu", state.phone!!)
+                        ProfileInfoRow(stringResource(R.string.phone), state.phone!!)
                     }
-                    ProfileInfoRow("Jukumu", roleDisplayName(state.role))
+                    ProfileInfoRow(stringResource(R.string.role_label), roleDisplayName(state.role))
                 }
             }
 
@@ -173,7 +177,7 @@ fun AccountScreen(
                 ),
                 shape = MaterialTheme.shapes.medium
             ) {
-                Text("Toka", fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.logout), fontWeight = FontWeight.SemiBold)
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -199,10 +203,11 @@ private fun ProfileInfoRow(label: String, value: String) {
     }
 }
 
+@Composable
 private fun roleDisplayName(role: String): String = when (role) {
-    "parent" -> "Mzazi"
-    "rch" -> "Muuguzi/Daktari"
-    "secretary" -> "Katibu"
-    "admin" -> "Msimamizi"
+    "parent" -> stringResource(R.string.role_parent)
+    "rch" -> stringResource(R.string.role_rch)
+    "secretary" -> stringResource(R.string.role_secretary)
+    "admin" -> stringResource(R.string.role_admin)
     else -> role.replaceFirstChar { it.uppercase() }
 }

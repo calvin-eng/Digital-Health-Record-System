@@ -1,0 +1,123 @@
+{
+  "brand": {
+    "name": "DHRS – Digital Health Record System",
+    "palette": "Purple + Teal"
+  },
+  "colors": {
+    "primary": {
+      "label": "Primary Purple",
+      "hex": "#7C3AED",
+      "rgb": "124, 58, 237",
+      "tailwind": "violet-600",
+      "usage": "Main brand color, buttons, links, headers, app bar, primary actions"
+    },
+    "primary_dark": {
+      "label": "Primary Dark",
+      "hex": "#5B21B6",
+      "rgb": "91, 33, 182",
+      "tailwind": "violet-700",
+      "usage": "Hover states, dark mode primary, footer backgrounds"
+    },
+    "primary_light": {
+      "label": "Primary Light",
+      "hex": "#A78BFA",
+      "rgb": "167, 139, 250",
+      "tailwind": "violet-400",
+      "usage": "Subtle backgrounds, inactive states, highlights"
+    },
+    "secondary": {
+      "label": "Secondary Teal",
+      "hex": "#0D9488",
+      "rgb": "13, 148, 136",
+      "tailwind": "teal-600",
+      "usage": "Secondary actions, accent elements, success indicators, heart icon"
+    },
+    "secondary_dark": {
+      "label": "Secondary Dark",
+      "hex": "#0F766E",
+      "rgb": "15, 118, 110",
+      "tailwind": "teal-700",
+      "usage": "Hover states for secondary elements"
+    },
+    "accent": {
+      "label": "Accent Amber",
+      "hex": "#F59E0B",
+      "rgb": "245, 158, 11",
+      "tailwind": "amber-500",
+      "usage": "Warnings, notifications, badges, highlights"
+    },
+    "background": {
+      "label": "Background",
+      "hex": "#F9FAFB",
+      "rgb": "249, 250, 251",
+      "tailwind": "gray-50",
+      "usage": "Page backgrounds, card surfaces"
+    },
+    "surface": {
+      "label": "Surface / Card",
+      "hex": "#FFFFFF",
+      "rgb": "255, 255, 255",
+      "tailwind": "white",
+      "usage": "Cards, modals, dropdowns, navigation"
+    },
+    "text_primary": {
+      "label": "Text Primary",
+      "hex": "#111827",
+      "rgb": "17, 24, 39",
+      "tailwind": "gray-900",
+      "usage": "Headings, primary body text"
+    },
+    "text_secondary": {
+      "label": "Text Secondary",
+      "hex": "#6B7280",
+      "rgb": "107, 114, 128",
+      "tailwind": "gray-500",
+      "usage": "Subheadings, muted text, placeholders"
+    },
+    "text_on_primary": {
+      "label": "Text on Primary",
+      "hex": "#FFFFFF",
+      "rgb": "255, 255, 255",
+      "tailwind": "white",
+      "usage": "Text on purple/dark backgrounds"
+    },
+    "success": {
+      "label": "Success",
+      "hex": "#10B981",
+      "rgb": "16, 185, 129",
+      "tailwind": "emerald-500",
+      "usage": "Success messages, confirmed status, check marks"
+    },
+    "warning": {
+      "label": "Warning",
+      "hex": "#F59E0B",
+      "rgb": "245, 158, 11",
+      "tailwind": "amber-500",
+      "usage": "Warning messages, pending status, caution alerts"
+    },
+    "danger": {
+      "label": "Danger",
+      "hex": "#EF4444",
+      "rgb": "239, 68, 68",
+      "tailwind": "red-500",
+      "usage": "Error messages, delete actions, critical alerts"
+    },
+    "info": {
+      "label": "Info",
+      "hex": "#3B82F6",
+      "rgb": "59, 130, 246",
+      "tailwind": "blue-500",
+      "usage": "Informational alerts, help text, tooltips"
+    }
+  },
+  "dark_mode": {
+    "background": "#0F172A",
+    "surface": "#1E293B",
+    "text_primary": "#F1F5F9",
+    "text_secondary": "#94A3B8",
+    "primary": "#8B5CF6",
+    "primary_dark": "#7C3AED",
+    "secondary": "#2DD4BF",
+    "border": "#334155"
+  }
+}

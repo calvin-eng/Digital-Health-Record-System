@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200" fill="none">
+  <defs>
+    <linearGradient id="bgGrad3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#5B21B6"/>
+    </linearGradient>
+    <linearGradient id="heartGrad3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0D9488"/>
+      <stop offset="100%" stop-color="#0F766E"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Shield icon -->
+  <g transform="translate(10, 10) scale(0.45)">
+    <path d="M200 40 C172 40 147 53 128 72 C109 91 97 116 97 144 C97 180 113 216 133 244 C153 272 182 291 200 360 C218 291 247 272 267 244 C287 216 303 180 303 144 C303 116 291 91 272 72 C253 53 228 40 200 40Z" fill="url(#bgGrad3)"/>
+    <path d="M186 140 L186 125 L214 125 L214 140 L230 140 L230 169 L214 169 L214 184 L186 184 L186 169 L170 169 L170 140 L186 140Z" fill="white" opacity="0.95"/>
+    <ellipse cx="200" cy="211" rx="19" ry="20" fill="white"/>
+    <path d="M175 231 C170 245 166 259 161 269 C156 278 155 286 158 292 L242 292 C245 286 244 278 239 269 C234 259 230 245 225 231Z" fill="white"/>
+    <circle cx="173" cy="252" r="13" fill="white"/>
+    <path d="M166 266 C163 278 161 284 164 292 C167 295 176 295 180 292 C177 284 175 278 166 266Z" fill="white"/>
+    <g transform="translate(231, 300)">
+      <path d="M14 5 C14 5 11 0 8 2 C5 3 6 8 14 14 C22 8 23 3 20 2 C17 0 14 5 14 5Z" fill="url(#heartGrad3)"/>
+      <polyline points="6,8 9,8 11,5 12,11 14,6 16,9 17,8 22,8" stroke="white" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+  
+  <!-- Text -->
+  <g transform="translate(220, 55)">
+    <text x="0" y="40" font-family="'Inter','Segoe UI',Arial,sans-serif" font-size="52" font-weight="700" fill="#7C3AED" letter-spacing="6">DHRS</text>
+    <text x="3" y="75" font-family="'Inter','Segoe UI',Arial,sans-serif" font-size="15" font-weight="500" fill="#0D9488" letter-spacing="4">DIGITAL HEALTH RECORD SYSTEM</text>
+    <text x="3" y="100" font-family="'Inter','Segoe UI',Arial,sans-serif" font-size="11" font-weight="400" fill="#6B7280" letter-spacing="3">Maternal &amp; Child Health</text>
+  </g>
+</svg>

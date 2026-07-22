@@ -1,12 +1,12 @@
 <x-sidebar-layout>
     <x-slot:sidebarLinks>@include('partials.sidebar-secretary')</x-slot:sidebarLinks>
-    @section('page-title', 'Patients')
+    @section('page-title', __('Patients'))
     <x-slot name="header">
         <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Patients</h2>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Patients') }}</h2>
             <a href="{{ route('secretary.patients.create') }}"
                class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600">
-                + Register Patient
+                + {{ __('Register Patient') }}
             </a>
         </div>
     </x-slot>
@@ -24,12 +24,12 @@
                 <table class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Reg No.</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">DOB</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Gender</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Phone</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Reg No.') }}</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Name') }}</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('DOB') }}</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Gender') }}</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Phone') }}</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
@@ -41,18 +41,18 @@
                             <td class="px-6 py-4 text-sm text-gray-600 capitalize">{{ $patient->gender }}</td>
                             <td class="px-6 py-4 text-sm text-gray-600">{{ $patient->phone ?? '—' }}</td>
                             <td class="px-6 py-4 text-sm space-x-2">
-                                <a href="{{ route('secretary.patients.show', $patient) }}" class="text-blue-600 hover:underline dark:text-blue-400">View</a>
-                                <a href="{{ route('secretary.patients.edit', $patient) }}" class="text-yellow-600 hover:underline dark:text-yellow-400">Edit</a>
+                                <a href="{{ route('secretary.patients.show', $patient) }}" class="text-blue-600 hover:underline dark:text-blue-400">{{ __('View') }}</a>
+                                <a href="{{ route('secretary.patients.edit', $patient) }}" class="text-yellow-600 hover:underline dark:text-yellow-400">{{ __('Edit') }}</a>
                                 <form action="{{ route('secretary.patients.destroy', $patient) }}" method="POST" class="inline"
                                       onsubmit="return confirm('Remove this patient?')">
                                     @csrf @method('DELETE')
-                                    <button class="text-red-600 hover:underline dark:text-red-400">Delete</button>
+                                    <button class="text-red-600 hover:underline dark:text-red-400">{{ __('Delete') }}</button>
                                 </form>
                             </td>
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="6" class="px-6 py-8 text-center text-gray-400">No patients registered yet.</td>
+                            <td colspan="6" class="px-6 py-8 text-center text-gray-400">{{ __('No patients registered yet.') }}</td>
                         </tr>
                         @endforelse
                     </tbody>

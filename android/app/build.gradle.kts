@@ -30,6 +30,31 @@ android {
         }
     }
 
+    /**
+     * API base URL for Retrofit.
+     *
+     * Default (physical device on LAN): http://192.168.1.24:8005/api/
+     * Emulator:                         ./gradlew assembleDebug -PapiBaseUrl=http://10.0.2.2:8005/api/
+     *
+     * 10.0.2.2 = Android emulator's alias for the host machine loopback.
+     * 192.168.1.24 = developer PC LAN IP for physical device testing (Samsung SM-A217F).
+     */
+    val apiBaseUrl: String = project.findProperty("apiBaseUrl")?.toString()
+        ?: "http://192.168.1.24:8005/api/"
+
+    androidComponents {
+        onVariants { variant ->
+            variant.buildConfigFields.put(
+                "API_BASE_URL",
+                com.android.build.api.variant.BuildConfigField(
+                    "String",
+                    "\"$apiBaseUrl\"",
+                    "API base URL"
+                )
+            )
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -41,6 +66,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     composeOptions {
@@ -90,6 +116,9 @@ dependencies {
 
     // Coil (image loading)
     implementation(libs.coil.compose)
+
+    // AppCompat (locale support)
+    implementation("androidx.appcompat:appcompat:1.7.0")
 
     // Google Fonts
     implementation("androidx.compose.ui:ui-text-google-fonts")

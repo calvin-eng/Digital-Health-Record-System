@@ -38,12 +38,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dhrs.app.ui.theme.ClinicalCard
+import com.dhrs.app.R
 import com.dhrs.app.ui.theme.DHRSAppBar
 import com.dhrs.app.ui.theme.MedicalBlue
 import com.dhrs.app.ui.viewmodel.RchHomeViewModel
@@ -64,9 +66,16 @@ fun RchHomeScreen(
     onNavigateToStats: () -> Unit,
     onNavigateToAccount: () -> Unit,
     onLoggedOut: () -> Unit,
-    viewModel: RchHomeViewModel = viewModel()
+    viewModel: RchHomeViewModel = viewModel(),
+    currentLanguage: String = "en",
+    onToggleLanguage: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
+
+    val childrenLabel = stringResource(R.string.children)
+    val appointmentsTodayLabel = stringResource(R.string.appointments_today)
+    val vaccinationsLabel = stringResource(R.string.vaccinations)
+    val statisticsLabel = stringResource(R.string.statistics)
 
     if (state.isLoggedOut) {
         onLoggedOut()
@@ -75,7 +84,7 @@ fun RchHomeScreen(
 
     Scaffold(
         topBar = {
-            DHRSAppBar(title = "Mfumo wa Afya ya Mtoto", onBack = null)
+            DHRSAppBar(title = stringResource(R.string.rch_dashboard_title), onBack = null, avatarUrl = state.avatarUrl, currentLanguage = currentLanguage, onToggleLanguage = onToggleLanguage)
         }
     ) { padding ->
         Column(
@@ -106,7 +115,7 @@ fun RchHomeScreen(
                 }
                 else -> {
                     Text(
-                        text = "Karibu, ${state.userName}",
+                        text = stringResource(R.string.welcome, state.userName),
                         style = MaterialTheme.typography.headlineMedium,
                         modifier = Modifier.padding(start = 16.dp, top = 16.dp)
                     )
@@ -122,25 +131,25 @@ fun RchHomeScreen(
                         val cards = listOf(
                             RchActionCard(
                                 icon = Icons.Default.ChildCare,
-                                label = "Watoto",
+                                label = childrenLabel,
                                 badge = "${state.totalChildren}",
                                 route = "children"
                             ),
                             RchActionCard(
                                 icon = Icons.Default.CalendarMonth,
-                                label = "Miadi ya Leo",
+                                label = appointmentsTodayLabel,
                                 badge = "${state.todayAppointments}",
                                 route = "appointments"
                             ),
                             RchActionCard(
                                 icon = Icons.Default.Vaccines,
-                                label = "Chanjo",
+                                label = vaccinationsLabel,
                                 badge = "\u2014",
                                 route = "vaccinations"
                             ),
                             RchActionCard(
                                 icon = Icons.Default.BarChart,
-                                label = "Takwimu",
+                                label = statisticsLabel,
                                 badge = "${state.totalChildren}",
                                 route = "stats"
                             )
@@ -174,7 +183,7 @@ fun RchHomeScreen(
                             )
                         ) {
                             Icon(Icons.Default.AccountCircle, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Text("Akaunti", modifier = Modifier.padding(start = 4.dp))
+                            Text(stringResource(R.string.account), modifier = Modifier.padding(start = 4.dp))
                         }
 
                         Button(
@@ -184,7 +193,7 @@ fun RchHomeScreen(
                                 containerColor = MaterialTheme.colorScheme.error
                             )
                         ) {
-                            Text("Toka")
+                            Text(stringResource(R.string.logout))
                         }
                     }
 

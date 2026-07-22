@@ -13,6 +13,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/profile/picture', [ProfileController::class, 'uploadProfilePicture']);
 
+    Route::middleware('role:rch')->prefix('children/{child}')->group(function () {
+        Route::post('/vaccinations', [ChildController::class, 'storeVaccination']);
+        Route::post('/growth-records', [ChildController::class, 'storeGrowthRecord']);
+        Route::post('/vitamin-records', [ChildController::class, 'storeVitaminRecord']);
+        Route::post('/deworming-records', [ChildController::class, 'storeDewormingRecord']);
+    });
+
     Route::middleware('role:parent')->group(function () {
         Route::get('/patient', [ParentPortalController::class, 'patient']);
         Route::get('/maternal-records', [ParentPortalController::class, 'maternalRecords']);

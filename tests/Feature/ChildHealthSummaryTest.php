@@ -129,6 +129,27 @@ class ChildHealthSummaryTest extends TestCase
         $this->assertSame(2, $result['growth']['total_visits']);
     }
 
+    public function test_growth_returns_weight_and_return_date(): void
+    {
+        $child = $this->makeChild();
+        ChildGrowthRecord::factory()->create([
+            'child_id'    => $child->id,
+            'visit_date'  => now()->subMonth()->format('Y-m-d'),
+            'weight_kg'   => 8.75,
+            'return_date' => now()->addMonth()->format('Y-m-d'),
+            'growth_status' => 'nzuri',
+        ]);
+        $child->load(['vaccinations', 'childGrowthRecords', 'childVitaminRecords', 'childDewormingRecords']);
+
+        $result = $this->service()->forChild($child);
+
+        $this->assertSame(8.75, $result['growth']['latest_visit']['weight']);
+        $this->assertSame(8.75, $result['growth']['latest_visit']['weight_kg']);
+        $this->assertNotNull($result['growth']['latest_visit']['return_date']);
+        $this->assertSame(8.75, $result['growth']['weight_trend'][0]['weight_kg']);
+        $this->assertNotNull($result['growth']['weight_trend'][0]['return_date']);
+    }
+
     public function test_overall_percent_is_weighted_average(): void
     {
         $child = $this->makeChild(['dob' => now()->subMonths(54)]);

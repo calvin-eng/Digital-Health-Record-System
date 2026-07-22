@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 
 class ChildController extends Controller
 {
-    public function show(Child $child)
+    public function show(Patient $patient, Child $child)
     {
         $child->load([
             'vaccinations',

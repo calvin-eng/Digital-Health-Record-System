@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 data class HomeUiState(
     val isLoading: Boolean = true,
     val patient: PatientResponse? = null,
+    val avatarUrl: String? = null,
     val error: String? = null,
     val isLoggedOut: Boolean = false
 )
@@ -29,17 +30,23 @@ class HomeViewModel(
 
     init {
         loadPatient()
+        viewModelScope.launch {
+            authRepository.avatarUrlFlow.collect { url ->
+                _uiState.value = _uiState.value.copy(avatarUrl = url)
+            }
+        }
     }
 
     fun loadPatient() {
         viewModelScope.launch {
-            _uiState.value = HomeUiState(isLoading = true)
+            val avatarUrl = authRepository.getAvatarUrl()
+            _uiState.value = HomeUiState(isLoading = true, avatarUrl = avatarUrl)
             when (val result = patientRepository.getPatient()) {
                 is Resource.Success -> {
-                    _uiState.value = HomeUiState(isLoading = false, patient = result.data)
+                    _uiState.value = HomeUiState(isLoading = false, patient = result.data, avatarUrl = avatarUrl)
                 }
                 is Resource.Error -> {
-                    _uiState.value = HomeUiState(isLoading = false, error = result.message)
+                    _uiState.value = HomeUiState(isLoading = false, error = result.message, avatarUrl = avatarUrl)
                 }
                 is Resource.Loading -> { }
             }

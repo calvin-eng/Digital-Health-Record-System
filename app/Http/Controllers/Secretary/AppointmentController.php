@@ -18,6 +18,12 @@ class AppointmentController extends Controller
         return view('secretary.appointments.index', compact('appointments'));
     }
 
+    public function show(Appointment $appointment)
+    {
+        $appointment->load(['patient', 'rchUser', 'createdBy']);
+        return view('secretary.appointments.show', compact('appointment'));
+    }
+
     public function create()
     {
         $patients = Patient::orderBy('name')->get();

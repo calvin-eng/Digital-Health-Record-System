@@ -20,10 +20,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dhrs.app.data.remote.dto.NotificationResponse
+import com.dhrs.app.R
 import com.dhrs.app.ui.viewmodel.NotificationsViewModel
 
 @Composable
@@ -40,7 +42,7 @@ fun NotificationsScreen(
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text(
-            text = "Notifications",
+            text = stringResource(R.string.notifications),
             style = MaterialTheme.typography.titleLarge
         )
 
@@ -66,7 +68,7 @@ fun NotificationsScreen(
             }
             state.notifications.isEmpty() -> {
                 Text(
-                    text = "No notifications",
+                    text = stringResource(R.string.no_notifications),
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
@@ -83,7 +85,7 @@ fun NotificationsScreen(
                             modifier = Modifier.height(20.dp).width(20.dp)
                         )
                     } else {
-                        Text("Mark all as read")
+                        Text(stringResource(R.string.mark_all_read))
                     }
                 }
 

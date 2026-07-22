@@ -39,6 +39,13 @@ class AccountViewModel(
 
     init {
         loadProfile()
+        viewModelScope.launch {
+            authRepository.avatarUrlFlow.collect { url ->
+                if (url != _uiState.value.avatarUrl) {
+                    _uiState.value = _uiState.value.copy(avatarUrl = url)
+                }
+            }
+        }
     }
 
     private fun loadProfile() {

@@ -1,13 +1,13 @@
 <x-sidebar-layout>
 <x-slot:sidebarLinks>@include('partials.sidebar-rch')</x-slot:sidebarLinks>
-@section('page-title', 'Child Health Card')
+@section('page-title', __('Child Health Card'))
     <x-slot name="header">
         <div class="flex justify-between items-center">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                Child Health Card — {{ $child->name }}
+                {{ __('Child Health Card') }} &mdash; {{ $child->name }}
                 <span class="text-gray-400 font-mono text-sm ml-2">#{{ $child->patient->reg_number }}</span>
             </h2>
-            <a href="{{ route('rch.patients.show', $child->patient_id) }}" class="text-sm text-gray-500 hover:underline">← Back</a>
+            <a href="{{ route('rch.patients.show', $child->patient_id) }}" class="text-sm text-gray-500 hover:underline">&larr; {{ __('Back') }}</a>
         </div>
     </x-slot>
 
@@ -23,18 +23,18 @@
             {{-- Section 1: Child Info Bar --}}
             <div class="bg-white shadow-sm sm:rounded-lg p-6">
                 <dl class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                    <div><dt class="text-gray-500">Name</dt><dd class="font-medium">{{ $child->name }}</dd></div>
-                    <div><dt class="text-gray-500">DOB</dt><dd>{{ $child->dob->format('d M Y') }} ({{ $child->age_in_months }} months)</dd></div>
-                    <div><dt class="text-gray-500">Gender</dt><dd class="capitalize">{{ $child->gender }}</dd></div>
-                    <div><dt class="text-gray-500">Birth Weight</dt><dd>{{ $child->birth_weight_kg ?? '—' }} kg</dd></div>
-                    <div><dt class="text-gray-500">Parent</dt><dd>{{ $child->patient->name }}</dd></div>
-                    <div><dt class="text-gray-500">Reg Number</dt><dd class="font-mono">{{ $child->patient->reg_number }}</dd></div>
+                    <div><dt class="text-gray-500">{{ __('Name') }}</dt><dd class="font-medium">{{ $child->name }}</dd></div>
+                    <div><dt class="text-gray-500">{{ __('DOB') }}</dt><dd>{{ $child->dob->format('d M Y') }} ({{ $child->age_in_months }} {{ __('months') }})</dd></div>
+                    <div><dt class="text-gray-500">{{ __('Gender') }}</dt><dd class="capitalize">{{ $child->gender }}</dd></div>
+                    <div><dt class="text-gray-500">{{ __('Birth Weight') }}</dt><dd>{{ $child->birth_weight_kg ?? '&mdash;' }} kg</dd></div>
+                    <div><dt class="text-gray-500">{{ __('Parent') }}</dt><dd>{{ $child->patient->name }}</dd></div>
+                    <div><dt class="text-gray-500">{{ __('Reg Number') }}</dt><dd class="font-mono">{{ $child->patient->reg_number }}</dd></div>
                 </dl>
             </div>
 
             {{-- Section 2: Overall Progress Ring --}}
             <div class="bg-white shadow-sm sm:rounded-lg p-6 text-center">
-                <h3 class="text-lg font-medium text-gray-900 mb-4">Overall Health Card Progress</h3>
+                <h3 class="text-lg font-medium text-gray-900 mb-4">{{ __('Overall Health Card Progress') }}</h3>
                 @php
                     $pct = $summary['overall_completion_percent'];
                     $color = $summary['card_color'];

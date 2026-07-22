@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ config('app.name', 'DHRS') }}</title>
 
         <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 
@@ -17,8 +17,22 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased">
+        @include('partials.impersonation-banner')
         <div class="min-h-screen bg-gray-100">
             @include('layouts.navigation')
+
+            <!-- Language Switch -->
+            <div class="absolute top-4 right-4 z-50">
+                <form method="POST" 
+                      action="{{ route('language.switch', session('locale','en') === 'en' ? 'sw' : 'en') }}">
+                    @csrf
+                    <button type="submit"
+                        class="text-xs font-bold text-white bg-[#1565C0] border border-white 
+                               rounded-full px-2 py-0.5 hover:bg-blue-700 transition">
+                        {{ session('locale', 'en') === 'en' ? 'SW' : 'EN' }}
+                    </button>
+                </form>
+            </div>
 
             <!-- Page Heading -->
             @isset($header)

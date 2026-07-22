@@ -28,12 +28,25 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Role *</label>
-                        <select name="role" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">
+                        <select name="role" id="role-select" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">
                             <option value="admin">Admin</option>
                             <option value="rch">RCH (Doctor/Nurse)</option>
                             <option value="secretary">Secretary</option>
-                            <option value="parent">Parent</option>
+                            <option value="parent" {{ old('role') === 'parent' ? 'selected' : '' }}>Parent</option>
                         </select>
+                    </div>
+
+                    <div id="patient-field" class="{{ old('role') === 'parent' ? '' : 'hidden' }}">
+                        <label class="block text-sm font-medium text-gray-700">Link Patient *</label>
+                        <select name="patient_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">
+                            <option value="">— Select Patient —</option>
+                            @foreach($patients as $p)
+                                <option value="{{ $p->id }}" {{ old('patient_id') == $p->id ? 'selected' : '' }}>
+                                    {{ $p->reg_number }} — {{ $p->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <p class="mt-1 text-xs text-gray-500">Only patients not already linked to a parent account are shown.</p>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Password *</label>
@@ -51,4 +64,10 @@
             </div>
         </div>
     </div>
+
+    <script>
+        document.getElementById('role-select').addEventListener('change', function() {
+            document.getElementById('patient-field').classList.toggle('hidden', this.value !== 'parent');
+        });
+    </script>
 </x-sidebar-layout>

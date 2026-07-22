@@ -9,6 +9,12 @@ use Illuminate\Http\Request;
 
 class MaternalRecordController extends Controller
 {
+    public function show(Patient $patient, MaternalRecord $record)
+    {
+        $record->load('rchUser');
+        return view('rch.records.show', compact('patient', 'record'));
+    }
+
     public function create(Patient $patient)
     {
         return view('rch.records.create', compact('patient'));
@@ -33,7 +39,7 @@ class MaternalRecordController extends Controller
         $patient->maternalRecords()->create($validated);
 
         return redirect()->route('rch.patients.show', $patient)
-            ->with('success', 'Maternal record added.');
+            ->with('success', __('Record saved successfully'));
     }
 
     public function edit(Patient $patient, MaternalRecord $record)
@@ -58,13 +64,13 @@ class MaternalRecordController extends Controller
         $record->update($validated);
 
         return redirect()->route('rch.patients.show', $patient)
-            ->with('success', 'Record updated.');
+            ->with('success', __('Record saved successfully'));
     }
 
     public function destroy(Patient $patient, MaternalRecord $record)
     {
         $record->delete();
         return redirect()->route('rch.patients.show', $patient)
-            ->with('success', 'Record deleted.');
+            ->with('success', __('Record deleted successfully'));
     }
 }

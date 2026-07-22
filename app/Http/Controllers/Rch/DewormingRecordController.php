@@ -22,7 +22,7 @@ class DewormingRecordController extends Controller
         $child->childDewormingRecords()->create($validated);
 
         return redirect()->route('rch.children.show', $child)
-            ->with('success', 'Deworming record added.');
+            ->with('success', __('Record saved successfully'));
     }
 
     public function destroy(Child $child, ChildDewormingRecord $dewormingRecord)
@@ -30,6 +30,6 @@ class DewormingRecordController extends Controller
         $dewormingRecord->delete();
 
         return redirect()->route('rch.children.show', $child)
-            ->with('success', 'Deworming record deleted.');
+            ->with('success', __('Record deleted successfully'));
     }
 }

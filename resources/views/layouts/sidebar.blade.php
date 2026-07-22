@@ -4,20 +4,32 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('page-title', 'Dashboard') - DHRS</title>
+    <title>@yield('page-title', __('Dashboard')) - DHRS</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link href="https://fonts.bunny.net/css?family=nunito:400,500,600,700,800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="font-sans antialiased bg-gray-100">
+    @include('partials.impersonation-banner')
     <div class="flex h-screen">
         <aside class="w-64 bg-[#1565C0] text-white flex flex-col fixed h-full z-30">
-            <div class="flex items-center gap-3 px-6 py-5 border-b border-blue-400">
-                <img src="{{ asset('images/dhrs-logo.svg') }}" alt="DHRS" class="h-8 w-8">
-                <div>
-                    <p class="font-bold text-white text-base">DHRS</p>
-                    <p class="text-blue-200 text-xs">Afya ya Mama na Mtoto</p>
+            <div class="flex items-center justify-between px-6 py-5 border-b border-blue-400">
+                <div class="flex items-center gap-3">
+                    <img src="{{ asset('images/dhrs-logo.svg') }}" alt="DHRS" class="h-8 w-8">
+                    <div>
+                        <p class="font-bold text-white text-base">DHRS</p>
+                        <p class="text-blue-200 text-xs">Afya ya Mama na Mtoto</p>
+                    </div>
                 </div>
+                <form method="POST" 
+                      action="{{ route('language.switch', session('locale','en') === 'en' ? 'sw' : 'en') }}">
+                    @csrf
+                    <button type="submit"
+                        class="text-xs font-bold text-white border border-white 
+                               rounded-full px-2 py-0.5 hover:bg-blue-700 transition">
+                        {{ session('locale', 'en') === 'en' ? 'SW' : 'EN' }}
+                    </button>
+                </form>
             </div>
 
             <nav class="flex-1 px-4 py-6 space-y-1">
@@ -51,6 +63,7 @@
                 <div class="px-6 py-4 flex items-center justify-between">
                     <h1 class="text-gray-800 font-semibold text-lg">@yield('page-title', 'Dashboard')</h1>
                     <div class="flex items-center gap-4">
+                        {{ $header ?? '' }}
                         <span class="text-gray-400 text-sm">{{ now()->format('d M Y') }}</span>
                     </div>
                 </div>
