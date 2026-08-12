@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -44,19 +43,26 @@ import coil.compose.AsyncImage
 import com.dhrs.app.R
 
 private val LightColorScheme = lightColorScheme(
-    primary = MedicalBlue,
+    primary = Primary,
     onPrimary = White,
-    secondary = Teal,
+    primaryContainer = PrimaryTint,
+    onPrimaryContainer = PrimaryDark,
+    secondary = Secondary,
     onSecondary = White,
-    background = ClinicalBg,
-    onBackground = Color(0xFF1C1B1F),
-    surface = White,
-    onSurface = Color(0xFF1C1B1F),
-    surfaceVariant = Color(0xFFE7E0EC),
-    onSurfaceVariant = Color(0xFF49454F),
-    error = ErrorRed,
+    secondaryContainer = SuccessBg,
+    onSecondaryContainer = SecondaryDark,
+    background = AppBg,
+    onBackground = TextPrimary,
+    surface = Surface,
+    onSurface = TextPrimary,
+    surfaceVariant = SurfaceVariant,
+    onSurfaceVariant = TextSecondary,
+    error = Danger,
     onError = White,
-    outline = Grey400
+    errorContainer = DangerBg,
+    onErrorContainer = Danger,
+    outline = Border,
+    outlineVariant = Border
 )
 
 private val AppShapes = Shapes(
@@ -86,11 +92,11 @@ fun ClinicalCard(
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
-        colors = CardDefaults.cardColors(containerColor = White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        colors = CardDefaults.cardColors(containerColor = Surface),
         border = BorderStroke(
             width = 1.dp,
-            color = MedicalBlue.copy(alpha = 0.15f)
+            color = Border
         )
     ) {
         content()
@@ -103,6 +109,7 @@ fun DHRSAppBar(
     title: String,
     onBack: (() -> Unit)?,
     avatarUrl: String? = null,
+    userName: String? = null,
     currentLanguage: String = "en",
     onToggleLanguage: () -> Unit = {}
 ) {
@@ -111,6 +118,37 @@ fun DHRSAppBar(
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (!avatarUrl.isNullOrBlank()) {
+                        AsyncImage(
+                            model = avatarUrl,
+                            contentDescription = "Profile picture",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        val initial = userName?.trim()?.firstOrNull()?.uppercase() ?: "?"
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color(0xFF0C447C)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = initial,
+                                color = White,
+                                fontWeight = FontWeight.Medium,
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.width(8.dp))
                 Icon(
                     painter = painterResource(id = R.drawable.ic_dhrs_logo),
                     contentDescription = "DHRS",
@@ -121,7 +159,8 @@ fun DHRSAppBar(
                     Text(
                         text = title,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        fontWeight = FontWeight.Medium
                     )
                     Text(
                         text = "DHRS \u2014 Wizara ya Afya",
@@ -144,32 +183,6 @@ fun DHRSAppBar(
             }
         },
         actions = {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(White.copy(alpha = 0.2f)),
-                contentAlignment = Alignment.Center
-            ) {
-                if (!avatarUrl.isNullOrBlank()) {
-                    AsyncImage(
-                        model = avatarUrl,
-                        contentDescription = "Profile picture",
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.AccountCircle,
-                        contentDescription = "Profile",
-                        tint = White,
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.width(8.dp))
-
             TextButton(
                 onClick = onToggleLanguage,
                 modifier = Modifier.height(32.dp),
@@ -182,7 +195,7 @@ fun DHRSAppBar(
                 Text(
                     text = if (currentLanguage == "en") "SW" else "EN",
                     fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Medium
                 )
             }
         },
