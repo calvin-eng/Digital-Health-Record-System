@@ -6,19 +6,19 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('page-title', __('Dashboard')) - DHRS</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
-    <link href="https://fonts.bunny.net/css?family=nunito:400,500,600,700,800&display=swap" rel="stylesheet">
+    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="font-sans antialiased bg-gray-100">
+<body class="font-sans antialiased bg-bg">
     @include('partials.impersonation-banner')
     <div class="flex h-screen">
-        <aside class="w-64 bg-[#1565C0] text-white flex flex-col fixed h-full z-30">
-            <div class="flex items-center justify-between px-6 py-5 border-b border-blue-400">
+        <aside class="w-64 bg-surface text-text-primary flex flex-col fixed h-full z-30 border-r border-border">
+            <div class="flex items-center justify-between px-6 py-5 border-b border-border">
                 <div class="flex items-center gap-3">
                     <img src="{{ asset('images/dhrs-logo.svg') }}" alt="DHRS" class="h-8 w-8">
                     <div>
-                        <p class="font-bold text-white text-base">DHRS</p>
-                        <p class="text-blue-200 text-xs">Afya ya Mama na Mtoto</p>
+                        <p class="font-bold text-text-primary text-base">DHRS</p>
+                        <p class="text-text-secondary text-xs">{{ __('Maternal & Child Health') }}</p>
                     </div>
                 </div>
                 <form method="POST" 
@@ -36,45 +36,45 @@
                 {{ $sidebarLinks ?? '' }}
             </nav>
 
-            <div class="px-4 py-4 border-t border-blue-400">
+            <div class="px-4 py-4 border-t border-border">
                 <div class="flex items-center gap-3">
                     @if(auth()->user()->avatar)
                         <img src="{{ Storage::url(auth()->user()->avatar) }}" alt="Avatar" class="h-9 w-9 rounded-full object-cover">
                     @else
-                        <div class="h-9 w-9 rounded-full bg-teal-500 flex items-center justify-center text-white font-bold text-sm">
+                        <div class="h-9 w-9 rounded-full bg-secondary flex items-center justify-center text-white font-bold text-sm">
                             {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                         </div>
                     @endif
                     <div class="flex-1 min-w-0">
-                        <p class="text-white text-sm font-medium truncate">{{ auth()->user()->name }}</p>
-                        <p class="text-blue-200 text-xs truncate">{{ ucfirst(auth()->user()->role) }}</p>
+                        <p class="text-text-primary text-sm font-medium truncate">{{ auth()->user()->name }}</p>
+                        <p class="text-text-secondary text-xs truncate">{{ ucfirst(auth()->user()->role) }}</p>
                     </div>
                 </div>
-                <a href="{{ route('profile.show') }}" class="block text-blue-200 hover:text-white text-xs mt-2 transition">Wasifu Wangu</a>
+                <a href="{{ route('profile.show') }}" class="block text-blue-200 hover:text-white text-xs mt-2 transition">{{ __('Profile') }}</a>
                 <form method="POST" action="{{ route('logout') }}" class="mt-1">
                     @csrf
-                    <button class="text-blue-200 hover:text-white text-xs w-full text-left transition">&larr; Toka (Logout)</button>
+                    <button class="text-blue-200 hover:text-white text-xs w-full text-left transition">&larr; {{ __('Logout') }}</button>
                 </form>
             </div>
         </aside>
 
         <div class="flex-1 ml-64 flex flex-col min-h-screen">
-            <header class="bg-white shadow-sm sticky top-0 z-20">
+            <header class="bg-surface border-b border-border sticky top-0 z-20">
                 <div class="px-6 py-4 flex items-center justify-between">
-                    <h1 class="text-gray-800 font-semibold text-lg">@yield('page-title', 'Dashboard')</h1>
+                    <h1 class="text-text-primary font-semibold text-lg">@yield('page-title', __('Dashboard'))</h1>
                     <div class="flex items-center gap-4">
                         {{ $header ?? '' }}
-                        <span class="text-gray-400 text-sm">{{ now()->format('d M Y') }}</span>
+                        <span class="text-text-muted text-sm">{{ now()->format('d M Y') }}</span>
                     </div>
                 </div>
             </header>
 
             <main class="flex-1 p-6">
                 @if(session('success'))
-                    <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">{{ session('success') }}</div>
+                    <div class="mb-4 bg-success-bg border border-success text-success px-4 py-3 rounded">{{ session('success') }}</div>
                 @endif
                 @if(session('error'))
-                    <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">{{ session('error') }}</div>
+                    <div class="mb-4 bg-danger-bg border border-danger text-danger px-4 py-3 rounded">{{ session('error') }}</div>
                 @endif
                 {{ $slot ?? '' }}
                 @yield('content')
