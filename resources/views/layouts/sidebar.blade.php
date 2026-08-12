@@ -50,10 +50,10 @@
                         <p class="text-text-secondary text-xs truncate">{{ ucfirst(auth()->user()->role) }}</p>
                     </div>
                 </div>
-                <a href="{{ route('profile.show') }}" class="block text-blue-200 hover:text-white text-xs mt-2 transition">{{ __('Profile') }}</a>
+                <a href="{{ route('profile.show') }}" class="block text-text-secondary hover:text-text-primary text-xs mt-2 transition">{{ __('Profile') }}</a>
                 <form method="POST" action="{{ route('logout') }}" class="mt-1">
                     @csrf
-                    <button class="text-blue-200 hover:text-white text-xs w-full text-left transition">&larr; {{ __('Logout') }}</button>
+                    <button class="text-text-secondary hover:text-text-primary text-xs w-full text-left transition">&larr; {{ __('Logout') }}</button>
                 </form>
             </div>
         </aside>
