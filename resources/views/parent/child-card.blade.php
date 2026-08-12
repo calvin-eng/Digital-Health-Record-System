@@ -23,7 +23,7 @@
                 <dl class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                     <div><dt class="text-gray-500">Name</dt><dd class="font-medium">{{ $child->name }}</dd></div>
                     <div><dt class="text-gray-500">DOB</dt><dd>{{ $child->dob->format('d M Y') }} ({{ $child->age_in_months }} months)</dd></div>
-                    <div><dt class="text-gray-500">Gender</dt><dd class="capitalize">{{ $child->gender }}</dd></div>
+                    <div><dt class="text-gray-500">{{ __('Gender') }}</dt><dd>{{ __('patients.' . $child->gender) }}</dd></div>
                     <div><dt class="text-gray-500">Birth Weight</dt><dd>{{ $child->birth_weight_kg ?? '—' }} kg</dd></div>
                     <div><dt class="text-gray-500">Parent</dt><dd>{{ $child->patient->name }}</dd></div>
                     <div><dt class="text-gray-500">Reg Number</dt><dd class="font-mono">{{ $child->patient->reg_number }}</dd></div>

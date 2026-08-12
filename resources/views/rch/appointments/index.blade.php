@@ -11,36 +11,36 @@
             @endif
             @include('partials.filters.appointment-filters')
 
-            <div class="bg-white shadow-sm sm:rounded-lg overflow-hidden">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
+            <div class="bg-surface border border-border rounded-lg overflow-hidden">
+                <table class="min-w-full divide-y divide-border text-sm">
+                    <thead class="bg-surface sticky top-0">
                         <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Patient</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date/Time</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Update</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-text-secondary uppercase">Patient</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-text-secondary uppercase">Date/Time</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-text-secondary uppercase">Type</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-text-secondary uppercase">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-text-secondary uppercase">Update</th>
                         </tr>
                     </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
+                    <tbody class="bg-surface">
                         @forelse($appointments as $appt)
-                        <tr>
-                            <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ $appt->patient->name }}</td>
-                            <td class="px-6 py-4 text-sm text-gray-600">{{ $appt->scheduled_at->format('d M Y, H:i') }}</td>
-                            <td class="px-6 py-4 text-sm capitalize text-gray-600">{{ $appt->type }}</td>
-                            <td class="px-6 py-4 text-sm">
-                                <span class="capitalize px-2 py-0.5 rounded text-xs
-                                    {{ $appt->status === 'confirmed' ? 'bg-green-100 text-green-700' : '' }}
-                                    {{ $appt->status === 'pending'   ? 'bg-yellow-100 text-yellow-700' : '' }}
-                                    {{ $appt->status === 'completed' ? 'bg-blue-100 text-blue-700' : '' }}
-                                    {{ $appt->status === 'cancelled' ? 'bg-red-100 text-red-700' : '' }}">
+                        <tr class="border-b border-border h-10">
+                            <td class="px-6 py-3 text-sm font-medium text-text-primary">{{ $appt->patient->name }}</td>
+                            <td class="px-6 py-3 text-sm text-text-secondary">{{ $appt->scheduled_at->format('d M Y, H:i') }}</td>
+                            <td class="px-6 py-3 text-sm capitalize text-text-secondary">{{ $appt->type }}</td>
+                            <td class="px-6 py-3 text-sm">
+                                <span class="capitalize px-2 py-0.5 rounded text-xs font-semibold
+                                    {{ $appt->status === 'confirmed' ? 'bg-success-bg text-success' : '' }}
+                                    {{ $appt->status === 'pending'   ? 'bg-warning-bg text-warning' : '' }}
+                                    {{ $appt->status === 'completed' ? 'bg-info-bg text-info' : '' }}
+                                    {{ $appt->status === 'cancelled' ? 'bg-danger-bg text-danger' : '' }}">
                                     {{ $appt->status }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 text-sm">
+                            <td class="px-6 py-3 text-sm">
                                 <form action="{{ route('rch.appointments.update', $appt) }}" method="POST" class="flex gap-2">
                                     @csrf @method('PATCH')
-                                    <select name="status" onchange="this.form.submit()" class="rounded-md border-gray-300 shadow-sm text-xs">
+                                    <select name="status" onchange="this.form.submit()" class="rounded-md border border-border bg-surface text-xs px-2 py-1">
                                         <option value="pending"   {{ $appt->status === 'pending'   ? 'selected' : '' }}>Pending</option>
                                         <option value="confirmed" {{ $appt->status === 'confirmed' ? 'selected' : '' }}>Confirmed</option>
                                         <option value="completed" {{ $appt->status === 'completed' ? 'selected' : '' }}>Completed</option>
@@ -50,7 +50,7 @@
                             </td>
                         </tr>
                         @empty
-                        <tr><td colspan="5" class="px-6 py-8 text-center text-gray-400">No appointments assigned.</td></tr>
+                        <tr><td colspan="5" class="px-6 py-8 text-center text-text-muted">No appointments assigned.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
