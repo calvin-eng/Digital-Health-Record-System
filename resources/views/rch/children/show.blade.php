@@ -21,34 +21,34 @@
             @endif
 
             {{-- Section 1: Child Info Bar --}}
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
+            <div class="bg-surface border border-border rounded-lg p-6">
                 <dl class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                    <div><dt class="text-gray-500">{{ __('Name') }}</dt><dd class="font-medium">{{ $child->name }}</dd></div>
-                    <div><dt class="text-gray-500">{{ __('DOB') }}</dt><dd>{{ $child->dob->format('d M Y') }} ({{ $child->age_in_months }} {{ __('months') }})</dd></div>
-                    <div><dt class="text-gray-500">{{ __('Gender') }}</dt><dd class="capitalize">{{ $child->gender }}</dd></div>
-                    <div><dt class="text-gray-500">{{ __('Birth Weight') }}</dt><dd>{{ $child->birth_weight_kg ?? '&mdash;' }} kg</dd></div>
-                    <div><dt class="text-gray-500">{{ __('Parent') }}</dt><dd>{{ $child->patient->name }}</dd></div>
-                    <div><dt class="text-gray-500">{{ __('Reg Number') }}</dt><dd class="font-mono">{{ $child->patient->reg_number }}</dd></div>
+                    <div><dt class="text-text-secondary">{{ __('Name') }}</dt><dd class="font-medium text-text-primary">{{ $child->name }}</dd></div>
+                    <div><dt class="text-text-secondary">{{ __('DOB') }}</dt><dd class="text-text-primary">{{ $child->dob->format('d M Y') }} ({{ $child->age_in_months }} {{ __('months') }})</dd></div>
+                    <div><dt class="text-text-secondary">{{ __('Gender') }}</dt><dd class="text-text-primary">{{ __('patients.' . $child->gender) }}</dd></div>
+                    <div><dt class="text-text-secondary">{{ __('Birth Weight') }}</dt><dd class="text-text-primary">{{ $child->birth_weight_kg ?? '&mdash;' }} kg</dd></div>
+                    <div><dt class="text-text-secondary">{{ __('Parent') }}</dt><dd class="text-text-primary">{{ $child->patient->name }}</dd></div>
+                    <div><dt class="text-text-secondary">{{ __('Reg Number') }}</dt><dd class="font-mono text-text-primary">{{ $child->patient->reg_number }}</dd></div>
                 </dl>
             </div>
 
             {{-- Section 2: Overall Progress Ring --}}
-            <div class="bg-white shadow-sm sm:rounded-lg p-6 text-center">
-                <h3 class="text-lg font-medium text-gray-900 mb-4">{{ __('Overall Health Card Progress') }}</h3>
+            <div class="bg-surface border border-border rounded-lg p-6 text-center">
+                <h3 class="text-lg font-medium text-text-primary mb-4">{{ __('Overall Health Card Progress') }}</h3>
                 @php
                     $pct = $summary['overall_completion_percent'];
                     $color = $summary['card_color'];
                     $ringColor = match($color) {
-                        'green' => 'text-green-500',
-                        'amber' => 'text-yellow-500',
-                        'red'   => 'text-red-500',
-                        default => 'text-gray-400',
+                        'green' => 'text-success',
+                        'amber' => 'text-warning',
+                        'red'   => 'text-danger',
+                        default => 'text-text-muted',
                     };
                     $bgColor = match($color) {
-                        'green' => 'stroke-green-500',
-                        'amber' => 'stroke-yellow-500',
-                        'red'   => 'stroke-red-500',
-                        default => 'stroke-gray-400',
+                        'green' => 'stroke-success',
+                        'amber' => 'stroke-warning',
+                        'red'   => 'stroke-danger',
+                        default => 'stroke-text-muted',
                     };
                     $label = match($color) {
                         'green' => 'On Track',
@@ -59,7 +59,7 @@
                 @endphp
                 <div class="inline-flex items-center justify-center">
                     <svg class="w-24 h-24 -rotate-90" viewBox="0 0 36 36">
-                        <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" stroke-width="3" class="text-gray-200"/>
+                        <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" stroke-width="3" class="text-text-muted"/>
                         <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" stroke-width="3"
                             stroke-dasharray="96" stroke-dashoffset="{{ 96 - (96 * $pct / 100) }}"
                             stroke-linecap="round" class="{{ $bgColor }}"/>
@@ -73,9 +73,9 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
                 {{-- Panel A: Vaccinations --}}
-                <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                    <h3 class="text-lg font-medium text-gray-900 mb-2">Vaccinations</h3>
-                    <p class="text-sm text-gray-500 mb-4">
+                <div class="bg-surface border border-border rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-text-primary mb-2">Vaccinations</h3>
+                    <p class="text-sm text-text-secondary mb-4">
                         {{ $summary['vaccinations']['total_doses_given'] }} / {{ $summary['vaccinations']['total_doses_expected'] }} doses
                         ({{ $summary['vaccinations']['completion_percent'] }}%)
                     </p>
@@ -86,9 +86,9 @@
                             <span class="flex items-center gap-1">
                                 {{ $vax['doses_given'] }}/{{ $vax['doses_expected'] }}
                                 @if($vax['is_complete'])
-                                    <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                    <svg class="w-4 h-4 text-success" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
                                 @elseif($vax['overdue'])
-                                    <span class="bg-red-100 text-red-600 text-xs px-1.5 py-0.5 rounded font-medium">OVERDUE</span>
+                                    <span class="bg-danger-bg text-danger text-xs px-1.5 py-0.5 rounded font-medium">OVERDUE</span>
                                 @endif
                             </span>
                         </div>
@@ -97,29 +97,29 @@
                 </div>
 
                 {{-- Panel B: Vitamin A --}}
-                <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                    <h3 class="text-lg font-medium text-gray-900 mb-2">Vitamin A</h3>
+                <div class="bg-surface border border-border rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-text-primary mb-2">Vitamin A</h3>
                     @php $va = $summary['vitamin_a']; @endphp
-                    <p class="text-sm text-gray-500 mb-4">
+                    <p class="text-sm text-text-secondary mb-4">
                         {{ $va['milestones_completed'] }} / {{ $va['milestones_due'] }} due milestones
                         ({{ $va['completion_percent'] }}%)
                     </p>
                     <div class="space-y-1">
                         @foreach($va['milestones'] as $ms)
                         <div class="flex items-center justify-between text-sm">
-                            <span class="{{ $ms['is_due'] ? '' : 'text-gray-400' }}">
+                            <span class="{{ $ms['is_due'] ? '' : 'text-text-muted' }}">
                                 Month {{ $ms['month'] }}
                                 @if(!$ms['is_due'])<span class="text-xs">(future)</span>@endif
                             </span>
                             <span>
                                 @if($ms['given'])
-                                    <span class="text-green-600 text-xs">{{ $ms['given'] }}</span>
+                                    <span class="text-success text-xs">{{ $ms['given'] }}</span>
                                 @elseif($ms['overdue'])
-                                    <span class="bg-red-100 text-red-600 text-xs px-1.5 py-0.5 rounded font-medium">OVERDUE</span>
+                                    <span class="bg-danger-bg text-danger text-xs px-1.5 py-0.5 rounded font-medium">OVERDUE</span>
                                 @elseif($ms['is_due'])
-                                    <span class="text-yellow-500 text-xs">Pending</span>
+                                    <span class="text-warning text-xs">Pending</span>
                                 @else
-                                    <span class="text-gray-300 text-xs">—</span>
+                                    <span class="text-text-muted text-xs">—</span>
                                 @endif
                             </span>
                         </div>
@@ -128,29 +128,29 @@
                 </div>
 
                 {{-- Panel C: Deworming --}}
-                <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                    <h3 class="text-lg font-medium text-gray-900 mb-2">Deworming</h3>
+                <div class="bg-surface border border-border rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-text-primary mb-2">Deworming</h3>
                     @php $dw = $summary['deworming']; @endphp
-                    <p class="text-sm text-gray-500 mb-4">
+                    <p class="text-sm text-text-secondary mb-4">
                         {{ $dw['milestones_completed'] }} / {{ $dw['milestones_due'] }} due milestones
                         ({{ $dw['completion_percent'] }}%)
                     </p>
                     <div class="space-y-1">
                         @foreach($dw['milestones'] as $ms)
                         <div class="flex items-center justify-between text-sm">
-                            <span class="{{ $ms['is_due'] ? '' : 'text-gray-400' }}">
+                            <span class="{{ $ms['is_due'] ? '' : 'text-text-muted' }}">
                                 Month {{ $ms['month'] }}
                                 @if(!$ms['is_due'])<span class="text-xs">(future)</span>@endif
                             </span>
                             <span>
                                 @if($ms['given'])
-                                    <span class="text-green-600 text-xs">{{ $ms['given'] }}</span>
+                                    <span class="text-success text-xs">{{ $ms['given'] }}</span>
                                 @elseif($ms['overdue'])
-                                    <span class="bg-red-100 text-red-600 text-xs px-1.5 py-0.5 rounded font-medium">OVERDUE</span>
+                                    <span class="bg-danger-bg text-danger text-xs px-1.5 py-0.5 rounded font-medium">OVERDUE</span>
                                 @elseif($ms['is_due'])
-                                    <span class="text-yellow-500 text-xs">Pending</span>
+                                    <span class="text-warning text-xs">Pending</span>
                                 @else
-                                    <span class="text-gray-300 text-xs">—</span>
+                                    <span class="text-text-muted text-xs">—</span>
                                 @endif
                             </span>
                         </div>
@@ -159,29 +159,29 @@
                 </div>
 
                 {{-- Panel D: Growth --}}
-                <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                    <h3 class="text-lg font-medium text-gray-900 mb-2">Growth Monitoring</h3>
+                <div class="bg-surface border border-border rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-text-primary mb-2">Growth Monitoring</h3>
                     @php $gr = $summary['growth']; @endphp
-                    <p class="text-sm text-gray-500 mb-2">Total visits: {{ $gr['total_visits'] }}</p>
+                    <p class="text-sm text-text-secondary mb-2">Total visits: {{ $gr['total_visits'] }}</p>
                     @if($gr['latest_visit'])
                     <div class="mb-3">
                         <span class="text-sm font-medium">Latest: </span>
                         <span class="text-sm">{{ $gr['latest_visit']['date'] }} — {{ $gr['latest_visit']['weight'] }} kg</span>
                         <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium
-                            {{ $gr['latest_visit']['status'] === 'nzuri' ? 'bg-green-100 text-green-700' : ($gr['latest_visit']['status'] === 'hafifu' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700') }}">
+                            {{ $gr['latest_visit']['status'] === 'nzuri' ? 'bg-success-bg text-success' : ($gr['latest_visit']['status'] === 'hafifu' ? 'bg-warning-bg text-warning' : 'bg-danger-bg text-danger') }}">
                             {{ strtoupper($gr['latest_visit']['status']) }}
                         </span>
                     </div>
                     @endif
                     @if(count($gr['weight_trend']))
                     <div class="space-y-1">
-                        <p class="text-xs font-medium text-gray-500 mb-1">Last 5 visits:</p>
+                        <p class="text-xs font-medium text-text-secondary mb-1">Last 5 visits:</p>
                         @foreach($gr['weight_trend'] as $wt)
-                        <div class="flex justify-between text-xs text-gray-600 border-l-2 border-blue-300 pl-2">
+                        <div class="flex justify-between text-xs text-text-secondary border-l-2 border-info pl-2">
                             <span>{{ $wt['date'] }}</span>
                             <span>{{ $wt['weight_kg'] }} kg</span>
                             <span class="font-medium
-                                {{ $wt['status'] === 'nzuri' ? 'text-green-600' : ($wt['status'] === 'hafifu' ? 'text-yellow-600' : 'text-red-600') }}">
+                                {{ $wt['status'] === 'nzuri' ? 'text-success' : ($wt['status'] === 'hafifu' ? 'text-warning' : 'text-danger') }}">
                                 {{ strtoupper($wt['status']) }}
                             </span>
                         </div>
@@ -193,13 +193,13 @@
             </div>
 
             {{-- Section 4: Tabbed Forms --}}
-            <div class="bg-white shadow-sm sm:rounded-lg p-6" x-data="{ tab: 'vaccination' }">
+            <div class="bg-surface border border-border rounded-lg p-6" x-data="{ tab: 'vaccination' }">
                 <div class="border-b border-gray-200 mb-6">
                     <nav class="-mb-px flex space-x-4">
-                        <button @click="tab = 'vaccination'" :class="{ 'border-blue-500 text-blue-600': tab === 'vaccination', 'border-transparent text-gray-500 hover:text-gray-700': tab !== 'vaccination' }" class="px-3 py-2 text-sm font-medium border-b-2">Vaccination Schedule</button>
-                        <button @click="tab = 'growth'" :class="{ 'border-blue-500 text-blue-600': tab === 'growth', 'border-transparent text-gray-500 hover:text-gray-700': tab !== 'growth' }" class="px-3 py-2 text-sm font-medium border-b-2">Record Growth</button>
-                        <button @click="tab = 'vitamin'" :class="{ 'border-blue-500 text-blue-600': tab === 'vitamin', 'border-transparent text-gray-500 hover:text-gray-700': tab !== 'vitamin' }" class="px-3 py-2 text-sm font-medium border-b-2">Record Vitamin A</button>
-                        <button @click="tab = 'deworming'" :class="{ 'border-blue-500 text-blue-600': tab === 'deworming', 'border-transparent text-gray-500 hover:text-gray-700': tab !== 'deworming' }" class="px-3 py-2 text-sm font-medium border-b-2">Record Deworming</button>
+                        <button @click="tab = 'vaccination'" :class="{ 'border-primary text-primary': tab === 'vaccination', 'border-transparent text-text-secondary hover:text-text-primary': tab !== 'vaccination' }" class="px-3 py-2 text-sm font-medium border-b-2">Vaccination Schedule</button>
+                        <button @click="tab = 'growth'" :class="{ 'border-primary text-primary': tab === 'growth', 'border-transparent text-text-secondary hover:text-text-primary': tab !== 'growth' }" class="px-3 py-2 text-sm font-medium border-b-2">Record Growth</button>
+                        <button @click="tab = 'vitamin'" :class="{ 'border-primary text-primary': tab === 'vitamin', 'border-transparent text-text-secondary hover:text-text-primary': tab !== 'vitamin' }" class="px-3 py-2 text-sm font-medium border-b-2">Record Vitamin A</button>
+                        <button @click="tab = 'deworming'" :class="{ 'border-primary text-primary': tab === 'deworming', 'border-transparent text-text-secondary hover:text-text-primary': tab !== 'deworming' }" class="px-3 py-2 text-sm font-medium border-b-2">Record Deworming</button>
                     </nav>
                 </div>
 
