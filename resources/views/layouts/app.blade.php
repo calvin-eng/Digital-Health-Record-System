@@ -27,8 +27,8 @@
                       action="{{ route('language.switch', session('locale','en') === 'en' ? 'sw' : 'en') }}">
                     @csrf
                     <button type="submit"
-                        class="text-xs font-bold text-white bg-[#1565C0] border border-white 
-                               rounded-full px-2 py-0.5 hover:bg-blue-700 transition">
+                        class="text-xs font-bold text-white bg-primary border border-white 
+                               rounded-full px-2 py-0.5 hover:bg-primary-dark transition">
                         {{ session('locale', 'en') === 'en' ? 'SW' : 'EN' }}
                     </button>
                 </form>
