@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('page-title', __('Dashboard')) - DHRS</title>
-    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -15,21 +18,12 @@
         <aside class="w-64 bg-surface text-text-primary flex flex-col fixed h-full z-30 border-r border-border">
             <div class="flex items-center justify-between px-6 py-5 border-b border-border">
                 <div class="flex items-center gap-3">
-                    <img src="{{ asset('images/dhrs-logo.svg') }}" alt="DHRS" class="h-8 w-8">
+                    <img src="{{ asset('images/logo.png') }}" alt="DHRS" class="h-8 w-8">
                     <div>
                         <p class="font-bold text-text-primary text-base">DHRS</p>
                         <p class="text-text-secondary text-xs">{{ __('Maternal & Child Health') }}</p>
                     </div>
                 </div>
-                <form method="POST" 
-                      action="{{ route('language.switch', session('locale','en') === 'en' ? 'sw' : 'en') }}">
-                    @csrf
-                    <button type="submit"
-                        class="text-xs font-bold text-white border border-white 
-                               rounded-full px-2 py-0.5 hover:bg-blue-700 transition">
-                        {{ session('locale', 'en') === 'en' ? 'SW' : 'EN' }}
-                    </button>
-                </form>
             </div>
 
             <nav class="flex-1 px-4 py-6 space-y-1">
@@ -64,6 +58,15 @@
                     <h1 class="text-text-primary font-semibold text-lg">@yield('page-title', __('Dashboard'))</h1>
                     <div class="flex items-center gap-4">
                         {{ $header ?? '' }}
+                        <form method="POST"
+                              action="{{ route('language.switch', session('locale', 'en') === 'en' ? 'sw' : 'en') }}">
+                            @csrf
+                            <button type="submit"
+                                class="inline-flex items-center rounded-full border border-primary bg-surface px-3 py-1 text-xs font-bold text-primary hover:bg-primary-tint transition"
+                                title="{{ __('Switch language') }}">
+                                {{ session('locale', 'en') === 'en' ? 'SW' : 'EN' }}
+                            </button>
+                        </form>
                         <span class="text-text-muted text-sm">{{ now()->format('d M Y') }}</span>
                     </div>
                 </div>

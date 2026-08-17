@@ -67,18 +67,11 @@
                 <p class="mt-2 text-sm font-medium {{ $ringColor }}">{{ $label }}</p>
             </div>
 
-            {{-- Download Buttons --}}
-            <div class="flex flex-wrap gap-3">
-                <a href="{{ route('parent.child.pdf.summary', $child) }}" class="px-4 py-2 text-sm text-white bg-primary hover:bg-primary-dark rounded-md">Download Health Summary (PDF)</a>
-                <a href="{{ route('parent.child.pdf.vaccinations', $child) }}" class="px-4 py-2 text-sm text-white bg-primary hover:bg-primary-dark rounded-md">Download Vaccination Record (PDF)</a>
-                <a href="{{ route('parent.child.pdf.growth', $child) }}" class="px-4 py-2 text-sm text-white bg-primary hover:bg-primary-dark rounded-md">Download Growth Report (PDF)</a>
-            </div>
-
             {{-- Four Progress Panels --}}
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
                 {{-- Panel A: Vaccinations --}}
-                <div class="bg-white shadow-sm sm:rounded-lg p-6">
+                <div class="bg-surface border border-border rounded-lg p-6">
                     <h3 class="text-lg font-medium text-text-primary mb-2">Vaccinations</h3>
                     <p class="text-sm text-text-secondary mb-4">
                         {{ $summary['vaccinations']['total_doses_given'] }} / {{ $summary['vaccinations']['total_doses_expected'] }} doses

@@ -1,6 +1,5 @@
 package com.dhrs.app.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,45 +16,42 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.dhrs.app.data.remote.dto.ChildResponse
-import com.dhrs.app.data.remote.dto.VaccinationResponse
 import com.dhrs.app.R
-import com.dhrs.app.ui.theme.ClinicalCard
-import com.dhrs.app.ui.theme.DHRSAppBar
-import com.dhrs.app.ui.theme.MedicalBlue
-import com.dhrs.app.ui.theme.Teal
+import com.dhrs.app.data.remote.dto.ChildResponse
+import com.dhrs.app.ui.navigation.AppDrawerHost
+import com.dhrs.app.ui.theme.CurvedHeader
+import com.dhrs.app.ui.theme.Danger
+import com.dhrs.app.ui.theme.DangerBg
+import com.dhrs.app.ui.theme.Info
+import com.dhrs.app.ui.theme.InfoBg
+import com.dhrs.app.ui.theme.Primary
+import com.dhrs.app.ui.theme.SectionCard
+import com.dhrs.app.ui.theme.StatusChip
+import com.dhrs.app.ui.theme.StatusVariant
+import com.dhrs.app.ui.theme.TextPrimary
+import com.dhrs.app.ui.theme.TextSecondary
+import com.dhrs.app.ui.theme.White
 import com.dhrs.app.ui.viewmodel.MyChildrenViewModel
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyChildrenScreen(
     onLoggedOut: () -> Unit,
@@ -72,186 +68,184 @@ fun MyChildrenScreen(
         return
     }
 
-    Scaffold(
-        topBar = {
-            DHRSAppBar(title = stringResource(R.string.my_children), onBack = onBack, currentLanguage = currentLanguage, onToggleLanguage = onToggleLanguage)
-        }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp)
-        ) {
-            when {
-                state.isLoading -> {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
-                }
-                state.error != null -> {
-                    ClinicalCard(modifier = Modifier.fillMaxWidth()) {
-                        Text(
-                            text = state.error!!,
-                            modifier = Modifier.padding(16.dp),
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                }
-                state.children.isEmpty() -> {
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = stringResource(R.string.no_children_registered),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFF9CA3AF)
-                        )
-                    }
-                }
-                else -> {
-                    LazyColumn {
-                        items(state.children, key = { it.id }) { child ->
-                            ChildCard(child = child, onChildClick = onChildClick)
-                        }
-                    }
-                }
+    AppDrawerHost(
+        currentLanguage = currentLanguage,
+        onToggleLanguage = onToggleLanguage
+    ) { openDrawer ->
+        Column(modifier = Modifier.fillMaxSize()) {
+            CurvedHeader(
+                onBack = onBack,
+                onMenuClick = openDrawer,
+                currentLanguage = currentLanguage,
+                onToggleLanguage = onToggleLanguage
+            ) {
+            Column {
+                Text(
+                    text = stringResource(R.string.my_children),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = White,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = stringResource(R.string.dhrs_ministry),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = White.copy(alpha = 0.8f)
+                )
             }
         }
-    }
-}
 
-@Composable
-private fun ChildCard(child: ChildResponse, onChildClick: (Int) -> Unit = {}) {
-    var expanded by remember { mutableStateOf(false) }
-    val initials = child.name.split(" ").filter { it.isNotEmpty() }
-        .take(2).joinToString("") { it.first().uppercase() }
+        Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+            ChildrenBanner()
 
-    ClinicalCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp)
-            .clickable { onChildClick(child.id) }
-    ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier.size(44.dp).clip(CircleShape).background(MedicalBlue),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = initials,
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
-                    )
-                }
+            Spacer(modifier = Modifier.height(12.dp))
 
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = child.name,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = child.dob.take(10),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFF6B7280)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Card(
-                            shape = RoundedCornerShape(8.dp),
-                            colors = CardDefaults.cardColors(containerColor = Teal.copy(alpha = 0.1f))
-                        ) {
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                when {
+                    state.isLoading -> {
+                        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                    }
+                    state.error != null -> {
+                        SectionCard(containerColor = DangerBg) {
                             Text(
-                                text = stringResource(R.string.age_months, child.ageMonths),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Teal,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                text = state.error!!,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Danger
                             )
                         }
                     }
-                    Text(
-                        text = "${stringResource(R.string.gender)}: ${child.gender}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFF6B7280)
-                    )
-                }
-
-                if (child.vaccinations.isNotEmpty()) {
-                    IconButton(onClick = { expanded = !expanded }) {
-                        Icon(
-                            imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                            contentDescription = stringResource(if (expanded) R.string.collapse else R.string.expand)
+                    state.children.isEmpty() -> {
+                        Text(
+                            text = stringResource(R.string.no_children_registered),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextSecondary,
+                            modifier = Modifier.align(Alignment.Center)
                         )
+                    }
+                    else -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(state.children, key = { it.id }) { child ->
+                                ChildCard(child = child, onClick = { onChildClick(child.id) })
+                            }
+                        }
                     }
                 }
             }
+        }
+        }
+    }
+}
 
-            AnimatedVisibility(visible = expanded) {
-                Column(modifier = Modifier.padding(start = 8.dp, top = 8.dp)) {
-                    Text(
-                        text = stringResource(R.string.vaccinations),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    child.vaccinations.forEach { vax ->
-                        VaccinationRow(vax)
-                    }
-                }
+@Composable
+private fun ChildrenBanner() {
+    SectionCard(containerColor = InfoBg) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(Info.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.FavoriteBorder,
+                    contentDescription = null,
+                    tint = Info,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column {
+                Text(
+                    text = stringResource(R.string.children_blessing_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = TextPrimary,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.children_blessing_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary
+                )
             }
         }
     }
 }
 
 @Composable
-private fun VaccinationRow(vax: VaccinationResponse) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically
+private fun ChildCard(child: ChildResponse, onClick: () -> Unit) {
+    val initials = child.name.split(" ").filter { it.isNotEmpty() }
+        .take(2).joinToString("") { it.first().uppercase() }
+
+    SectionCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
     ) {
-        ClinicalCard(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier.padding(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(Primary),
+                contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = vax.vaccineName,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.width(80.dp)
+                    text = initials.ifEmpty { "?" },
+                    color = White,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium
                 )
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = vax.dateGiven,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(horizontal = 8.dp)
+                    text = child.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = TextPrimary,
+                    fontWeight = FontWeight.Bold
                 )
-                if (vax.nextDue != null) {
-                    Text(
-                        text = "\u2192 ${vax.nextDue.take(10)}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.born, formatDate(child.dob)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    StatusChip(
+                        label = stringResource(R.string.age_months, child.ageMonths),
+                        variant = StatusVariant.Info
                     )
-                }
-                if (vax.isDue) {
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = stringResource(R.string.due),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.error,
-                        fontWeight = FontWeight.Bold
+                        text = "${stringResource(R.string.gender)}: ${child.gender}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
                     )
                 }
             }
+
+            Icon(
+                imageVector = Icons.Filled.ChevronRight,
+                contentDescription = null,
+                tint = TextSecondary
+            )
         }
     }
 }
+
+private fun formatDate(value: String): String =
+    runCatching { LocalDate.parse(value) }.getOrNull()?.let { date ->
+        DateTimeFormatter.ofPattern("MMM d, yyyy").format(date)
+    } ?: value

@@ -18,6 +18,7 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+        manifestPlaceholders["usesCleartextTraffic"] = "false"
     }
 
     buildTypes {
@@ -31,27 +32,36 @@ android {
     }
 
     /**
-     * API base URL for Retrofit.
+     * Dev API base URL (build-time override only, not a runtime source of truth).
      *
-     * Default (physical device on LAN): http://192.168.1.24:8005/api/
-     * Emulator:                         ./gradlew assembleDebug -PapiBaseUrl=http://10.0.2.2:8005/api/
+     * Default is the Android emulator's alias for the host machine loopback:
+     *     ./gradlew assembleDevDebug -PapiBaseUrl=http://192.168.1.50:8005/api/
      *
-     * 10.0.2.2 = Android emulator's alias for the host machine loopback.
-     * 192.168.1.24 = developer PC LAN IP for physical device testing (Samsung SM-A217F).
+     * On physical devices the LAN IP changes frequently — use the in-app
+     * "Server URL" field (dev build only) instead of rebuilding.
      */
-    val apiBaseUrl: String = project.findProperty("apiBaseUrl")?.toString()
-        ?: "http://192.168.1.24:8005/api/"
+    val devApiBaseUrl: String = project.findProperty("apiBaseUrl")?.toString()
+        ?: "http://192.168.0.192:8005/api/"
 
-    androidComponents {
-        onVariants { variant ->
-            variant.buildConfigFields.put(
-                "API_BASE_URL",
-                com.android.build.api.variant.BuildConfigField(
-                    "String",
-                    "\"$apiBaseUrl\"",
-                    "API base URL"
-                )
-            )
+    flavorDimensions += "env"
+    productFlavors {
+        create("dev") {
+            dimension = "env"
+            buildConfigField("String", "API_BASE_URL", "\"$devApiBaseUrl\"")
+            buildConfigField("Boolean", "ALLOW_CUSTOM_API_URL", "true")
+            manifestPlaceholders["usesCleartextTraffic"] = "true"
+        }
+        create("staging") {
+            dimension = "env"
+            buildConfigField("String", "API_BASE_URL", "\"https://staging-api.dhrs.example/api/\"")
+            buildConfigField("Boolean", "ALLOW_CUSTOM_API_URL", "false")
+            manifestPlaceholders["usesCleartextTraffic"] = "false"
+        }
+        create("prod") {
+            dimension = "env"
+            buildConfigField("String", "API_BASE_URL", "\"https://api.dhrs.example/api/\"")
+            buildConfigField("Boolean", "ALLOW_CUSTOM_API_URL", "false")
+            manifestPlaceholders["usesCleartextTraffic"] = "false"
         }
     }
 
@@ -82,6 +92,7 @@ android {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

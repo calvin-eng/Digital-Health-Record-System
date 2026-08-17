@@ -9,12 +9,12 @@ use App\Http\Controllers\Rch\MaternalRecordController;
 use App\Http\Controllers\Rch\ChildController;
 use App\Http\Controllers\Rch\VaccinationController;
 use App\Http\Controllers\Secretary\AppointmentController as SecAppointmentController;
+use App\Http\Controllers\Secretary\AppointmentRequestController;
 use App\Http\Controllers\Rch\AppointmentController as RchAppointmentController;
 use App\Http\Controllers\Rch\GrowthRecordController;
 use App\Http\Controllers\Rch\VitaminRecordController;
 use App\Http\Controllers\Rch\DewormingRecordController;
 use App\Http\Controllers\Parent\PortalController;
-use App\Http\Controllers\Parent\ChildPdfController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ActivityLogController;
@@ -81,6 +81,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'secretary'])->name('dashboard');
         Route::resource('patients', PatientController::class);
         Route::resource('appointments', SecAppointmentController::class);
+        Route::get('/appointment-requests', [AppointmentRequestController::class, 'index'])->name('appointment-requests.index');
+        Route::post('/appointment-requests/{changeRequest}/approve', [AppointmentRequestController::class, 'approve'])->name('appointment-requests.approve');
+        Route::post('/appointment-requests/{changeRequest}/reject', [AppointmentRequestController::class, 'reject'])->name('appointment-requests.reject');
     });
 
     Route::middleware('role:parent')->prefix('parent')->name('parent.')->group(function () {
@@ -88,8 +91,5 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/records', [PortalController::class, 'records'])->name('records');
         Route::get('/appointments', [PortalController::class, 'appointments'])->name('appointments');
         Route::get('/children/{child}/card', [PortalController::class, 'childCard'])->name('child.card');
-        Route::get('/children/{child}/pdf/summary', [ChildPdfController::class, 'summary'])->name('child.pdf.summary');
-        Route::get('/children/{child}/pdf/vaccinations', [ChildPdfController::class, 'vaccinations'])->name('child.pdf.vaccinations');
-        Route::get('/children/{child}/pdf/growth', [ChildPdfController::class, 'growth'])->name('child.pdf.growth');
     });
 });

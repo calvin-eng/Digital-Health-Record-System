@@ -16,12 +16,6 @@ interface ChildHealthSummaryApi {
     @GET("children/{child}/health-summary")
     suspend fun getHealthSummary(@Path("child") childId: Int): Response<ChildHealthSummaryResponse>
 
-    @GET("children/{child}/pdf/{type}")
-    suspend fun downloadPdf(
-        @Path("child") childId: Int,
-        @Path("type") type: String
-    ): Response<ResponseBody>
-
     @POST("children/{child}/vaccinations")
     suspend fun createVaccination(
         @Path("child") childId: Int,

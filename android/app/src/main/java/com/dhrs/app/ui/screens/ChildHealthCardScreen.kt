@@ -1,6 +1,8 @@
 package com.dhrs.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,24 +17,46 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Cake
+import androidx.compose.material.icons.filled.Celebration
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Vaccines
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -43,33 +67,49 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dhrs.app.data.remote.dto.BadgeDto
+import com.dhrs.app.data.remote.dto.DewormingRequest
 import com.dhrs.app.data.remote.dto.DewormingSummaryDto
+import com.dhrs.app.data.remote.dto.GrowthRecordRequest
 import com.dhrs.app.data.remote.dto.GrowthSummaryDto
 import com.dhrs.app.data.remote.dto.MilestoneDto
+import com.dhrs.app.data.remote.dto.VaccinationRequest
 import com.dhrs.app.data.remote.dto.VaccinationSummaryDto
+import com.dhrs.app.data.remote.dto.VaccineScheduleEntryDto
+import com.dhrs.app.data.remote.dto.VitaminRequest
 import com.dhrs.app.data.remote.dto.VitaminSummaryDto
 import com.dhrs.app.R
+import com.dhrs.app.ui.theme.Border
 import com.dhrs.app.ui.theme.ClinicalCard
 import com.dhrs.app.ui.theme.DHRSAppBar
+import com.dhrs.app.ui.theme.Danger
 import com.dhrs.app.ui.theme.MedicalBlue
-import com.dhrs.app.ui.theme.SuccessGreen
+import com.dhrs.app.ui.theme.PrimaryButton
+import com.dhrs.app.ui.theme.PrimaryDark
+import com.dhrs.app.ui.theme.PrimaryTint
+import com.dhrs.app.ui.theme.Secondary
+import com.dhrs.app.ui.theme.SectionCard
+import com.dhrs.app.ui.theme.StatusChip
+import com.dhrs.app.ui.theme.StatusVariant
+import com.dhrs.app.ui.theme.Success
+import com.dhrs.app.ui.theme.TextMuted
+import com.dhrs.app.ui.theme.TextPrimary
+import com.dhrs.app.ui.theme.TextSecondary
+import com.dhrs.app.ui.theme.Warning
+import com.dhrs.app.ui.theme.White
 import com.dhrs.app.ui.theme.WarningOrange
 import com.dhrs.app.ui.viewmodel.ChildHealthCardViewModel
 import kotlinx.coroutines.launch
-
-private val Green = SuccessGreen
-private val Amber = WarningOrange
-private val Red = Color(0xFFEF4444)
-private val Grey = Color(0xFF9CA3AF)
-private val DarkBlueText = MedicalBlue
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -86,8 +126,8 @@ fun ChildHealthCardScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var showDataEntry by remember { mutableStateOf(false) }
+    var showCelebration by remember { mutableStateOf(false) }
 
-    val pdfSaved = stringResource(R.string.pdf_saved)
     val errorStr = stringResource(R.string.error)
     val recordSaved = stringResource(R.string.record_saved)
 
@@ -95,16 +135,8 @@ fun ChildHealthCardScreen(
         viewModel.loadSummary(childId)
     }
 
-    LaunchedEffect(state.downloadSuccess) {
-        state.downloadSuccess?.let {
-            scope.launch { snackbarHostState.showSnackbar(pdfSaved); viewModel.clearDownloadState() }
-        }
-    }
-
-    LaunchedEffect(state.downloadError) {
-        state.downloadError?.let {
-            scope.launch { snackbarHostState.showSnackbar("$errorStr: $it"); viewModel.clearDownloadState() }
-        }
+    LaunchedEffect(state.newlyAwardedBadges) {
+        showCelebration = state.newlyAwardedBadges.isNotEmpty()
     }
 
     LaunchedEffect(state.saveSuccess) {
@@ -135,7 +167,7 @@ fun ChildHealthCardScreen(
                     onClick = { showDataEntry = true },
                     containerColor = MedicalBlue
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.new_record), tint = Color.White)
+                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.new_record), tint = White)
                 }
             }
         }
@@ -149,40 +181,80 @@ fun ChildHealthCardScreen(
             state.error != null -> {
                 Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                     ClinicalCard {
-                        Text(text = state.error!!, modifier = Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
+                        Text(text = state.error!!, modifier = Modifier.padding(16.dp), color = Danger)
                     }
                 }
             }
             else -> {
                 val child = state.childInfo ?: return@Scaffold
                 val summary = state.summary ?: return@Scaffold
-                val context = LocalContext.current
 
                 LazyColumn(
                     modifier = Modifier.fillMaxSize().padding(padding),
                     contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item { IdentityCard(child.name, child.dob, child.ageInMonths, child.gender, child.birthWeight) }
-                    item { SectionHeader(stringResource(R.string.section_attendance)) }
-                    item { VisitLogTableCard(summary.growth) }
-                    item { SectionHeader(stringResource(R.string.section_vaccinations)) }
-                    item { VaccinationChecklistCard(summary.vaccinations) }
-                    item { SectionHeader(stringResource(R.string.section_vitamin_deworming)) }
-                    item { VitaminDewormingCard(summary.vitaminA, summary.deworming, child.ageInMonths) }
-                    item { SectionHeader(stringResource(R.string.section_overall_progress)) }
-                    item { OverallProgressCard(summary.overallCompletionPercent, summary.vaccinations.vaccinationCompletionPercent, summary.vitaminA.vitaminCompletionPercent, summary.deworming.dewormingCompletionPercent, summary.growth.totalVisits) }
-                    item { SectionHeader(stringResource(R.string.section_download_pdf)) }
+                    item { SectionCard(title = stringResource(R.string.section_badges)) { BadgesSection(state.badges) } }
                     item {
-                        DownloadButtons(
-                            childId = childId,
-                            downloadingType = state.downloadingType,
-                            onDownloadPdf = { type -> viewModel.downloadPdf(childId, type, context) }
-                        )
+                        ExpandableSection(title = stringResource(R.string.section_attendance)) {
+                            VisitLogTableCard(summary.growth)
+                        }
                     }
+                    item {
+                        ExpandableSection(title = stringResource(R.string.section_vaccinations)) {
+                            VaccinationChecklistCard(summary.vaccinations)
+                        }
+                    }
+                    item {
+                        ExpandableSection(title = stringResource(R.string.section_vitamin_deworming)) {
+                            VitaminDewormingCard(summary.vitaminA, summary.deworming, child.ageInMonths)
+                        }
+                    }
+                    item { SectionCard(title = stringResource(R.string.section_overall_progress)) { OverallProgressCard(summary.overallCompletionPercent, summary.vaccinations.vaccinationCompletionPercent, summary.vitaminA.vitaminCompletionPercent, summary.deworming.dewormingCompletionPercent, summary.growth.totalVisits) } }
                 }
             }
         }
+    }
+
+    if (showCelebration && state.newlyAwardedBadges.isNotEmpty()) {
+        val childName = state.childInfo?.name ?: ""
+        val completed = state.newlyAwardedBadges.joinToString(", ") { it.name }
+        AlertDialog(
+            onDismissRequest = {
+                showCelebration = false
+                viewModel.clearNewlyAwardedBadges()
+            },
+            icon = {
+                Icon(
+                    imageVector = Icons.Filled.Celebration,
+                    contentDescription = null,
+                    tint = WarningOrange,
+                    modifier = Modifier.size(36.dp)
+                )
+            },
+            title = {
+                Text(
+                    text = stringResource(R.string.badge_celebrate_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.badge_celebrate_message, childName, completed),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showCelebration = false
+                    viewModel.clearNewlyAwardedBadges()
+                }) {
+                    Text(text = stringResource(R.string.ok), color = MedicalBlue, fontWeight = FontWeight.Bold)
+                }
+            }
+        )
     }
 
     if (showDataEntry && state.summary != null && state.childInfo != null) {
@@ -197,31 +269,79 @@ fun ChildHealthCardScreen(
 }
 
 @Composable
-private fun SectionHeader(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.labelSmall,
-        color = MedicalBlue,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.fillMaxWidth()
-    )
-    HorizontalDivider(modifier = Modifier.padding(top = 4.dp), thickness = 1.dp, color = MedicalBlue.copy(alpha = 0.2f))
+private fun ExpandableSection(
+    title: String,
+    defaultExpanded: Boolean = true,
+    content: @Composable () -> Unit
+) {
+    var expanded by remember { mutableStateOf(defaultExpanded) }
+    SectionCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { expanded = !expanded }
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = TextPrimary,
+                modifier = Modifier.weight(1f)
+            )
+            Icon(
+                imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                contentDescription = stringResource(if (expanded) R.string.collapse else R.string.expand),
+                tint = TextSecondary,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        if (expanded) {
+            Spacer(modifier = Modifier.height(8.dp))
+            HorizontalDivider(thickness = 1.dp, color = Border)
+            Spacer(modifier = Modifier.height(8.dp))
+            content()
+        }
+    }
 }
 
 @Composable
 private fun IdentityCard(name: String, dob: String, ageInMonths: Int, gender: String, birthWeight: Double?) {
     ClinicalCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = stringResource(R.string.child_clinic_card).uppercase(),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                color = DarkBlueText
-            )
+        Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(PrimaryTint),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = name.trim().split("\\s+".toRegex()).take(2).joinToString("") { it.firstOrNull()?.toString() ?: "" }.uppercase(),
+                        color = PrimaryDark,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.child_clinic_card).uppercase(),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary
+                    )
+                    Text(
+                        text = name,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = TextSecondary
+                    )
+                }
+            }
             Spacer(modifier = Modifier.height(12.dp))
             Column(modifier = Modifier.fillMaxWidth()) {
-                InfoRow(stringResource(R.string.name), name)
                 InfoRow(stringResource(R.string.dob), dob.take(10))
                 InfoRow(stringResource(R.string.age), stringResource(R.string.age_months_value, ageInMonths))
                 InfoRow(stringResource(R.string.gender), gender.replaceFirstChar { it.uppercase() })
@@ -234,40 +354,101 @@ private fun IdentityCard(name: String, dob: String, ageInMonths: Int, gender: St
 @Composable
 private fun InfoRow(label: String, value: String) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-        Text(text = label, modifier = Modifier.width(140.dp), style = MaterialTheme.typography.bodySmall, color = Color(0xFF4B5563))
+        Text(text = label, modifier = Modifier.width(140.dp), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
         Text(text = value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
     }
 }
 
 @Composable
-private fun VisitLogTableCard(growth: GrowthSummaryDto) {
-    ClinicalCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            if (growth.totalVisits == 0 || growth.weightTrend.isEmpty()) {
-                EmptyState(stringResource(R.string.no_visits_yet))
-            } else {
-                Column(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                    Row(modifier = Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.header_date), modifier = Modifier.width(80.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                        Text(stringResource(R.string.header_weight_kg), modifier = Modifier.width(80.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                        Text(stringResource(R.string.header_growth_status), modifier = Modifier.width(100.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                        Text(stringResource(R.string.header_return_date), modifier = Modifier.width(80.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                    }
-                    growth.weightTrend.forEach { visit ->
-                        Row(modifier = Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(visit.date?.take(10) ?: "\u2014", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall)
-                            Text(visit.weightKg?.let { stringResource(R.string.weight_value, it) } ?: "\u2014", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
-                            val sColor = when (visit.status) { "nzuri" -> Green; "hafifu" -> Amber; "mbaya" -> Red; else -> Grey }
-                            val sLabel = when (visit.status) { "nzuri" -> stringResource(R.string.good); "hafifu" -> stringResource(R.string.fair); "mbaya" -> stringResource(R.string.poor); else -> visit.status?.uppercase() ?: "\u2014" }
-                            Text(sLabel, modifier = Modifier.width(100.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = sColor, textAlign = TextAlign.Center)
-                            Text("\u2014", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, color = Grey, textAlign = TextAlign.Center)
-                        }
-                    }
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(stringResource(R.string.total_visits, growth.totalVisits), style = MaterialTheme.typography.bodySmall, color = Color(0xFF4B5563))
+private fun BadgesSection(badges: List<BadgeDto>) {
+    if (badges.isEmpty()) {
+        EmptyState(stringResource(R.string.no_badges_yet))
+    } else {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(badges, key = { it.id }) { badge ->
+                BadgePill(badge)
             }
         }
+    }
+}
+
+@Composable
+private fun BadgePill(badge: BadgeDto) {
+    val tint = badgePillColor(badge.icon)
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(PrimaryTint)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = badgeIcon(badge.icon),
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier.size(16.dp)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = badge.name,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Medium,
+                color = tint,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+private fun badgePillColor(icon: String?): Color = when (icon) {
+    "syringe" -> Success
+    "progress" -> MedicalBlue
+    "shield" -> Secondary
+    "calendar" -> MedicalBlue
+    "star" -> Warning
+    "cake" -> Secondary
+    "celebration" -> Warning
+    else -> TextMuted
+}
+
+private fun badgeIcon(key: String?): ImageVector = when (key) {
+    "syringe" -> Icons.Filled.Vaccines
+    "progress" -> Icons.Filled.Insights
+    "shield" -> Icons.Filled.Shield
+    "calendar" -> Icons.Filled.DateRange
+    "star" -> Icons.Filled.Star
+    "cake" -> Icons.Filled.Cake
+    "celebration" -> Icons.Filled.Celebration
+    else -> Icons.Filled.EmojiEvents
+}
+
+@Composable
+private fun VisitLogTableCard(growth: GrowthSummaryDto) {
+    if (growth.totalVisits == 0 || growth.weightTrend.isEmpty()) {
+        EmptyState(stringResource(R.string.no_visits_yet))
+    } else {
+        Column(modifier = Modifier.horizontalScroll(rememberScrollState())) {
+            Row(modifier = Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.header_date), modifier = Modifier.width(80.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.header_weight_kg), modifier = Modifier.width(80.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text(stringResource(R.string.header_growth_status), modifier = Modifier.width(100.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text(stringResource(R.string.header_return_date), modifier = Modifier.width(80.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            }
+            growth.weightTrend.forEach { visit ->
+                Row(modifier = Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(visit.date?.take(10) ?: "\u2014", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall)
+                    Text(visit.weightKg?.let { stringResource(R.string.weight_value, it) } ?: "\u2014", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                    val sColor = when (visit.status) { "nzuri" -> Success; "hafifu" -> Warning; "mbaya" -> Danger; else -> TextMuted }
+                    val sLabel = when (visit.status) { "nzuri" -> stringResource(R.string.good); "hafifu" -> stringResource(R.string.fair); "mbaya" -> stringResource(R.string.poor); else -> visit.status?.uppercase() ?: "\u2014" }
+                    Text(sLabel, modifier = Modifier.width(100.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = sColor, textAlign = TextAlign.Center)
+                    Text("\u2014", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, color = TextMuted, textAlign = TextAlign.Center)
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(stringResource(R.string.total_visits, growth.totalVisits), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
     }
 }
 
@@ -290,65 +471,97 @@ private fun doseLabel(vaccineName: String, doseNum: Int): String = when (vaccine
 
 @Composable
 private fun VaccinationChecklistCard(summary: VaccinationSummaryDto) {
-    ClinicalCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            if (summary.schedule.isEmpty()) {
-                EmptyState(stringResource(R.string.no_vaccination_records))
-            } else {
-                summary.schedule.forEach { vax ->
-                    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(vaccineDescription(vax.vaccineName), style = MaterialTheme.typography.bodySmall)
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                for (d in 1..vax.dosesExpected) {
-                                    val doseLabel = doseLabel(vax.vaccineName, d)
-                                    val given = d <= vax.dosesGiven
-                                    val isOverdue = d == vax.dosesGiven + 1 && vax.overdue
-                                    val chipColor = when { given -> Green; isOverdue -> Red; else -> Grey }
-                                    val chipBg = when { given -> Green.copy(alpha = 0.1f); else -> MaterialTheme.colorScheme.surface }
-                                    val borderClr = when { given -> Green; isOverdue -> Red; else -> Color(0xFFD1D5DB) }
-
-                                    CardDefaults.let {
-                                        androidx.compose.material3.Card(
-                                            modifier = Modifier.padding(end = 4.dp),
-                                            shape = CircleShape,
-                                            colors = it.cardColors(containerColor = chipBg),
-                                            border = BorderStroke(0.5.dp, borderClr)
-                                        ) {
-                                            Text(
-                                                text = if (doseLabel.isNotEmpty()) doseLabel else "$d",
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = chipColor,
-                                                fontSize = 9.sp
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        if (vax.isComplete) {
-                            Text("\u2713", color = Green, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.padding(start = 8.dp))
-                        } else {
-                            Text("\u25CB", color = Grey, fontSize = 14.sp, modifier = Modifier.padding(start = 8.dp))
-                        }
-                    }
-                    if (vax != summary.schedule.last()) {
-                        Spacer(modifier = Modifier.height(4.dp))
-                    }
+    if (summary.schedule.isEmpty()) {
+        EmptyState(stringResource(R.string.no_vaccination_records))
+    } else {
+        Column {
+            summary.schedule.forEachIndexed { index, vax ->
+                VaccineGroupHeader(vax)
+                for (dose in 1..vax.dosesExpected) {
+                    DoseRow(vax, dose, isLast = dose == vax.dosesExpected)
+                }
+                if (index != summary.schedule.lastIndex) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    HorizontalDivider(thickness = 1.dp, color = Border)
+                    Spacer(modifier = Modifier.height(8.dp))
                 }
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.doses_count, summary.totalDosesGiven, summary.totalDosesExpected, summary.vaccinationCompletionPercent),
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.Medium,
-                color = Color(0xFF4B5563)
-            )
         }
+
+        Spacer(modifier = Modifier.height(12.dp))
+        HorizontalDivider(thickness = 1.dp, color = Border)
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            text = stringResource(R.string.doses_count, summary.totalDosesGiven, summary.totalDosesExpected, summary.vaccinationCompletionPercent),
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Medium,
+            color = TextSecondary
+        )
+    }
+}
+
+@Composable
+private fun VaccineGroupHeader(vax: VaccineScheduleEntryDto) {
+    val (chipLabel, chipVariant) = when {
+        vax.isComplete -> stringResource(R.string.status_completed) to StatusVariant.Success
+        vax.overdue -> stringResource(R.string.status_overdue) to StatusVariant.Danger
+        else -> stringResource(R.string.status_pending) to StatusVariant.Pending
+    }
+    Row(modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = vaccineDescription(vax.vaccineName),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = TextPrimary,
+            modifier = Modifier.weight(1f)
+        )
+        StatusChip(label = chipLabel, variant = chipVariant)
+    }
+}
+
+@Composable
+private fun DoseRow(vax: VaccineScheduleEntryDto, doseNumber: Int, isLast: Boolean) {
+    val given = doseNumber <= vax.dosesGiven
+    val isNext = doseNumber == vax.dosesGiven + 1
+    val isOverdue = isNext && vax.overdue
+
+    val (chipLabel, chipVariant) = when {
+        given -> stringResource(R.string.status_completed) to StatusVariant.Success
+        isOverdue -> stringResource(R.string.status_overdue) to StatusVariant.Danger
+        isNext -> stringResource(R.string.due) to StatusVariant.Warning
+        else -> stringResource(R.string.status_pending) to StatusVariant.Pending
+    }
+    val subtitle = when {
+        given && doseNumber == vax.dosesGiven && !vax.lastGivenDate.isNullOrBlank() ->
+            stringResource(R.string.given_on, vax.lastGivenDate.take(10))
+        isNext && !vax.nextDueDate.isNullOrBlank() ->
+            stringResource(R.string.due_on, vax.nextDueDate.take(10))
+        else -> null
+    }
+    val rawDoseLabel = doseLabel(vax.vaccineName, doseNumber)
+    val doseText = if (rawDoseLabel.isNotEmpty()) rawDoseLabel else stringResource(R.string.dose_n, doseNumber)
+
+    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = doseText,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                color = TextPrimary
+            )
+            subtitle?.let {
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary
+                )
+            }
+        }
+        StatusChip(label = chipLabel, variant = chipVariant)
+    }
+    if (!isLast) {
+        HorizontalDivider(thickness = 1.dp, color = Border)
     }
 }
 
@@ -361,7 +574,7 @@ private fun EmptyState(message: String) {
         Text(
             text = message,
             style = MaterialTheme.typography.bodyMedium,
-            color = Grey,
+            color = TextMuted,
             textAlign = TextAlign.Center
         )
     }
@@ -369,29 +582,27 @@ private fun EmptyState(message: String) {
 
 @Composable
 private fun VitaminDewormingCard(vitamin: VitaminSummaryDto, deworming: DewormingSummaryDto, childAgeMonths: Int) {
-    ClinicalCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(R.string.vitamin_a_label), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium, color = Color(0xFF4B5563))
-            Spacer(modifier = Modifier.height(4.dp))
-            val vaMonths = listOf(6, 12, 18, 24, 30, 36, 42, 48, 54).filter { it <= childAgeMonths }
-            if (vaMonths.isEmpty()) {
-                EmptyState(stringResource(R.string.child_too_young))
-            } else {
-                MilestoneRow(vaMonths, vitamin.milestones, vitamin.overdueMilestones)
-            }
+    Column {
+        Text(stringResource(R.string.vitamin_a_label), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium, color = TextSecondary)
+        Spacer(modifier = Modifier.height(4.dp))
+        val vaMonths = listOf(6, 12, 18, 24, 30, 36, 42, 48, 54).filter { it <= childAgeMonths }
+        if (vaMonths.isEmpty()) {
+            EmptyState(stringResource(R.string.child_too_young))
+        } else {
+            MilestoneRow(vaMonths, vitamin.milestones, vitamin.overdueMilestones)
+        }
 
-            Spacer(modifier = Modifier.height(12.dp))
-            HorizontalDivider(thickness = 0.5.dp, color = Grey.copy(alpha = 0.3f))
-            Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(12.dp))
+        HorizontalDivider(thickness = 1.dp, color = Border)
+        Spacer(modifier = Modifier.height(12.dp))
 
-            Text(stringResource(R.string.deworming_label), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium, color = Color(0xFF4B5563))
-            Spacer(modifier = Modifier.height(4.dp))
-            val dwMonths = listOf(12, 18, 24, 30, 36, 42, 48, 54).filter { it <= childAgeMonths }
-            if (dwMonths.isEmpty()) {
-                EmptyState(stringResource(R.string.child_too_young))
-            } else {
-                MilestoneRow(dwMonths, deworming.milestones, deworming.overdueMilestones)
-            }
+        Text(stringResource(R.string.deworming_label), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium, color = TextSecondary)
+        Spacer(modifier = Modifier.height(4.dp))
+        val dwMonths = listOf(12, 18, 24, 30, 36, 42, 48, 54).filter { it <= childAgeMonths }
+        if (dwMonths.isEmpty()) {
+            EmptyState(stringResource(R.string.child_too_young))
+        } else {
+            MilestoneRow(dwMonths, deworming.milestones, deworming.overdueMilestones)
         }
     }
 }
@@ -403,9 +614,9 @@ private fun MilestoneRow(months: List<Int>, apiMilestones: List<MilestoneDto>, o
             val apiMs = apiMilestones.find { it.month == month }
             val completed = apiMs?.given != null
             val isOverdue = overdueMilestones.contains(month)
-            val chipColor = when { completed -> Green; isOverdue -> Red; else -> Grey }
-            val borderClr = when { completed -> Green; isOverdue -> Red; else -> Color(0xFFD1D5DB) }
-            val bgColor = when { completed -> Green.copy(alpha = 0.1f); else -> MaterialTheme.colorScheme.surface }
+            val chipColor = when { completed -> Success; isOverdue -> Danger; else -> TextMuted }
+            val borderClr = when { completed -> Success; isOverdue -> Danger; else -> Border }
+            val bgColor = when { completed -> PrimaryTint; else -> White }
 
             androidx.compose.material3.Card(
                 modifier = Modifier.padding(end = 6.dp),
@@ -425,79 +636,489 @@ private fun MilestoneRow(months: List<Int>, apiMilestones: List<MilestoneDto>, o
 
 @Composable
 private fun OverallProgressCard(overallPercent: Int, vaxPercent: Int, vitaminPercent: Int, dewormingPercent: Int, totalVisits: Int) {
-    val progressColor = when { overallPercent >= 80 -> Green; overallPercent >= 50 -> Amber; else -> Red }
+    val progressColor = when { overallPercent >= 80 -> Success; overallPercent >= 50 -> Warning; else -> Danger }
 
-    ClinicalCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(
-                    progress = { overallPercent / 100f },
-                    modifier = Modifier.size(80.dp),
-                    color = progressColor,
-                    strokeWidth = 8.dp,
-                    trackColor = progressColor.copy(alpha = 0.15f)
-                )
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(text = "$overallPercent%", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = progressColor)
-                }
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(
+                progress = { overallPercent / 100f },
+                modifier = Modifier.size(80.dp),
+                color = progressColor,
+                strokeWidth = 8.dp,
+                trackColor = progressColor.copy(alpha = 0.15f)
+            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(text = "$overallPercent%", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = progressColor)
             }
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(text = stringResource(R.string.overall_progress), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFF4B5563))
+        }
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(text = stringResource(R.string.overall_progress), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = TextSecondary)
 
-            Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-            MiniProgressBar(stringResource(R.string.vaccinations), vaxPercent)
-            Spacer(modifier = Modifier.height(6.dp))
-            MiniProgressBar(stringResource(R.string.vitamin_a_short), vitaminPercent)
-            Spacer(modifier = Modifier.height(6.dp))
-            MiniProgressBar(stringResource(R.string.deworming_short), dewormingPercent)
-            Spacer(modifier = Modifier.height(6.dp))
+        MiniProgressBar(stringResource(R.string.vaccinations), vaxPercent)
+        Spacer(modifier = Modifier.height(6.dp))
+        MiniProgressBar(stringResource(R.string.vitamin_a_short), vitaminPercent)
+        Spacer(modifier = Modifier.height(6.dp))
+        MiniProgressBar(stringResource(R.string.deworming_short), dewormingPercent)
+        Spacer(modifier = Modifier.height(6.dp))
 
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.growth_label), modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, color = Color(0xFF4B5563))
-                Text(stringResource(R.string.visits_recorded, totalVisits), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, color = Color(0xFF374151))
-            }
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.growth_label), modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            Text(stringResource(R.string.visits_recorded, totalVisits), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, color = TextPrimary)
         }
     }
 }
 
 @Composable
 private fun MiniProgressBar(label: String, percent: Int) {
-    val barColor = when { percent >= 80 -> Green; percent >= 50 -> Amber; else -> Red }
+    val barColor = when { percent >= 80 -> Success; percent >= 50 -> Warning; else -> Danger }
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text("$label:", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, color = Color(0xFF4B5563))
+        Text("$label:", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
         LinearProgressIndicator(
             progress = { percent / 100f },
             modifier = Modifier.weight(1f).height(8.dp).padding(end = 8.dp),
             color = barColor,
             trackColor = barColor.copy(alpha = 0.15f),
         )
-        Text("$percent%", style = MaterialTheme.typography.labelSmall, color = Color(0xFF6B7280))
+        Text("$percent%", style = MaterialTheme.typography.labelSmall, color = TextMuted)
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DownloadButtons(childId: Int, downloadingType: String?, onDownloadPdf: (type: String) -> Unit) {
-    ClinicalCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            PdfDownloadButton(label = stringResource(R.string.download_summary_pdf), isDownloading = downloadingType == "summary", onClick = { onDownloadPdf("summary") })
-            Spacer(modifier = Modifier.height(8.dp))
-            PdfDownloadButton(label = stringResource(R.string.download_vaccinations_pdf), isDownloading = downloadingType == "vaccinations", onClick = { onDownloadPdf("vaccinations") })
-            Spacer(modifier = Modifier.height(8.dp))
-            PdfDownloadButton(label = stringResource(R.string.download_growth_pdf), isDownloading = downloadingType == "growth", onClick = { onDownloadPdf("growth") })
+private fun ChildDataEntrySheet(
+    childId: Int,
+    schedule: List<VaccineScheduleEntryDto>,
+    childAgeMonths: Int,
+    viewModel: ChildHealthCardViewModel,
+    onDismiss: () -> Unit
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val state by viewModel.uiState.collectAsState()
+    var tabIndex by remember { mutableStateOf(0) }
+    val tabs = listOf(
+        stringResource(R.string.vaccination_tab),
+        stringResource(R.string.growth_tab),
+        stringResource(R.string.vitamin_tab),
+        stringResource(R.string.deworming_tab)
+    )
+
+    LaunchedEffect(state.saveSuccess) {
+        if (state.saveSuccess != null) onDismiss()
+    }
+
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 32.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.new_record_title),
+                style = MaterialTheme.typography.titleLarge,
+                color = TextPrimary
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            TabRow(selectedTabIndex = tabIndex) {
+                tabs.forEachIndexed { index, title ->
+                    Tab(
+                        selected = tabIndex == index,
+                        onClick = { tabIndex = index },
+                        text = { Text(title) }
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+
+            when (tabIndex) {
+                0 -> VaccinationForm(schedule = schedule, isSaving = state.isSaving) { request ->
+                    viewModel.createVaccination(childId, request)
+                }
+                1 -> GrowthForm(isSaving = state.isSaving) { request ->
+                    viewModel.createGrowthRecord(childId, request)
+                }
+                2 -> VitaminForm(childAgeMonths = childAgeMonths, isSaving = state.isSaving) { request ->
+                    viewModel.createVitaminRecord(childId, request)
+                }
+                3 -> DewormingForm(childAgeMonths = childAgeMonths, isSaving = state.isSaving) { request ->
+                    viewModel.createDewormingRecord(childId, request)
+                }
+            }
+
+            state.saveError?.let { error ->
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = error,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Danger
+                )
+            }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PdfDownloadButton(label: String, isDownloading: Boolean, onClick: () -> Unit) {
+private fun VaccinationForm(
+    schedule: List<VaccineScheduleEntryDto>,
+    isSaving: Boolean,
+    onSubmit: (VaccinationRequest) -> Unit
+) {
+    var vaccineName by remember { mutableStateOf(schedule.firstOrNull()?.vaccineName ?: "") }
+    var vaccineExpanded by remember { mutableStateOf(false) }
+    var doseNumber by remember { mutableStateOf(1) }
+    var doseExpanded by remember { mutableStateOf(false) }
+    var dateGiven by remember { mutableStateOf("") }
+    var notes by remember { mutableStateOf("") }
+
+    val selected = schedule.find { it.vaccineName == vaccineName }
     Column {
-        OutlinedButton(onClick = onClick, enabled = !isDownloading, modifier = Modifier.fillMaxWidth()) {
-            Text(text = label)
+        ExposedDropdownMenuBox(
+            expanded = vaccineExpanded,
+            onExpandedChange = { vaccineExpanded = !vaccineExpanded }
+        ) {
+            OutlinedTextField(
+                value = vaccineName,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(stringResource(R.string.select_vaccine)) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = vaccineExpanded) },
+                modifier = Modifier.fillMaxWidth().menuAnchor()
+            )
+            ExposedDropdownMenu(
+                expanded = vaccineExpanded,
+                onDismissRequest = { vaccineExpanded = false }
+            ) {
+                schedule.forEach { vax ->
+                    DropdownMenuItem(
+                        text = { Text(vaccineDescription(vax.vaccineName)) },
+                        onClick = {
+                            vaccineName = vax.vaccineName
+                            doseNumber = 1
+                            vaccineExpanded = false
+                        }
+                    )
+                }
+            }
         }
-        if (isDownloading) {
-            Spacer(modifier = Modifier.height(4.dp))
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        ExposedDropdownMenuBox(
+            expanded = doseExpanded,
+            onExpandedChange = { doseExpanded = !doseExpanded }
+        ) {
+            OutlinedTextField(
+                value = doseNumber.toString(),
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(stringResource(R.string.dose_number)) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = doseExpanded) },
+                modifier = Modifier.fillMaxWidth().menuAnchor()
+            )
+            ExposedDropdownMenu(
+                expanded = doseExpanded,
+                onDismissRequest = { doseExpanded = false }
+            ) {
+                (1..(selected?.dosesExpected ?: 1)).forEach { dose ->
+                    DropdownMenuItem(
+                        text = { Text(doseNumberLabel(selected?.vaccineName, dose)) },
+                        onClick = {
+                            doseNumber = dose
+                            doseExpanded = false
+                        }
+                    )
+                }
+            }
         }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        OutlinedTextField(
+            value = dateGiven,
+            onValueChange = { dateGiven = it },
+            label = { Text(stringResource(R.string.date_given)) },
+            placeholder = { Text(stringResource(R.string.date_format_hint)) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedTextField(
+            value = notes,
+            onValueChange = { notes = it },
+            label = { Text(stringResource(R.string.notes_optional)) },
+            modifier = Modifier.fillMaxWidth(),
+            maxLines = 3
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        PrimaryButton(
+            onClick = {
+                if (vaccineName.isNotBlank() && dateGiven.isNotBlank()) {
+                    onSubmit(
+                        VaccinationRequest(
+                            vaccineName = vaccineName,
+                            doseNumber = doseNumber,
+                            dateGiven = dateGiven,
+                            notes = notes.ifBlank { null }
+                        )
+                    )
+                }
+            },
+            text = stringResource(R.string.save_vaccination),
+            enabled = vaccineName.isNotBlank() && dateGiven.isNotBlank() && !isSaving
+        )
+    }
+}
+
+private fun doseNumberLabel(vaccineName: String?, dose: Int): String {
+    val raw = vaccineName?.let { doseLabel(it, dose) } ?: ""
+    return if (raw.isNotEmpty()) raw else "$dose"
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun GrowthForm(
+    isSaving: Boolean,
+    onSubmit: (GrowthRecordRequest) -> Unit
+) {
+    var visitDate by remember { mutableStateOf("") }
+    var weightKg by remember { mutableStateOf("") }
+    var heightCm by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf("nzuri") }
+    var statusExpanded by remember { mutableStateOf(false) }
+    var returnDate by remember { mutableStateOf("") }
+    var notes by remember { mutableStateOf("") }
+
+    val statusOptions = listOf(
+        "nzuri" to stringResource(R.string.status_nzuri),
+        "hafifu" to stringResource(R.string.status_hafifu),
+        "mbaya" to stringResource(R.string.status_mbaya)
+    )
+
+    Column {
+        OutlinedTextField(
+            value = visitDate,
+            onValueChange = { visitDate = it },
+            label = { Text(stringResource(R.string.date)) },
+            placeholder = { Text(stringResource(R.string.visit_date_format_hint)) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedTextField(
+            value = weightKg,
+            onValueChange = { weightKg = it },
+            label = { Text(stringResource(R.string.weight_kg)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedTextField(
+            value = heightCm,
+            onValueChange = { heightCm = it },
+            label = { Text(stringResource(R.string.height_optional)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        ExposedDropdownMenuBox(
+            expanded = statusExpanded,
+            onExpandedChange = { statusExpanded = !statusExpanded }
+        ) {
+            OutlinedTextField(
+                value = statusOptions.first { it.first == status }.second,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(stringResource(R.string.growth_status_label)) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = statusExpanded) },
+                modifier = Modifier.fillMaxWidth().menuAnchor()
+            )
+            ExposedDropdownMenu(
+                expanded = statusExpanded,
+                onDismissRequest = { statusExpanded = false }
+            ) {
+                statusOptions.forEach { (value, label) ->
+                    DropdownMenuItem(
+                        text = { Text(label) },
+                        onClick = {
+                            status = value
+                            statusExpanded = false
+                        }
+                    )
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedTextField(
+            value = returnDate,
+            onValueChange = { returnDate = it },
+            label = { Text(stringResource(R.string.return_date)) },
+            placeholder = { Text(stringResource(R.string.return_date_format_hint)) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedTextField(
+            value = notes,
+            onValueChange = { notes = it },
+            label = { Text(stringResource(R.string.notes_optional)) },
+            modifier = Modifier.fillMaxWidth(),
+            maxLines = 3
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        PrimaryButton(
+            onClick = {
+                val weight = weightKg.toDoubleOrNull()
+                if (visitDate.isNotBlank() && weight != null) {
+                    onSubmit(
+                        GrowthRecordRequest(
+                            visitDate = visitDate,
+                            weightKg = weight,
+                            heightCm = heightCm.toDoubleOrNull(),
+                            status = status,
+                            returnDate = returnDate.ifBlank { null },
+                            notes = notes.ifBlank { null }
+                        )
+                    )
+                }
+            },
+            text = stringResource(R.string.save_growth),
+            enabled = visitDate.isNotBlank() && weightKg.toDoubleOrNull() != null && !isSaving
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun VitaminForm(
+    childAgeMonths: Int,
+    isSaving: Boolean,
+    onSubmit: (VitaminRequest) -> Unit
+) {
+    val months = listOf(6, 12, 18, 24, 30, 36, 42, 48, 54).filter { it <= childAgeMonths }
+    var month by remember { mutableStateOf(months.firstOrNull() ?: 6) }
+    var monthExpanded by remember { mutableStateOf(false) }
+    var dateGiven by remember { mutableStateOf("") }
+
+    Column {
+        ExposedDropdownMenuBox(
+            expanded = monthExpanded,
+            onExpandedChange = { monthExpanded = !monthExpanded }
+        ) {
+            OutlinedTextField(
+                value = stringResource(R.string.age_months_value, month),
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(stringResource(R.string.select_month)) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = monthExpanded) },
+                modifier = Modifier.fillMaxWidth().menuAnchor()
+            )
+            ExposedDropdownMenu(
+                expanded = monthExpanded,
+                onDismissRequest = { monthExpanded = false }
+            ) {
+                months.forEach { m ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.age_months_value, m)) },
+                        onClick = {
+                            month = m
+                            monthExpanded = false
+                        }
+                    )
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedTextField(
+            value = dateGiven,
+            onValueChange = { dateGiven = it },
+            label = { Text(stringResource(R.string.date_given)) },
+            placeholder = { Text(stringResource(R.string.date_format_hint)) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        PrimaryButton(
+            onClick = {
+                if (dateGiven.isNotBlank()) {
+                    onSubmit(VitaminRequest(dateGiven = dateGiven, month = month))
+                }
+            },
+            text = stringResource(R.string.save_vitamin),
+            enabled = dateGiven.isNotBlank() && !isSaving
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DewormingForm(
+    childAgeMonths: Int,
+    isSaving: Boolean,
+    onSubmit: (DewormingRequest) -> Unit
+) {
+    val months = listOf(12, 18, 24, 30, 36, 42, 48, 54).filter { it <= childAgeMonths }
+    var month by remember { mutableStateOf(months.firstOrNull() ?: 12) }
+    var monthExpanded by remember { mutableStateOf(false) }
+    var dateGiven by remember { mutableStateOf("") }
+    var drugUsed by remember { mutableStateOf("") }
+
+    Column {
+        ExposedDropdownMenuBox(
+            expanded = monthExpanded,
+            onExpandedChange = { monthExpanded = !monthExpanded }
+        ) {
+            OutlinedTextField(
+                value = stringResource(R.string.age_months_value, month),
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(stringResource(R.string.select_month)) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = monthExpanded) },
+                modifier = Modifier.fillMaxWidth().menuAnchor()
+            )
+            ExposedDropdownMenu(
+                expanded = monthExpanded,
+                onDismissRequest = { monthExpanded = false }
+            ) {
+                months.forEach { m ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.age_months_value, m)) },
+                        onClick = {
+                            month = m
+                            monthExpanded = false
+                        }
+                    )
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedTextField(
+            value = dateGiven,
+            onValueChange = { dateGiven = it },
+            label = { Text(stringResource(R.string.date_given)) },
+            placeholder = { Text(stringResource(R.string.date_format_hint)) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedTextField(
+            value = drugUsed,
+            onValueChange = { drugUsed = it },
+            label = { Text(stringResource(R.string.drug_used_optional)) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        PrimaryButton(
+            onClick = {
+                if (dateGiven.isNotBlank()) {
+                    onSubmit(
+                        DewormingRequest(
+                            dateGiven = dateGiven,
+                            month = month,
+                            drugUsed = drugUsed.ifBlank { null }
+                        )
+                    )
+                }
+            },
+            text = stringResource(R.string.save_deworming),
+            enabled = dateGiven.isNotBlank() && !isSaving
+        )
     }
 }

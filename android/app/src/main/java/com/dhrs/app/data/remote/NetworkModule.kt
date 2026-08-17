@@ -1,6 +1,7 @@
 package com.dhrs.app.data.remote
 
 import com.dhrs.app.BuildConfig
+import com.dhrs.app.data.local.ServerUrlManager
 import com.dhrs.app.data.local.TokenManager
 import com.dhrs.app.data.remote.api.AppointmentsApi
 import com.dhrs.app.data.remote.api.AuthApi
@@ -13,26 +14,25 @@ import com.dhrs.app.data.remote.api.ProfileApi
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.runBlocking
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 
-class NetworkModule(private val tokenManager: TokenManager) {
+class NetworkModule(
+    private val tokenManager: TokenManager,
+    private val serverUrlManager: ServerUrlManager
+) {
 
-    companion object {
-        /**
-         * Base URL for the DHRS API.
-         *
-         * Controlled via build.gradle.kts buildConfigField "API_BASE_URL".
-         *
-         * Default (physical device on LAN): http://192.168.1.24:8005/api/
-         * For emulator: ./gradlew assembleDebug -PapiBaseUrl=http://10.0.2.2:8005/api/
-         * Or edit the default in app/build.gradle.kts.
-         */
-        private const val BASE_URL = BuildConfig.API_BASE_URL
-    }
+    /**
+     * Structural Retrofit base URL (path template). The actual scheme/host/port
+     * is rewritten per-request from the persisted server URL (see [serverUrlInterceptor]),
+     * so a runtime server change applies immediately without rebuilding the client.
+     */
+    private val baseUrl: String = BuildConfig.API_BASE_URL
 
     private val moshi: Moshi = Moshi.Builder()
         .add(KotlinJsonAdapterFactory())
@@ -48,17 +48,49 @@ class NetworkModule(private val tokenManager: TokenManager) {
         chain.proceed(request.build())
     }
 
+    /**
+     * Rewrites the request origin (scheme://host:port) to the currently persisted
+     * server URL. No-op in staging/prod where the persisted value is always the
+     * flavor default and never user-editable.
+     */
+    private val serverUrlInterceptor = Interceptor { chain ->
+        val persisted = runBlocking { serverUrlManager.getServerUrl() }
+        val target = persisted.toHttpUrlOrNull()
+        val request = if (target != null) {
+            chain.request().newBuilder()
+                .url(rewriteOrigin(chain.request().url, target))
+                .build()
+        } else {
+            chain.request()
+        }
+        chain.proceed(request)
+    }
+
+    private fun rewriteOrigin(url: HttpUrl, target: HttpUrl): HttpUrl {
+        return url.newBuilder()
+            .scheme(target.scheme)
+            .host(target.host)
+            .port(target.port)
+            .build()
+    }
+
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BODY
+        // Full BODY logging only in dev; never log request/response bodies elsewhere.
+        level = if (BuildConfig.ALLOW_CUSTOM_API_URL) {
+            HttpLoggingInterceptor.Level.BODY
+        } else {
+            HttpLoggingInterceptor.Level.NONE
+        }
     }
 
     private val okHttpClient: OkHttpClient = OkHttpClient.Builder()
+        .addInterceptor(serverUrlInterceptor)
         .addInterceptor(authInterceptor)
         .addInterceptor(loggingInterceptor)
         .build()
 
     private val retrofit: Retrofit = Retrofit.Builder()
-        .baseUrl(BASE_URL)
+        .baseUrl(baseUrl)
         .client(okHttpClient)
         .addConverterFactory(MoshiConverterFactory.create(moshi))
         .build()

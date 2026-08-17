@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Nunito — bundled variable font (SIL Open Font License 1.1, https://openfontlicense.org)
+    Source: google/fonts, ofl/nunito. Single variable-weight TTF used across the family.
+-->
+<font-family xmlns:app="http://schemas.android.com/apk/res-auto">
+    <font
+        app:font="@font/nunito_variable"
+        app:fontStyle="normal"
+        app:fontWeight="400" />
+    <font
+        app:font="@font/nunito_variable"
+        app:fontStyle="normal"
+        app:fontWeight="500" />
+    <font
+        app:font="@font/nunito_variable"
+        app:fontStyle="normal"
+        app:fontWeight="600" />
+    <font
+        app:font="@font/nunito_variable"
+        app:fontStyle="normal"
+        app:fontWeight="700" />
+    <font
+        app:font="@font/nunito_variable"
+        app:fontStyle="normal"
+        app:fontWeight="800" />
+</font-family>

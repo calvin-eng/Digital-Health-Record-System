@@ -1,6 +1,7 @@
 package com.dhrs.app.ui.theme
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -87,13 +88,14 @@ fun DHRSTheme(
 @Composable
 fun ClinicalCard(
     modifier: Modifier = Modifier,
+    containerColor: Color = Surface,
     content: @Composable () -> Unit
 ) {
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        colors = CardDefaults.cardColors(containerColor = Surface),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
         border = BorderStroke(
             width = 1.dp,
             color = Border
@@ -149,11 +151,10 @@ fun DHRSAppBar(
                     }
                 }
                 Spacer(modifier = Modifier.width(8.dp))
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_dhrs_logo),
+                Image(
+                    painter = painterResource(id = R.drawable.dhrs_logo),
                     contentDescription = "DHRS",
-                    modifier = Modifier.size(24.dp),
-                    tint = White
+                    modifier = Modifier.size(24.dp)
                 )
                 Column(modifier = Modifier.padding(start = 8.dp)) {
                     Text(

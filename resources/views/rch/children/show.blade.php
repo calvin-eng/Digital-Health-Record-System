@@ -2,13 +2,7 @@
 <x-slot:sidebarLinks>@include('partials.sidebar-rch')</x-slot:sidebarLinks>
 @section('page-title', __('Child Health Card'))
     <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                {{ __('Child Health Card') }} &mdash; {{ $child->name }}
-                <span class="text-gray-400 font-mono text-sm ml-2">#{{ $child->patient->reg_number }}</span>
-            </h2>
-            <a href="{{ route('rch.patients.show', $child->patient_id) }}" class="text-sm text-gray-500 hover:underline">&larr; {{ __('Back') }}</a>
-        </div>
+        <a href="{{ route('rch.patients.show', $child->patient_id) }}" class="text-sm text-gray-500 hover:underline">&larr; {{ __('Back') }}</a>
     </x-slot>
 
     <div class="py-12">

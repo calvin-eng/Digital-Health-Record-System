@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Appointment;
+use App\Models\AppointmentChangeRequest;
+use App\Models\Child;
+use App\Models\MaternalRecord;
 use App\Models\Patient;
 use App\Models\User;
-use App\Models\Appointment;
+use App\Models\Vaccination;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -38,12 +42,84 @@ class DashboardController extends Controller
 
     public function rch()
     {
-        return view('dashboards.rch');
+        $totalPatients = Patient::count();
+        $todayAppointments = Appointment::whereDate('scheduled_at', today())->count();
+        $pendingAppointments = Appointment::where('status', 'pending')->count();
+        $activeMaternalCases = MaternalRecord::query()
+            ->where('visit_type', 'antenatal')
+            ->distinct()
+            ->count('patient_id');
+        $childrenRegistered = Child::count();
+
+        $todayWorklist = Appointment::with('patient')
+            ->whereDate('scheduled_at', today())
+            ->orderBy('scheduled_at')
+            ->get();
+
+        $recentPatients = Patient::latest()
+            ->limit(3)
+            ->get();
+
+        $overdueVaccinations = Vaccination::with(['child.patient'])
+            ->whereNotNull('next_due')
+            ->where('next_due', '<', now())
+            ->orderBy('next_due')
+            ->limit(5)
+            ->get();
+
+        $missedAppointments = Appointment::with('patient')
+            ->where('status', 'confirmed')
+            ->where('scheduled_at', '<', now())
+            ->orderBy('scheduled_at')
+            ->limit(5)
+            ->get();
+
+        return view('dashboards.rch', compact(
+            'totalPatients',
+            'todayAppointments',
+            'pendingAppointments',
+            'activeMaternalCases',
+            'childrenRegistered',
+            'todayWorklist',
+            'recentPatients',
+            'overdueVaccinations',
+            'missedAppointments'
+        ));
     }
 
     public function secretary()
     {
-        return view('dashboards.secretary');
+        $totalPatients = Patient::count();
+        $todayAppointments = Appointment::whereDate('scheduled_at', today())->count();
+        $pendingChangeRequests = AppointmentChangeRequest::where('status', 'pending')->count();
+        $newRegistrationsToday = Patient::whereDate('created_at', today())->count();
+        $pendingAppointments = Appointment::where('status', 'pending')->count();
+
+        $todayWorklist = Appointment::with('patient')
+            ->whereDate('scheduled_at', today())
+            ->orderBy('scheduled_at')
+            ->get();
+
+        $recentRegistrations = Patient::latest()
+            ->limit(5)
+            ->get();
+
+        $pendingRequests = AppointmentChangeRequest::with(['appointment.patient', 'requestedBy'])
+            ->where('status', 'pending')
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get();
+
+        return view('dashboards.secretary', compact(
+            'totalPatients',
+            'todayAppointments',
+            'pendingChangeRequests',
+            'newRegistrationsToday',
+            'pendingAppointments',
+            'todayWorklist',
+            'recentRegistrations',
+            'pendingRequests'
+        ));
     }
 
     public function parent()

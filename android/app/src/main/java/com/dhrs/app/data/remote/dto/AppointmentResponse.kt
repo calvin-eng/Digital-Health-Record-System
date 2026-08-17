@@ -10,5 +10,14 @@ data class AppointmentResponse(
     @Json(name = "type") val type: String,
     @Json(name = "status") val status: String,
     @Json(name = "rch_staff") val rchStaff: String?,
-    @Json(name = "notes") val notes: String?
-)
+    @Json(name = "notes") val notes: String?,
+    @Json(name = "latest_change_request") val latestChangeRequest: LatestChangeRequest? = null
+) {
+    @JsonClass(generateAdapter = false)
+    data class LatestChangeRequest(
+        @Json(name = "status") val status: String,
+        @Json(name = "reason") val reason: String,
+        @Json(name = "custom_reason") val customReason: String?,
+        @Json(name = "requested_date") val requestedDate: String?
+    )
+}

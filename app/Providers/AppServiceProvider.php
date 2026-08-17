@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Appointment;
+use App\Models\Vaccination;
+use App\Observers\AppointmentObserver;
+use App\Observers\VaccinationObserver;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +23,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Vaccination::observe(VaccinationObserver::class);
+        Appointment::observe(AppointmentObserver::class);
     }
 }

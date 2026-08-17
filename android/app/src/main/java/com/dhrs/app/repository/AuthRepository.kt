@@ -68,9 +68,18 @@ class AuthRepository(
         tokenManager.saveAvatarUrl(url)
     }
 
+    suspend fun clearAvatarUrl() {
+        tokenManager.clearAvatarUrl()
+    }
+
     suspend fun getUserName(): String? = tokenManager.getUserName()
 
     suspend fun getUserEmail(): String? = tokenManager.getUserEmail()
 
     suspend fun getUserPhone(): String? = tokenManager.getUserPhone()
+
+    suspend fun saveUserInfo(name: String, email: String, phone: String?) {
+        tokenManager.saveUserInfo(name, email, phone)
+        cachedUser = cachedUser?.copy(name = name, email = email, phone = phone)
+    }
 }

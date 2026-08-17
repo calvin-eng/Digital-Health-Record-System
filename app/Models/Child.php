@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\HasFormattedName;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Child extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, HasFormattedName, SoftDeletes;
 
     protected $fillable = [
         'patient_id', 'name', 'dob', 'gender', 'birth_weight_kg', 'notes',
@@ -57,5 +58,12 @@ class Child extends Model
     public function childDewormingRecords()
     {
         return $this->hasMany(ChildDewormingRecord::class);
+    }
+
+    public function badges()
+    {
+        return $this->belongsToMany(Badge::class, 'child_badges')
+            ->withPivot('awarded_at', 'seen_at')
+            ->withTimestamps();
     }
 }

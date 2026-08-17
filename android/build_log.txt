@@ -1,0 +1,28 @@
+> Task :app:checkKotlinGradlePluginConfigurationErrors
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDevDebugBuild UP-TO-DATE
+> Task :app:generateDevDebugBuildConfig
+> Task :app:generateDevDebugResValues
+> Task :app:mapDevDebugSourceSetPaths
+> Task :app:generateDevDebugResources
+> Task :app:checkDevDebugAarMetadata
+> Task :app:packageDevDebugResources
+> Task :app:createDevDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDevDebug
+> Task :app:parseDevDebugLocalResources
+> Task :app:processDevDebugMainManifest
+> Task :app:processDevDebugManifest
+> Task :app:processDevDebugManifestForPackage
+> Task :app:mergeDevDebugResources
+> Task :app:processDevDebugResources
+
+> Task :app:compileDevDebugKotlin
+w: file:///C:/Users/craig/DHRS/android/app/src/main/java/com/dhrs/app/repository/AuthRepository.kt:26:67 Unnecessary non-null assertion (!!) on a non-null receiver of type String
+w: file:///C:/Users/craig/DHRS/android/app/src/main/java/com/dhrs/app/ui/screens/AppointmentDetailScreen.kt:100:9 Parameter 'openDrawer' is never used, could be renamed to _
+w: file:///C:/Users/craig/DHRS/android/app/src/main/java/com/dhrs/app/ui/screens/ChangePasswordScreen.kt:89:9 Parameter 'openDrawer' is never used, could be renamed to _
+w: file:///C:/Users/craig/DHRS/android/app/src/main/java/com/dhrs/app/ui/screens/EditProfileScreen.kt:76:9 Parameter 'openDrawer' is never used, could be renamed to _
+w: file:///C:/Users/craig/DHRS/android/app/src/main/java/com/dhrs/app/ui/screens/HealthRecordsScreen.kt:380:40 Unnecessary non-null assertion (!!) on a non-null receiver of type String
+w: file:///C:/Users/craig/DHRS/android/app/src/main/java/com/dhrs/app/ui/theme/Theme.kt:77:5 Parameter 'darkTheme' is never used
+
+BUILD SUCCESSFUL in 46s
+15 actionable tasks: 15 executed

@@ -10,11 +10,21 @@ use Illuminate\Http\Request;
 
 class AppointmentController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $appointments = Appointment::with(['patient', 'rchUser'])
+            ->when($request->filled('patient'), function ($query) use ($request) {
+                $query->whereHas('patient', function ($query) use ($request) {
+                    $query->where('name', 'like', '%'.$request->patient.'%');
+                });
+            })
+            ->when($request->filled('status'), fn ($query) => $query->where('status', $request->status))
+            ->when($request->filled('date_from'), fn ($query) => $query->whereDate('scheduled_at', '>=', $request->date_from))
+            ->when($request->filled('date_to'), fn ($query) => $query->whereDate('scheduled_at', '<=', $request->date_to))
             ->orderBy('scheduled_at')
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
+
         return view('secretary.appointments.index', compact('appointments'));
     }
 

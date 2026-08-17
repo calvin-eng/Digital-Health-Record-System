@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\HasFormattedName;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -12,7 +13,7 @@ use Spatie\Activitylog\Support\LogOptions;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable, HasApiTokens, LogsActivity, CausesActivity;
+    use HasFactory, Notifiable, HasApiTokens, LogsActivity, CausesActivity, HasFormattedName;
 
     public function getActivitylogOptions(): LogOptions
     {

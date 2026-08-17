@@ -55,3 +55,10 @@ val StatusCompleted = Success
 val StatusCancelled = Danger
 val StatusScheduled = Info
 val StatusOverdue = Danger
+
+/* Attendance badge tiers (account screen) */
+val TierGold = Color(0xFFD97706)
+val TierSilver = Color(0xFF94A3B8)
+val TierBronze = Color(0xFFCD7F32)
+val TierStarGold = TierGold
+val TierStarEmpty = Color(0xFFE2E8F0)

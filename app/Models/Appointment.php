@@ -21,12 +21,15 @@ class Appointment extends Model
 
     protected $fillable = [
         'patient_id', 'rch_user_id', 'created_by',
-        'scheduled_at', 'status', 'type', 'notes',
+        'scheduled_at', 'rescheduled_from', 'status', 'type', 'notes',
     ];
 
     protected function casts(): array
     {
-        return ['scheduled_at' => 'datetime'];
+        return [
+            'scheduled_at' => 'datetime',
+            'rescheduled_from' => 'datetime',
+        ];
     }
 
     public function patient()
@@ -44,8 +47,33 @@ class Appointment extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function isPending():   bool { return $this->status === 'pending'; }
-    public function isConfirmed(): bool { return $this->status === 'confirmed'; }
-    public function isCompleted(): bool { return $this->status === 'completed'; }
-    public function isCancelled(): bool { return $this->status === 'cancelled'; }
+    public function changeRequests()
+    {
+        return $this->hasMany(AppointmentChangeRequest::class);
+    }
+
+    public function latestChangeRequest()
+    {
+        return $this->hasOne(AppointmentChangeRequest::class)->latestOfMany();
+    }
+
+    public function isPending(): bool
+    {
+        return $this->status === 'pending';
+    }
+
+    public function isConfirmed(): bool
+    {
+        return $this->status === 'confirmed';
+    }
+
+    public function isCompleted(): bool
+    {
+        return $this->status === 'completed';
+    }
+
+    public function isCancelled(): bool
+    {
+        return $this->status === 'cancelled';
+    }
 }

@@ -1,5 +1,9 @@
 package com.dhrs.app.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,135 +16,275 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.dhrs.app.data.remote.dto.AppointmentResponse
 import com.dhrs.app.R
-import com.dhrs.app.ui.theme.StatusCancelled
-import com.dhrs.app.ui.theme.StatusCompleted
-import com.dhrs.app.ui.theme.StatusConfirmed
-import com.dhrs.app.ui.theme.StatusPending
+import com.dhrs.app.data.remote.dto.AppointmentResponse
+import com.dhrs.app.ui.navigation.AppDrawerHost
+import com.dhrs.app.ui.theme.CurvedHeader
+import com.dhrs.app.ui.theme.Danger
+import com.dhrs.app.ui.theme.DangerBg
+import com.dhrs.app.ui.theme.Primary
+import com.dhrs.app.ui.theme.PrimaryTint
+import com.dhrs.app.ui.theme.SectionCard
+import com.dhrs.app.ui.theme.StatusChip
+import com.dhrs.app.ui.theme.StatusVariant
+import com.dhrs.app.ui.theme.TextPrimary
+import com.dhrs.app.ui.theme.TextSecondary
+import com.dhrs.app.ui.theme.White
 import com.dhrs.app.ui.viewmodel.AppointmentsViewModel
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+enum class AppointmentTab(val labelRes: Int) {
+    All(R.string.filter_all),
+    Upcoming(R.string.status_upcoming),
+    Completed(R.string.status_completed),
+    Cancelled(R.string.status_cancelled)
+}
 
 @Composable
 fun AppointmentsScreen(
     onLoggedOut: () -> Unit,
-    viewModel: AppointmentsViewModel = viewModel()
+    onAppointmentClick: (AppointmentResponse) -> Unit = {},
+    onBack: (() -> Unit)? = null,
+    viewModel: AppointmentsViewModel = viewModel(),
+    currentLanguage: String = "en",
+    onToggleLanguage: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
+    var selectedTab by remember { mutableStateOf(AppointmentTab.All) }
 
     if (state.isLoggedOut) {
         onLoggedOut()
         return
     }
 
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Text(
-            text = stringResource(R.string.appointments),
-            style = MaterialTheme.typography.titleLarge
-        )
+    val filteredAppointments = remember(state.appointments, selectedTab) {
+        when (selectedTab) {
+            AppointmentTab.All -> state.appointments
+            AppointmentTab.Upcoming -> state.appointments
+                .filter { it.status == "pending" || it.status == "confirmed" }
+            AppointmentTab.Completed -> state.appointments.filter { it.status == "completed" }
+            AppointmentTab.Cancelled -> state.appointments.filter { it.status == "cancelled" }
+        }
+    }
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        when {
-            state.isLoading -> {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
-            }
-            state.error != null -> {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer
-                    )
-                ) {
-                    Text(
-                        text = state.error!!,
-                        modifier = Modifier.padding(16.dp),
-                        color = MaterialTheme.colorScheme.onErrorContainer
-                    )
-                }
-            }
-            state.appointments.isEmpty() -> {
+    AppDrawerHost(
+        currentLanguage = currentLanguage,
+        onToggleLanguage = onToggleLanguage
+    ) { openDrawer ->
+        Column(modifier = Modifier.fillMaxSize()) {
+            CurvedHeader(
+                onBack = onBack,
+                onMenuClick = openDrawer,
+                currentLanguage = currentLanguage,
+                onToggleLanguage = onToggleLanguage
+            ) {
+            Column {
                 Text(
-                    text = stringResource(R.string.no_appointments),
-                    style = MaterialTheme.typography.bodyLarge
+                    text = stringResource(R.string.appointments),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = White,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = stringResource(R.string.dhrs_ministry),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = White.copy(alpha = 0.8f)
                 )
             }
-            else -> {
-                LazyColumn {
-                    items(state.appointments, key = { it.id }) { appointment ->
-                        AppointmentCard(appointment)
+        }
+
+        AppointmentTabs(
+            selected = selectedTab,
+            onSelect = { selectedTab = it },
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+
+        Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+            when {
+                state.isLoading -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
                     }
                 }
+                state.error != null -> {
+                    SectionCard(containerColor = DangerBg) {
+                        Text(
+                            text = state.error!!,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Danger
+                        )
+                    }
+                }
+                filteredAppointments.isEmpty() -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.no_appointments),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = TextSecondary
+                        )
+                    }
+                }
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(filteredAppointments, key = { it.id }) { appointment ->
+                            AppointmentRow(
+                                appointment = appointment,
+                                onClick = { onAppointmentClick(appointment) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        }
+    }
+}
+
+@Composable
+private fun AppointmentTabs(
+    selected: AppointmentTab,
+    onSelect: (AppointmentTab) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(modifier = modifier.fillMaxWidth()) {
+        AppointmentTab.entries.forEach { tab ->
+            val isSelected = tab == selected
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable { onSelect(tab) },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = stringResource(tab.labelRes),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (isSelected) Primary else TextSecondary,
+                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(3.dp)
+                        .clip(RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp))
+                        .background(if (isSelected) Primary else Color.Transparent)
+                )
             }
         }
     }
 }
 
 @Composable
-private fun AppointmentCard(appointment: AppointmentResponse) {
-    val statusColor = when (appointment.status) {
-        "pending" -> StatusPending
-        "confirmed" -> StatusConfirmed
-        "completed" -> StatusCompleted
-        "cancelled" -> StatusCancelled
-        else -> Color.Gray
+private fun AppointmentRow(
+    appointment: AppointmentResponse,
+    onClick: () -> Unit
+) {
+    val (statusLabel, statusVariant) = when (appointment.status) {
+        "pending" -> stringResource(R.string.status_pending) to StatusVariant.Warning
+        "confirmed" -> stringResource(R.string.status_confirmed) to StatusVariant.Info
+        "completed" -> stringResource(R.string.status_completed) to StatusVariant.Success
+        "cancelled" -> stringResource(R.string.status_cancelled) to StatusVariant.Danger
+        else -> appointment.status.replaceFirstChar { it.uppercase() } to StatusVariant.Pending
     }
 
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+    SectionCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(
-                shape = CircleShape,
-                color = statusColor,
-                modifier = Modifier.size(12.dp)
-            ) { }
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(PrimaryTint),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.CalendarMonth,
+                    contentDescription = null,
+                    tint = Primary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
 
             Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = appointment.scheduledAt,
-                    style = MaterialTheme.typography.titleSmall
+                    text = formatAppointmentDateTime(appointment.scheduledAt),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = TextPrimary,
+                    fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = appointment.type.replaceFirstChar { it.uppercase() },
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary
                 )
                 if (!appointment.rchStaff.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = stringResource(R.string.staff_label, appointment.rchStaff),
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
                     )
                 }
             }
 
-            Text(
-                text = appointment.status.replaceFirstChar { it.uppercase() },
-                style = MaterialTheme.typography.labelSmall,
-                color = statusColor
+            Spacer(modifier = Modifier.width(8.dp))
+            StatusChip(label = statusLabel, variant = statusVariant)
+            Spacer(modifier = Modifier.width(8.dp))
+            Icon(
+                imageVector = Icons.Filled.ChevronRight,
+                contentDescription = null,
+                tint = TextSecondary
             )
         }
     }
+}
+
+private fun formatAppointmentDateTime(value: String): String {
+    val dateTime = runCatching { LocalDateTime.parse(value.trim().replace(' ', 'T')) }.getOrNull()
+        ?: return value
+    val date = DateTimeFormatter.ofPattern("MMM d, yyyy").format(dateTime)
+    val time = DateTimeFormatter.ofPattern("h:mm a").format(dateTime)
+    return "$date · $time"
 }

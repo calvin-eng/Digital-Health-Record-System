@@ -12,6 +12,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/profile/picture', [ProfileController::class, 'uploadProfilePicture']);
+    Route::delete('/profile/picture', [ProfileController::class, 'deleteProfilePicture']);
+    Route::put('/profile', [ProfileController::class, 'updateProfile']);
+    Route::post('/profile/change-password', [ProfileController::class, 'changePassword']);
 
     Route::middleware('role:rch')->prefix('children/{child}')->group(function () {
         Route::post('/vaccinations', [ChildController::class, 'storeVaccination']);
@@ -26,10 +29,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/children', [ParentPortalController::class, 'children']);
         Route::get('/children/{child}/vaccinations', [ParentPortalController::class, 'vaccinations']);
         Route::get('/children/{child}/health-summary', [ChildController::class, 'healthSummary']);
-        Route::get('/children/{child}/pdf/summary', [ChildController::class, 'pdfSummary']);
-        Route::get('/children/{child}/pdf/vaccinations', [ChildController::class, 'pdfVaccinations']);
-        Route::get('/children/{child}/pdf/growth', [ChildController::class, 'pdfGrowth']);
         Route::get('/appointments', [ParentPortalController::class, 'appointments']);
+        Route::post('/appointments/{appointment}/request-change', [ParentPortalController::class, 'requestChange']);
+        Route::get('/badge', [ParentPortalController::class, 'badge']);
         Route::get('/notifications', [ParentPortalController::class, 'notifications']);
         Route::post('/notifications/read', [ParentPortalController::class, 'markNotificationsRead']);
     });

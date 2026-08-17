@@ -1,12 +1,9 @@
 <x-sidebar-layout>
 <x-slot:sidebarLinks>@include('partials.sidebar-rch')</x-slot:sidebarLinks>
 @section('page-title', 'Edit Vaccination')
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Edit Vaccination — {{ $child->name }}</h2>
-    </x-slot>
     <div class="py-12">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
+            <div class="bg-surface border border-border rounded-lg p-6">
                 <form action="{{ route('rch.children.vaccinations.update', [$child, $vaccination]) }}" method="POST" class="space-y-4">
                     @csrf @method('PATCH')
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

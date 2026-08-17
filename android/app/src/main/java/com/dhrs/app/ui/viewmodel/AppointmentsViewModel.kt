@@ -9,13 +9,17 @@ import com.dhrs.app.util.Resource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class AppointmentsUiState(
     val isLoading: Boolean = true,
     val appointments: List<AppointmentResponse> = emptyList(),
     val error: String? = null,
-    val isLoggedOut: Boolean = false
+    val isLoggedOut: Boolean = false,
+    val isSubmitting: Boolean = false,
+    val submitMessage: String? = null,
+    val submitError: String? = null
 )
 
 class AppointmentsViewModel(
@@ -31,24 +35,60 @@ class AppointmentsViewModel(
 
     fun loadAppointments() {
         viewModelScope.launch {
-            _uiState.value = AppointmentsUiState(isLoading = true)
+            _uiState.update { it.copy(isLoading = true, error = null) }
             when (val result = repository.getAppointments()) {
                 is Resource.Success -> {
-                    _uiState.value = AppointmentsUiState(
-                        isLoading = false,
-                        appointments = result.data
-                    )
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            appointments = result.data,
+                            isLoggedOut = false
+                        )
+                    }
                 }
                 is Resource.Error -> {
-                    _uiState.value = AppointmentsUiState(
-                        isLoading = false,
-                        error = result.message,
-                        isLoggedOut = result.message == "Session expired. Please login again."
-                    )
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            error = result.message,
+                            isLoggedOut = result.message == "Session expired. Please login again."
+                        )
+                    }
                 }
                 is Resource.Loading -> { }
             }
         }
+    }
+
+    fun requestChange(
+        appointmentId: Int,
+        reason: String,
+        customReason: String?,
+        requestedDate: String?
+    ) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isSubmitting = true, submitMessage = null, submitError = null) }
+            when (val result = repository.requestChange(appointmentId, reason, customReason, requestedDate)) {
+                is Resource.Success -> {
+                    _uiState.update { it.copy(isSubmitting = false, submitMessage = result.data) }
+                    loadAppointments()
+                }
+                is Resource.Error -> {
+                    _uiState.update {
+                        it.copy(
+                            isSubmitting = false,
+                            submitError = result.message,
+                            isLoggedOut = result.message == "Session expired. Please login again."
+                        )
+                    }
+                }
+                is Resource.Loading -> { }
+            }
+        }
+    }
+
+    fun clearSubmitMessage() {
+        _uiState.update { it.copy(submitMessage = null, submitError = null) }
     }
 
     class Factory(private val repository: AppointmentsRepository) : ViewModelProvider.Factory {

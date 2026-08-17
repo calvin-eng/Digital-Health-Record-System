@@ -6,8 +6,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.dhrs.app.data.remote.api.ProfileApi
+import com.dhrs.app.data.remote.dto.ParentBadgeResponse
 import com.dhrs.app.data.remote.dto.UserDto
 import com.dhrs.app.repository.AuthRepository
+import com.dhrs.app.repository.PatientRepository
 import com.dhrs.app.util.Resource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,16 +24,21 @@ data class AccountUiState(
     val name: String = "",
     val email: String = "",
     val phone: String? = null,
+    val regNo: String? = null,
     val role: String = "parent",
+    val badge: ParentBadgeResponse? = null,
     val avatarUrl: String? = null,
     val isUploading: Boolean = false,
+    val isRemoving: Boolean = false,
+    val photoMessage: String? = null,
     val error: String? = null,
     val isLoggedOut: Boolean = false
 )
 
 class AccountViewModel(
     private val authRepository: AuthRepository,
-    private val profileApi: ProfileApi
+    private val profileApi: ProfileApi,
+    private val patientRepository: PatientRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AccountUiState())
@@ -39,6 +46,7 @@ class AccountViewModel(
 
     init {
         loadProfile()
+        loadBadge()
         viewModelScope.launch {
             authRepository.avatarUrlFlow.collect { url ->
                 if (url != _uiState.value.avatarUrl) {
@@ -56,14 +64,40 @@ class AccountViewModel(
             val phone = authRepository.getCachedUser()?.phone
             val role = authRepository.getRole() ?: "parent"
             val avatarUrl = authRepository.getAvatarUrl()
+            var regNo: String? = null
+            when (val result = patientRepository.getPatient()) {
+                is Resource.Success -> regNo = result.data.regNumber
+                is Resource.Error -> {
+                    if (result.message == "Session expired. Please login again.") {
+                        _uiState.value = _uiState.value.copy(isLoggedOut = true)
+                    }
+                }
+                is Resource.Loading -> { }
+            }
             _uiState.value = _uiState.value.copy(
                 isLoading = false,
                 name = name,
                 email = email,
                 phone = phone,
                 role = role,
-                avatarUrl = avatarUrl
+                avatarUrl = avatarUrl,
+                regNo = regNo
             )
+        }
+    }
+
+    private fun loadBadge() {
+        viewModelScope.launch {
+            try {
+                val response = profileApi.getBadge()
+                if (response.isSuccessful) {
+                    _uiState.value = _uiState.value.copy(badge = response.body())
+                } else if (response.code() == 401) {
+                    _uiState.value = _uiState.value.copy(isLoggedOut = true)
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("AccountViewModel", "Badge fetch failed", e)
+            }
         }
     }
 
@@ -99,6 +133,38 @@ class AccountViewModel(
         }
     }
 
+    fun deleteProfilePicture() {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isRemoving = true, error = null, photoMessage = null)
+            try {
+                val response = profileApi.deleteProfilePicture()
+                if (response.isSuccessful) {
+                    authRepository.clearAvatarUrl()
+                    _uiState.value = _uiState.value.copy(
+                        isRemoving = false,
+                        avatarUrl = null,
+                        photoMessage = "Photo removed"
+                    )
+                } else if (response.code() == 401) {
+                    _uiState.value = _uiState.value.copy(isRemoving = false, isLoggedOut = true)
+                } else {
+                    _uiState.value = _uiState.value.copy(isRemoving = false, error = "Failed to remove photo")
+                }
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(isRemoving = false, error = "Network error: ${e.localizedMessage}")
+            }
+        }
+    }
+
+    fun clearPhotoMessage() {
+        _uiState.value = _uiState.value.copy(photoMessage = null)
+    }
+
+    fun refresh() {
+        loadProfile()
+        loadBadge()
+    }
+
     fun logout() {
         viewModelScope.launch {
             authRepository.logout()
@@ -108,11 +174,12 @@ class AccountViewModel(
 
     class Factory(
         private val authRepository: AuthRepository,
-        private val profileApi: ProfileApi
+        private val profileApi: ProfileApi,
+        private val patientRepository: PatientRepository
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return AccountViewModel(authRepository, profileApi) as T
+            return AccountViewModel(authRepository, profileApi, patientRepository) as T
         }
     }
 }

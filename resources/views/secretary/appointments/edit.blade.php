@@ -1,12 +1,9 @@
 <x-sidebar-layout>
     <x-slot:sidebarLinks>@include('partials.sidebar-secretary')</x-slot:sidebarLinks>
     @section('page-title', 'Edit Appointment')
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Edit Appointment</h2>
-    </x-slot>
     <div class="py-12">
         <div class="max-w-2xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
+            <div class="bg-surface border border-border rounded-lg p-6">
                 <form action="{{ route('secretary.appointments.update', $appointment) }}" method="POST" class="space-y-4">
                     @csrf @method('PATCH')
                     <div>

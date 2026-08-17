@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Child;
+use App\Services\BadgeEvaluationService;
 use App\Services\ChildHealthSummaryService;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class ChildController extends Controller
@@ -18,7 +18,7 @@ class ChildController extends Controller
 
         $patient = $user->patient;
 
-        abort_if(!$patient || $child->patient_id !== $patient->id, 403, 'Child does not belong to this parent.');
+        abort_if(! $patient || $child->patient_id !== $patient->id, 403, 'Child does not belong to this parent.');
 
         return $child;
     }
@@ -35,76 +35,41 @@ class ChildController extends Controller
             'patient.user',
         ]);
 
+        $badgeService = app(BadgeEvaluationService::class);
+
+        // Catch-up: award any badges earned by records that predate the badge system.
+        $badgeService->evaluateForChild($child);
+
         $summary = app(ChildHealthSummaryService::class)->forChild($child);
+
+        $newlyAwardedBadges = $badgeService->newlyAwardedForChild($child);
+
+        // One-shot flag: subsequent health-summary requests only show the full list.
+        $badgeService->markBadgesSeen($child);
 
         return response()->json([
             'child' => [
-                'id'            => $child->id,
-                'name'          => $child->name,
-                'dob'           => $child->dob->toDateString(),
+                'id' => $child->id,
+                'name' => $child->name,
+                'dob' => $child->dob->toDateString(),
                 'age_in_months' => $child->age_in_months,
-                'gender'        => $child->gender,
-                'birth_weight'  => $child->birth_weight_kg,
+                'gender' => $child->gender,
+                'birth_weight' => $child->birth_weight_kg,
+                'progress_percent' => $summary['overall_completion_percent'],
             ],
             'summary' => $summary,
+            'badges' => $badgeService->badgesForChild($child),
+            'newly_awarded_badges' => $newlyAwardedBadges,
         ]);
-    }
-
-    public function pdfSummary(Request $request, Child $child)
-    {
-        $this->verifyOwnership($request, $child);
-
-        $child->load([
-            'vaccinations',
-            'childGrowthRecords',
-            'childVitaminRecords',
-            'childDewormingRecords',
-            'patient.user',
-        ]);
-
-        $summary = app(ChildHealthSummaryService::class)->forChild($child);
-        $today = now()->format('d M Y');
-
-        $pdf = Pdf::loadView('pdf.child-summary', compact('child', 'summary', 'today'));
-
-        return $pdf->download('health-summary.pdf');
-    }
-
-    public function pdfVaccinations(Request $request, Child $child)
-    {
-        $this->verifyOwnership($request, $child);
-
-        $child->load(['vaccinations', 'patient.user']);
-
-        $summary = app(ChildHealthSummaryService::class)->forChild($child);
-        $today = now()->format('d M Y');
-
-        $pdf = Pdf::loadView('pdf.child-vaccinations', compact('child', 'summary', 'today'));
-
-        return $pdf->download('vaccination-record.pdf');
-    }
-
-    public function pdfGrowth(Request $request, Child $child)
-    {
-        $this->verifyOwnership($request, $child);
-
-        $child->load(['childGrowthRecords', 'patient.user']);
-
-        $summary = app(ChildHealthSummaryService::class)->forChild($child);
-        $today = now()->format('d M Y');
-
-        $pdf = Pdf::loadView('pdf.child-growth', compact('child', 'summary', 'today'));
-
-        return $pdf->download('growth-report.pdf');
     }
 
     public function storeVaccination(Request $request, Child $child)
     {
         $validated = $request->validate([
             'vaccine_name' => 'required|string|max:255',
-            'dose_number'  => 'required|integer|min:1',
-            'date_given'   => 'required|date',
-            'notes'        => 'nullable|string',
+            'dose_number' => 'required|integer|min:1',
+            'date_given' => 'required|date',
+            'notes' => 'nullable|string',
         ]);
 
         $validated['rch_user_id'] = auth()->id();
@@ -117,12 +82,12 @@ class ChildController extends Controller
     public function storeGrowthRecord(Request $request, Child $child)
     {
         $validated = $request->validate([
-            'visit_date'  => 'required|date|before_or_equal:today',
-            'weight_kg'   => 'required|numeric|min:0.5|max:200',
-            'height_cm'   => 'nullable|numeric|min:20|max:200',
-            'status'      => 'required|in:nzuri,hafifu,mbaya',
+            'visit_date' => 'required|date|before_or_equal:today',
+            'weight_kg' => 'required|numeric|min:0.5|max:200',
+            'height_cm' => 'nullable|numeric|min:20|max:200',
+            'status' => 'required|in:nzuri,hafifu,mbaya',
             'return_date' => 'nullable|date|after_or_equal:visit_date',
-            'notes'       => 'nullable|string|max:1000',
+            'notes' => 'nullable|string|max:1000',
         ]);
 
         $validated['recorded_by'] = auth()->id();
@@ -138,7 +103,7 @@ class ChildController extends Controller
     {
         $validated = $request->validate([
             'date_given' => 'required|date|before_or_equal:today',
-            'month'      => 'required|integer|in:6,12,18,24,30,36,42,48,54',
+            'month' => 'required|integer|in:6,12,18,24,30,36,42,48,54',
         ]);
 
         $validated['recorded_by'] = auth()->id();
@@ -156,8 +121,8 @@ class ChildController extends Controller
     {
         $validated = $request->validate([
             'date_given' => 'required|date|before_or_equal:today',
-            'month'      => 'required|integer|in:12,18,24,30,36,42,48,54',
-            'drug_used'  => 'nullable|string|max:255',
+            'month' => 'required|integer|in:12,18,24,30,36,42,48,54',
+            'drug_used' => 'nullable|string|max:255',
         ]);
 
         $validated['recorded_by'] = auth()->id();

@@ -1,12 +1,9 @@
 <x-sidebar-layout>
     <x-slot:sidebarLinks>@include('partials.sidebar-secretary')</x-slot:sidebarLinks>
     @section('page-title', 'Appointment Details')
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Appointment Details</h2>
-    </x-slot>
     <div class="py-12">
         <div class="max-w-2xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
+            <div class="bg-surface border border-border rounded-lg p-6">
                 <div class="space-y-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Patient</label>

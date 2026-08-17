@@ -1,13 +1,9 @@
 <x-sidebar-layout>
     <x-slot:sidebarLinks>@include('partials.sidebar-secretary')</x-slot:sidebarLinks>
     @section('page-title', __('Register New Patient'))
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Register New Patient') }}</h2>
-    </x-slot>
-
     <div class="py-12">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
+            <div class="bg-surface border border-border rounded-lg p-6">
 
                 @if($errors->any())
                     <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
@@ -37,8 +33,8 @@
                             <label class="block text-sm font-medium text-gray-700">{{ __('Gender') }} *</label>
                             <select name="gender" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
                                 <option value="">{{ __('-- Select --') }}</option>
-                                <option value="female" {{ old('gender') === 'female' ? 'selected' : '' }}>{{ __('Female') }}</option>
-                                <option value="male" {{ old('gender') === 'male' ? 'selected' : '' }}>{{ __('Male') }}</option>
+                                <option value="female" {{ old('gender') === 'female' ? 'selected' : '' }}>{{ __('patients.female') }}</option>
+                                <option value="male" {{ old('gender') === 'male' ? 'selected' : '' }}>{{ __('patients.male') }}</option>
                             </select>
                         </div>
                         <div>

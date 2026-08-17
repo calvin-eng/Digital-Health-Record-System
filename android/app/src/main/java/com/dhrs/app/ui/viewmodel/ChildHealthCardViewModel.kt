@@ -1,10 +1,9 @@
 package com.dhrs.app.ui.viewmodel
 
-import android.content.Context
-import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.dhrs.app.data.remote.dto.BadgeDto
 import com.dhrs.app.data.remote.dto.ChildSummaryInfo
 import com.dhrs.app.data.remote.dto.DewormingRequest
 import com.dhrs.app.data.remote.dto.GrowthRecordRequest
@@ -22,11 +21,10 @@ data class ChildHealthCardUiState(
     val isLoading: Boolean = true,
     val childInfo: ChildSummaryInfo? = null,
     val summary: HealthSummaryDto? = null,
+    val badges: List<BadgeDto> = emptyList(),
+    val newlyAwardedBadges: List<BadgeDto> = emptyList(),
     val error: String? = null,
     val isLoggedOut: Boolean = false,
-    val downloadingType: String? = null,
-    val downloadSuccess: Uri? = null,
-    val downloadError: String? = null,
     val isSaving: Boolean = false,
     val saveSuccess: String? = null,
     val saveError: String? = null
@@ -47,7 +45,9 @@ class ChildHealthCardViewModel(
                     _uiState.value = ChildHealthCardUiState(
                         isLoading = false,
                         childInfo = result.data.child,
-                        summary = result.data.summary
+                        summary = result.data.summary,
+                        badges = result.data.badges,
+                        newlyAwardedBadges = result.data.newlyAwardedBadges
                     )
                 }
                 is Resource.Error -> {
@@ -158,36 +158,8 @@ class ChildHealthCardViewModel(
         _uiState.value = _uiState.value.copy(saveSuccess = null, saveError = null)
     }
 
-    fun downloadPdf(childId: Int, type: String, context: Context) {
-        viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(
-                downloadingType = type,
-                downloadError = null,
-                downloadSuccess = null
-            )
-            when (val result = repository.downloadAndSavePdf(childId, type, context)) {
-                is Resource.Success -> {
-                    _uiState.value = _uiState.value.copy(
-                        downloadingType = null,
-                        downloadSuccess = result.data
-                    )
-                }
-                is Resource.Error -> {
-                    _uiState.value = _uiState.value.copy(
-                        downloadingType = null,
-                        downloadError = result.message
-                    )
-                }
-                is Resource.Loading -> { }
-            }
-        }
-    }
-
-    fun clearDownloadState() {
-        _uiState.value = _uiState.value.copy(
-            downloadSuccess = null,
-            downloadError = null
-        )
+    fun clearNewlyAwardedBadges() {
+        _uiState.value = _uiState.value.copy(newlyAwardedBadges = emptyList())
     }
 
     class Factory(

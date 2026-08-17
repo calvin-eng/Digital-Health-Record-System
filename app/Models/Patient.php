@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\HasFormattedName;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -10,7 +11,7 @@ use Spatie\Activitylog\Support\LogOptions;
 
 class Patient extends Model
 {
-    use HasFactory, SoftDeletes, LogsActivity;
+    use HasFactory, HasFormattedName, LogsActivity, SoftDeletes;
 
     public function getActivitylogOptions(): LogOptions
     {
@@ -49,6 +50,22 @@ class Patient extends Model
     public function appointments()
     {
         return $this->hasMany(Appointment::class);
+    }
+
+    // --- System access ---
+    public function getHasSystemAccessAttribute(): bool
+    {
+        return (bool) $this->user_id;
+    }
+
+    public function scopeWithAccess($query)
+    {
+        return $query->whereNotNull('user_id');
+    }
+
+    public function scopeWithoutAccess($query)
+    {
+        return $query->whereNull('user_id');
     }
 
     // --- Helpers ---

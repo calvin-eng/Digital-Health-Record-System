@@ -1,12 +1,9 @@
 <x-sidebar-layout>
     <x-slot:sidebarLinks>@include('partials.sidebar-secretary')</x-slot:sidebarLinks>
     @section('page-title', 'Book Appointment')
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Book Appointment</h2>
-    </x-slot>
     <div class="py-12">
         <div class="max-w-2xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
+            <div class="bg-surface border border-border rounded-lg p-6">
                 @if($errors->any())
                     <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded text-sm">
                         <ul class="list-disc list-inside">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>

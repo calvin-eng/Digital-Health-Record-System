@@ -1,1 +1,1 @@
-<img src="{{ asset('images/dhrs-logo.svg') }}" alt="DHRS" {{ $attributes->merge(['class' => 'h-9 w-auto']) }}>
+<img src="{{ asset('images/logo.png') }}" alt="DHRS" class="w-full h-full">

@@ -1,12 +1,9 @@
 <x-sidebar-layout>
 <x-slot:sidebarLinks>@include('partials.sidebar-rch')</x-slot:sidebarLinks>
 @section('page-title', 'Add Child')
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Add Child — {{ $patient->name }}</h2>
-    </x-slot>
     <div class="py-12">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
+            <div class="bg-surface border border-border rounded-lg p-6">
                 @if ($errors->any())
                     <div class="mb-4 rounded-md bg-red-50 p-4 text-sm text-red-800">
                         <ul class="list-disc pl-5 space-y-1">
@@ -32,11 +29,10 @@
                             @error('dob') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700">Gender *</label>
+                            <label class="block text-sm font-medium text-gray-700">{{ __('Gender') }} *</label>
                             <select name="gender" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm @error('gender') border-red-500 @enderror">
-                                <option value="">-- Select --</option>
-                                <option value="male"   {{ old('gender') === 'male'   ? 'selected' : '' }}>Male</option>
-                                <option value="female" {{ old('gender') === 'female' ? 'selected' : '' }}>Female</option>
+                                <option value="male"   {{ old('gender') === 'male'   ? 'selected' : '' }}>{{ __('patients.male') }}</option>
+                                <option value="female" {{ old('gender') === 'female' ? 'selected' : '' }}>{{ __('patients.female') }}</option>
                             </select>
                             @error('gender') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                         </div>

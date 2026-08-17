@@ -1,18 +1,39 @@
 package com.dhrs.app.ui.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.ChildCare
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.ChildCare
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import com.dhrs.app.DHRSApplication
+import com.dhrs.app.BuildConfig
+import com.dhrs.app.R
 import com.dhrs.app.repository.AppointmentsRepository
 import com.dhrs.app.repository.AuthRepository
 import com.dhrs.app.repository.ChildHealthRepository
@@ -21,36 +42,47 @@ import com.dhrs.app.repository.MaternalRecordsRepository
 import com.dhrs.app.repository.NotificationsRepository
 import com.dhrs.app.repository.PatientRepository
 import com.dhrs.app.ui.screens.AccountScreen
+import com.dhrs.app.ui.screens.AppointmentDetailScreen
 import com.dhrs.app.ui.screens.AppointmentsScreen
+import com.dhrs.app.ui.screens.ChangePasswordScreen
 import com.dhrs.app.ui.screens.ChildHealthCardScreen
+import com.dhrs.app.ui.screens.EditProfileScreen
 import com.dhrs.app.ui.screens.HealthRecordsScreen
 import com.dhrs.app.ui.screens.HomeScreen
 import com.dhrs.app.ui.screens.LoginScreen
 import com.dhrs.app.ui.screens.MyChildrenScreen
 import com.dhrs.app.ui.screens.NotificationsScreen
-import com.dhrs.app.ui.screens.RchHomeScreen
+import com.dhrs.app.ui.screens.RecordDetailScreen
+import com.dhrs.app.ui.theme.BottomNavBar
+import com.dhrs.app.ui.theme.BottomNavItem
 import com.dhrs.app.ui.viewmodel.AccountViewModel
 import com.dhrs.app.ui.viewmodel.AppointmentsViewModel
+import com.dhrs.app.ui.viewmodel.ChangePasswordViewModel
 import com.dhrs.app.ui.viewmodel.ChildHealthCardViewModel
+import com.dhrs.app.ui.viewmodel.EditProfileViewModel
 import com.dhrs.app.ui.viewmodel.HealthRecordsViewModel
 import com.dhrs.app.ui.viewmodel.HomeViewModel
 import com.dhrs.app.ui.viewmodel.LoginViewModel
 import com.dhrs.app.ui.viewmodel.MyChildrenViewModel
 import com.dhrs.app.ui.viewmodel.NotificationsViewModel
-import com.dhrs.app.ui.viewmodel.RchHomeViewModel
 
 object Routes {
     const val LOGIN = "login"
     const val HOME = "home"
-    const val RCH_HOME = "rch_home"
     const val HEALTH_RECORDS = "health_records"
+    const val RECORD_DETAIL = "record_detail/{recordId}"
     const val MY_CHILDREN = "my_children"
     const val CHILD_HEALTH_CARD = "child_health_card/{childId}"
     const val APPOINTMENTS = "appointments"
+    const val APPOINTMENT_DETAIL = "appointment_detail/{appointmentId}"
     const val NOTIFICATIONS = "notifications"
     const val ACCOUNT = "account"
+    const val EDIT_PROFILE = "edit_profile"
+    const val CHANGE_PASSWORD = "change_password"
 
     fun childHealthCard(childId: Int) = "child_health_card/$childId"
+    fun appointmentDetail(appointmentId: Int) = "appointment_detail/$appointmentId"
+    fun recordDetail(recordId: Int) = "record_detail/$recordId"
 }
 
 @Composable
@@ -62,17 +94,64 @@ fun NavGraph(
 ) {
     val authRepository = AuthRepository(app.networkModule.authApi, app.tokenManager)
 
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+
+    val bottomTabItems = listOf(
+        BottomNavItem(
+            route = Routes.HOME,
+            label = stringResource(R.string.home),
+            filledIcon = Icons.Filled.Home,
+            outlineIcon = Icons.Outlined.Home
+        ),
+        BottomNavItem(
+            route = Routes.HEALTH_RECORDS,
+            label = stringResource(R.string.records),
+            filledIcon = Icons.Filled.Description,
+            outlineIcon = Icons.Outlined.Description
+        ),
+        BottomNavItem(
+            route = Routes.MY_CHILDREN,
+            label = stringResource(R.string.children),
+            filledIcon = Icons.Filled.ChildCare,
+            outlineIcon = Icons.Outlined.ChildCare
+        ),
+        BottomNavItem(
+            route = Routes.APPOINTMENTS,
+            label = stringResource(R.string.appointments),
+            filledIcon = Icons.Filled.CalendarMonth,
+            outlineIcon = Icons.Outlined.CalendarMonth
+        ),
+        BottomNavItem(
+            route = Routes.ACCOUNT,
+            label = stringResource(R.string.account),
+            filledIcon = Icons.Filled.Person,
+            outlineIcon = Icons.Outlined.Person
+        )
+    )
+
+    fun navigateToTab(route: String) {
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     NavHost(navController = navController, startDestination = Routes.LOGIN) {
         composable(Routes.LOGIN) {
             val viewModel = viewModel<LoginViewModel>(
-                factory = LoginViewModel.Factory(authRepository)
+                factory = LoginViewModel.Factory(
+                    authRepository,
+                    app.serverUrlManager.takeIf { BuildConfig.ALLOW_CUSTOM_API_URL }
+                )
             )
             LoginScreen(
                 onLoginSuccess = { role ->
+                    // Mobile app is parent-only. Only parent role should reach here.
                     val destination = when (role) {
-                        "rch", "secretary" -> Routes.RCH_HOME
-                        "admin" -> Routes.HOME
-                        else -> Routes.HOME
+                        "parent" -> Routes.HOME
+                        else -> Routes.LOGIN // fallback - non-parent roles are rejected at login
                     }
                     navController.navigate(destination) {
                         popUpTo(Routes.LOGIN) { inclusive = true }
@@ -86,50 +165,34 @@ fun NavGraph(
             val viewModel = viewModel<HomeViewModel>(
                 factory = HomeViewModel.Factory(
                     PatientRepository(app.networkModule.patientApi, app.tokenManager),
-                    authRepository
-                )
-            )
-            HomeScreen(
-                onNavigateToHealthRecords = { navController.navigate(Routes.HEALTH_RECORDS) },
-                onNavigateToMyChildren = { navController.navigate(Routes.MY_CHILDREN) },
-                onNavigateToAppointments = { navController.navigate(Routes.APPOINTMENTS) },
-                onNavigateToNotifications = { navController.navigate(Routes.NOTIFICATIONS) },
-                onNavigateToAccount = { navController.navigate(Routes.ACCOUNT) },
-                onLoggedOut = {
-                    navController.navigate(Routes.LOGIN) {
-                        popUpTo(0) { inclusive = true }
-                    }
-                },
-                viewModel = viewModel,
-                currentLanguage = currentLanguage,
-                onToggleLanguage = onToggleLanguage
-            )
-        }
-
-        composable(Routes.RCH_HOME) {
-            val viewModel = viewModel<RchHomeViewModel>(
-                factory = RchHomeViewModel.Factory(
-                    ChildrenRepository(app.networkModule.childrenApi, app.tokenManager),
                     AppointmentsRepository(app.networkModule.appointmentsApi, app.tokenManager),
                     authRepository
                 )
             )
-            RchHomeScreen(
-                onNavigateToMyChildren = { navController.navigate(Routes.MY_CHILDREN) },
-                onNavigateToAppointments = { navController.navigate(Routes.APPOINTMENTS) },
-                onNavigateToVaccinations = { },
-                onNavigateToStats = { },
-                onNavigateToAccount = { navController.navigate(Routes.ACCOUNT) },
-                onLoggedOut = {
-                    navController.navigate(Routes.LOGIN) {
-                        popUpTo(0) { inclusive = true }
-                    }
-                },
-                viewModel = viewModel,
-                currentLanguage = currentLanguage,
-                onToggleLanguage = onToggleLanguage
-            )
+            TabScaffold(
+                items = bottomTabItems,
+                currentRoute = currentRoute,
+                onNavigateTab = ::navigateToTab
+            ) {
+                HomeScreen(
+                    onNavigateToHealthRecords = { navController.navigate(Routes.HEALTH_RECORDS) },
+                    onNavigateToMyChildren = { navController.navigate(Routes.MY_CHILDREN) },
+                    onNavigateToAppointments = { navController.navigate(Routes.APPOINTMENTS) },
+                    onNavigateToNotifications = { navController.navigate(Routes.NOTIFICATIONS) },
+                    onNavigateToAccount = { navController.navigate(Routes.ACCOUNT) },
+                    onLoggedOut = {
+                        navController.navigate(Routes.LOGIN) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    },
+                    viewModel = viewModel,
+                    currentLanguage = currentLanguage,
+                    onToggleLanguage = onToggleLanguage
+                )
+            }
         }
+
+        // RCH role and screens are web-only. RCH route intentionally removed from mobile navigation.
 
         composable(Routes.HEALTH_RECORDS) {
             val viewModel = viewModel<HealthRecordsViewModel>(
@@ -137,13 +200,50 @@ fun NavGraph(
                     MaternalRecordsRepository(app.networkModule.maternalRecordsApi, app.tokenManager)
                 )
             )
-            HealthRecordsScreen(
+            TabScaffold(
+                items = bottomTabItems,
+                currentRoute = currentRoute,
+                onNavigateTab = ::navigateToTab
+            ) {
+                HealthRecordsScreen(
+                    onLoggedOut = {
+                        navController.navigate(Routes.LOGIN) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    },
+                    onRecordClick = { recordId ->
+                        navController.navigate(Routes.recordDetail(recordId))
+                    },
+                    onBack = null,
+                    viewModel = viewModel,
+                    currentLanguage = currentLanguage,
+                    onToggleLanguage = onToggleLanguage
+                )
+            }
+        }
+
+        composable(
+            route = Routes.RECORD_DETAIL,
+            arguments = listOf(navArgument("recordId") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val recordId = backStackEntry.arguments?.getInt("recordId") ?: return@composable
+
+            val viewModel = viewModel<HealthRecordsViewModel>(
+                factory = HealthRecordsViewModel.Factory(
+                    MaternalRecordsRepository(app.networkModule.maternalRecordsApi, app.tokenManager)
+                )
+            )
+            RecordDetailScreen(
+                recordId = recordId,
+                onBack = { navController.popBackStack() },
                 onLoggedOut = {
                     navController.navigate(Routes.LOGIN) {
                         popUpTo(0) { inclusive = true }
                     }
                 },
-                viewModel = viewModel
+                viewModel = viewModel,
+                currentLanguage = currentLanguage,
+                onToggleLanguage = onToggleLanguage
             )
         }
 
@@ -153,20 +253,26 @@ fun NavGraph(
                     ChildrenRepository(app.networkModule.childrenApi, app.tokenManager)
                 )
             )
-            MyChildrenScreen(
-                onLoggedOut = {
-                    navController.navigate(Routes.LOGIN) {
-                        popUpTo(0) { inclusive = true }
-                    }
-                },
-                onChildClick = { childId ->
-                    navController.navigate(Routes.childHealthCard(childId))
-                },
-                onBack = { navController.popBackStack() },
-                viewModel = viewModel,
-                currentLanguage = currentLanguage,
-                onToggleLanguage = onToggleLanguage
-            )
+            TabScaffold(
+                items = bottomTabItems,
+                currentRoute = currentRoute,
+                onNavigateTab = ::navigateToTab
+            ) {
+                MyChildrenScreen(
+                    onLoggedOut = {
+                        navController.navigate(Routes.LOGIN) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    },
+                    onChildClick = { childId ->
+                        navController.navigate(Routes.childHealthCard(childId))
+                    },
+                    onBack = null,
+                    viewModel = viewModel,
+                    currentLanguage = currentLanguage,
+                    onToggleLanguage = onToggleLanguage
+                )
+            }
         }
 
         composable(
@@ -175,10 +281,11 @@ fun NavGraph(
         ) { backStackEntry ->
             val childId = backStackEntry.arguments?.getInt("childId") ?: return@composable
 
+            // Mobile is parent-only; always treat child screens as parent view. RCH staff flows are web-only.
             var isRchStaff by remember { mutableStateOf(false) }
             LaunchedEffect(Unit) {
-                val role = app.tokenManager.getRole()
-                isRchStaff = role == "rch"
+                // Ensure mobile never treats current user as RCH staff even if a role token exists.
+                isRchStaff = false
             }
 
             val viewModel = viewModel<ChildHealthCardViewModel>(
@@ -207,13 +314,49 @@ fun NavGraph(
                     AppointmentsRepository(app.networkModule.appointmentsApi, app.tokenManager)
                 )
             )
-            AppointmentsScreen(
+            TabScaffold(
+                items = bottomTabItems,
+                currentRoute = currentRoute,
+                onNavigateTab = ::navigateToTab
+            ) {
+                AppointmentsScreen(
+                    onLoggedOut = {
+                        navController.navigate(Routes.LOGIN) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    },
+                    onAppointmentClick = { appointment ->
+                        navController.navigate(Routes.appointmentDetail(appointment.id))
+                    },
+                    viewModel = viewModel,
+                    currentLanguage = currentLanguage,
+                    onToggleLanguage = onToggleLanguage
+                )
+            }
+        }
+
+        composable(
+            route = Routes.APPOINTMENT_DETAIL,
+            arguments = listOf(navArgument("appointmentId") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val appointmentId = backStackEntry.arguments?.getInt("appointmentId") ?: return@composable
+
+            val viewModel = viewModel<AppointmentsViewModel>(
+                factory = AppointmentsViewModel.Factory(
+                    AppointmentsRepository(app.networkModule.appointmentsApi, app.tokenManager)
+                )
+            )
+            AppointmentDetailScreen(
+                appointmentId = appointmentId,
+                onBack = { navController.popBackStack() },
                 onLoggedOut = {
                     navController.navigate(Routes.LOGIN) {
                         popUpTo(0) { inclusive = true }
                     }
                 },
-                viewModel = viewModel
+                viewModel = viewModel,
+                currentLanguage = currentLanguage,
+                onToggleLanguage = onToggleLanguage
             )
         }
 
@@ -223,34 +366,122 @@ fun NavGraph(
                     NotificationsRepository(app.networkModule.notificationsApi, app.tokenManager)
                 )
             )
-            NotificationsScreen(
-                onLoggedOut = {
-                    navController.navigate(Routes.LOGIN) {
-                        popUpTo(0) { inclusive = true }
-                    }
-                },
-                viewModel = viewModel
-            )
+            TabScaffold(
+                items = bottomTabItems,
+                currentRoute = currentRoute,
+                onNavigateTab = ::navigateToTab
+            ) {
+                NotificationsScreen(
+                    onLoggedOut = {
+                        navController.navigate(Routes.LOGIN) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    },
+                    onBack = null,
+                    viewModel = viewModel,
+                    currentLanguage = currentLanguage,
+                    onToggleLanguage = onToggleLanguage
+                )
+            }
         }
 
-        composable(Routes.ACCOUNT) {
+        composable(Routes.ACCOUNT) { backStackEntry ->
             val viewModel = viewModel<AccountViewModel>(
                 factory = AccountViewModel.Factory(
+                    authRepository,
+                    app.networkModule.profileApi,
+                    PatientRepository(app.networkModule.patientApi, app.tokenManager)
+                )
+            )
+            LaunchedEffect(Unit) {
+                if (backStackEntry.savedStateHandle.get<Boolean>("profile_updated") == true) {
+                    viewModel.refresh()
+                    backStackEntry.savedStateHandle["profile_updated"] = false
+                }
+            }
+            TabScaffold(
+                items = bottomTabItems,
+                currentRoute = currentRoute,
+                onNavigateTab = ::navigateToTab
+            ) {
+                AccountScreen(
+                    onLoggedOut = {
+                        navController.navigate(Routes.LOGIN) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    },
+                    onBack = null,
+                    onEditProfile = { navController.navigate(Routes.EDIT_PROFILE) },
+                    onChangePassword = { navController.navigate(Routes.CHANGE_PASSWORD) },
+                    viewModel = viewModel,
+                    currentLanguage = currentLanguage,
+                    onToggleLanguage = onToggleLanguage
+                )
+            }
+        }
+
+        composable(Routes.EDIT_PROFILE) {
+            val viewModel = viewModel<EditProfileViewModel>(
+                factory = EditProfileViewModel.Factory(
                     authRepository,
                     app.networkModule.profileApi
                 )
             )
-            AccountScreen(
+            EditProfileScreen(
+                onBack = { navController.popBackStack() },
                 onLoggedOut = {
                     navController.navigate(Routes.LOGIN) {
                         popUpTo(0) { inclusive = true }
                     }
                 },
-                onBack = { navController.popBackStack() },
+                onSaved = {
+                    navController.previousBackStackEntry?.savedStateHandle?.set("profile_updated", true)
+                    navController.popBackStack()
+                },
                 viewModel = viewModel,
                 currentLanguage = currentLanguage,
                 onToggleLanguage = onToggleLanguage
             )
+        }
+
+        composable(Routes.CHANGE_PASSWORD) {
+            val viewModel = viewModel<ChangePasswordViewModel>(
+                factory = ChangePasswordViewModel.Factory(app.networkModule.profileApi)
+            )
+            ChangePasswordScreen(
+                onBack = { navController.popBackStack() },
+                onLoggedOut = {
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                },
+                onSaved = { navController.popBackStack() },
+                viewModel = viewModel,
+                currentLanguage = currentLanguage,
+                onToggleLanguage = onToggleLanguage
+            )
+        }
+    }
+}
+
+@Composable
+private fun TabScaffold(
+    items: List<BottomNavItem>,
+    currentRoute: String?,
+    onNavigateTab: (String) -> Unit,
+    content: @Composable () -> Unit
+) {
+    Scaffold(
+        bottomBar = {
+            BottomNavBar(
+                items = items,
+                currentRoute = currentRoute,
+                onNavigate = { onNavigateTab(it.route) }
+            )
+        }
+    ) { padding ->
+        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+            content()
         }
     }
 }

@@ -4,7 +4,7 @@
     </x-slot>
     <div class="py-12">
         <div class="max-w-5xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
+            <div class="bg-surface border border-border rounded-lg p-6">
                 @forelse($appointments as $appt)
                 <div class="border rounded p-4 mb-3 text-sm flex justify-between items-center">
                     <div>

@@ -29,7 +29,7 @@
     <div class="info-grid">
         <div class="info-item"><span class="info-label">Child Name:</span> {{ $child->name }}</div>
         <div class="info-item"><span class="info-label">DOB:</span> {{ $child->dob->format('d M Y') }}</div>
-        <div class="info-item"><span class="info-label">Gender:</span> {{ ucfirst($child->gender) }}</div>
+        <div class="info-item"><span class="info-label">{{ __('Gender') }}:</span> {{ __('patients.' . $child->gender) }}</div>
         <div class="info-item"><span class="info-label">Reg Number:</span> {{ $child->patient->reg_number }}</div>
         <div class="info-item"><span class="info-label">Parent:</span> {{ $child->patient->name }}</div>
         <div class="info-item"><span class="info-label">Age:</span> {{ $child->age_in_months }} months</div>

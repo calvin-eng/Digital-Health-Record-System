@@ -6,7 +6,19 @@ import com.squareup.moshi.JsonClass
 @JsonClass(generateAdapter = false)
 data class ChildHealthSummaryResponse(
     @Json(name = "child") val child: ChildSummaryInfo,
-    @Json(name = "summary") val summary: HealthSummaryDto
+    @Json(name = "summary") val summary: HealthSummaryDto,
+    @Json(name = "badges") val badges: List<BadgeDto> = emptyList(),
+    @Json(name = "newly_awarded_badges") val newlyAwardedBadges: List<BadgeDto> = emptyList()
+)
+
+@JsonClass(generateAdapter = false)
+data class BadgeDto(
+    @Json(name = "id") val id: Int,
+    @Json(name = "slug") val slug: String,
+    @Json(name = "name") val name: String,
+    @Json(name = "description") val description: String,
+    @Json(name = "icon") val icon: String? = null,
+    @Json(name = "awarded_at") val awardedAt: String? = null
 )
 
 @JsonClass(generateAdapter = false)

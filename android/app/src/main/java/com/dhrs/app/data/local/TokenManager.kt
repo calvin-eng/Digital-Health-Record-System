@@ -71,6 +71,10 @@ class TokenManager(private val context: Context) {
         context.tokenDataStore.edit { it[AVATAR_URL_KEY] = url }
     }
 
+    suspend fun clearAvatarUrl() {
+        context.tokenDataStore.edit { it.remove(AVATAR_URL_KEY) }
+    }
+
     suspend fun clearToken() {
         context.tokenDataStore.edit {
             it.remove(TOKEN_KEY)

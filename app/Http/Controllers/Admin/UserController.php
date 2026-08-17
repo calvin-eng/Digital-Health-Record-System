@@ -14,13 +14,19 @@ class UserController extends Controller
     public function index()
     {
         $users = User::where('role', '!=', 'admin')->latest()->paginate(15);
-        return view('admin.users.index', compact('users'));
+        $patientsWithoutAccess = Patient::withoutAccess()->orderBy('reg_number')->get();
+        return view('admin.users.index', compact('users', 'patientsWithoutAccess'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        $patients = Patient::whereNull('user_id')->orderBy('reg_number')->get();
-        return view('admin.users.create', compact('patients'));
+        $patients = Patient::withoutAccess()->orderBy('reg_number')->get();
+
+        $preselectedPatient = $request->filled('patient_id')
+            ? Patient::withoutAccess()->find($request->integer('patient_id'))
+            : null;
+
+        return view('admin.users.create', compact('patients', 'preselectedPatient'));
     }
 
     public function store(Request $request)

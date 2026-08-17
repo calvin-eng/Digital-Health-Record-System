@@ -3,6 +3,8 @@ package com.dhrs.app.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.dhrs.app.BuildConfig
+import com.dhrs.app.data.local.ServerUrlManager
 import com.dhrs.app.repository.AuthRepository
 import com.dhrs.app.util.Resource
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,6 +15,8 @@ import kotlinx.coroutines.launch
 data class LoginUiState(
     val email: String = "",
     val password: String = "",
+    val serverUrl: String = "",
+    val showServerUrlField: Boolean = false,
     val isLoading: Boolean = false,
     val error: String? = null,
     val isLoggedIn: Boolean = false,
@@ -20,11 +24,30 @@ data class LoginUiState(
 )
 
 class LoginViewModel(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val serverUrlManager: ServerUrlManager?
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
+
+    init {
+        serverUrlManager?.let { manager ->
+            viewModelScope.launch {
+                _uiState.value = _uiState.value.copy(serverUrl = manager.getServerUrl())
+            }
+        }
+    }
+
+    /**
+     * Dev-only reveal of the server URL field. Only honored on debug builds,
+     * and only when the user long-presses the DHRS logo 5 times on login.
+     */
+    fun revealServerUrlField() {
+        if (BuildConfig.DEBUG) {
+            _uiState.value = _uiState.value.copy(showServerUrlField = true)
+        }
+    }
 
     fun onEmailChanged(email: String) {
         _uiState.value = _uiState.value.copy(email = email, error = null)
@@ -32,6 +55,10 @@ class LoginViewModel(
 
     fun onPasswordChanged(password: String) {
         _uiState.value = _uiState.value.copy(password = password, error = null)
+    }
+
+    fun onServerUrlChanged(url: String) {
+        _uiState.value = _uiState.value.copy(serverUrl = url, error = null)
     }
 
     fun login() {
@@ -42,14 +69,36 @@ class LoginViewModel(
         }
 
         viewModelScope.launch {
+            serverUrlManager?.let { manager ->
+                val trimmed = state.serverUrl.trim()
+                if (trimmed.isNotEmpty() && manager.getServerUrl() != trimmed) {
+                    manager.saveServerUrl(trimmed)
+                }
+            }
+
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             when (val result = authRepository.login(state.email, state.password)) {
                 is Resource.Success -> {
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        isLoggedIn = true,
-                        role = result.data.role
-                    )
+                    // Enforce mobile-app role restriction: only 'parent' may sign in here.
+                    val userRole = result.data.role
+                    if (userRole != "parent") {
+                        // clear any saved tokens/role and show a clear message directing staff to web portal
+                        try {
+                            authRepository.logout()
+                        } catch (_: Exception) { }
+                        _uiState.value = _uiState.value.copy(
+                            isLoading = false,
+                            isLoggedIn = false,
+                            role = userRole,
+                            error = "Mobile app is for parent users only. Please sign in on the DHRS web portal."
+                        )
+                    } else {
+                        _uiState.value = _uiState.value.copy(
+                            isLoading = false,
+                            isLoggedIn = true,
+                            role = userRole
+                        )
+                    }
                 }
                 is Resource.Error -> {
                     _uiState.value = _uiState.value.copy(isLoading = false, error = result.message)
@@ -59,10 +108,13 @@ class LoginViewModel(
         }
     }
 
-    class Factory(private val authRepository: AuthRepository) : ViewModelProvider.Factory {
+    class Factory(
+        private val authRepository: AuthRepository,
+        private val serverUrlManager: ServerUrlManager?
+    ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return LoginViewModel(authRepository) as T
+            return LoginViewModel(authRepository, serverUrlManager) as T
         }
     }
 }

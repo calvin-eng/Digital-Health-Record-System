@@ -1,18 +1,23 @@
 package com.dhrs.app.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,18 +25,37 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dhrs.app.data.remote.dto.NotificationResponse
 import com.dhrs.app.R
+import com.dhrs.app.ui.navigation.AppDrawerHost
+import com.dhrs.app.ui.theme.CurvedHeader
+import com.dhrs.app.ui.theme.Danger
+import com.dhrs.app.ui.theme.DangerBg
+import com.dhrs.app.ui.theme.Info
+import com.dhrs.app.ui.theme.Primary
+import com.dhrs.app.ui.theme.PrimaryButton
+import com.dhrs.app.ui.theme.PrimaryTint
+import com.dhrs.app.ui.theme.SectionCard
+import com.dhrs.app.ui.theme.Success
+import com.dhrs.app.ui.theme.TextMuted
+import com.dhrs.app.ui.theme.TextPrimary
+import com.dhrs.app.ui.theme.TextSecondary
+import com.dhrs.app.ui.theme.White
 import com.dhrs.app.ui.viewmodel.NotificationsViewModel
 
 @Composable
 fun NotificationsScreen(
     onLoggedOut: () -> Unit,
-    viewModel: NotificationsViewModel = viewModel()
+    onBack: (() -> Unit)? = null,
+    viewModel: NotificationsViewModel = viewModel(),
+    currentLanguage: String = "en",
+    onToggleLanguage: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
 
@@ -40,96 +64,141 @@ fun NotificationsScreen(
         return
     }
 
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Text(
-            text = stringResource(R.string.notifications),
-            style = MaterialTheme.typography.titleLarge
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        when {
-            state.isLoading -> {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
-            }
-            state.error != null -> {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer
-                    )
-                ) {
-                    Text(
-                        text = state.error!!,
-                        modifier = Modifier.padding(16.dp),
-                        color = MaterialTheme.colorScheme.onErrorContainer
-                    )
-                }
-            }
-            state.notifications.isEmpty() -> {
+    AppDrawerHost(
+        currentLanguage = currentLanguage,
+        onToggleLanguage = onToggleLanguage
+    ) { openDrawer ->
+        Column(modifier = Modifier.fillMaxSize()) {
+            CurvedHeader(
+                onBack = onBack,
+                onMenuClick = openDrawer,
+                currentLanguage = currentLanguage,
+                onToggleLanguage = onToggleLanguage
+            ) {
+            Column {
                 Text(
-                    text = stringResource(R.string.no_notifications),
-                    style = MaterialTheme.typography.bodyLarge
+                    text = stringResource(R.string.notifications),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = White,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = stringResource(R.string.dhrs_ministry),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = White.copy(alpha = 0.8f)
                 )
             }
-            else -> {
-                Button(
-                    onClick = viewModel::markAllRead,
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !state.isMarkingRead
-                ) {
-                    if (state.isMarkingRead) {
-                        CircularProgressIndicator(
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            strokeWidth = 2.dp,
-                            modifier = Modifier.height(20.dp).width(20.dp)
-                        )
-                    } else {
-                        Text(stringResource(R.string.mark_all_read))
+        }
+
+        PrimaryButton(
+            onClick = viewModel::markAllRead,
+            text = stringResource(R.string.mark_all_read),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            enabled = !state.isMarkingRead && state.notifications.isNotEmpty()
+        )
+
+        Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+            when {
+                state.isLoading -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
                     }
                 }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                LazyColumn {
-                    items(state.notifications, key = { it.id }) { notification ->
-                        NotificationCard(notification)
+                state.error != null -> {
+                    SectionCard(containerColor = DangerBg) {
+                        Text(
+                            text = state.error!!,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Danger
+                        )
+                    }
+                }
+                state.notifications.isEmpty() -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.no_notifications),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = TextSecondary
+                        )
+                    }
+                }
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 12.dp)
+                    ) {
+                        items(state.notifications, key = { it.id }) { notification ->
+                            NotificationRow(notification)
+                            Spacer(modifier = Modifier.height(12.dp))
+                        }
                     }
                 }
             }
+        }
         }
     }
 }
 
 @Composable
-private fun NotificationCard(notification: NotificationResponse) {
+private fun NotificationRow(notification: NotificationResponse) {
     val isUnread = notification.readAt == null
 
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isUnread) {
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant
+    SectionCard(modifier = Modifier.fillMaxWidth()) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(PrimaryTint),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Notifications,
+                        contentDescription = null,
+                        tint = Primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = notification.message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = if (isUnread) FontWeight.Bold else FontWeight.Normal,
+                        color = TextPrimary
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = notification.createdAt,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextMuted
+                    )
+                }
             }
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = if (isUnread) 2.dp else 0.dp
-        )
-    ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text(
-                text = notification.message,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (isUnread) FontWeight.Bold else FontWeight.Normal
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = notification.createdAt,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+
+            if (isUnread) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(notificationDotColor(notification.type))
+                )
+            }
         }
     }
+}
+
+private fun notificationDotColor(type: String?): Color = when (type) {
+    "appointment_change_approved" -> Success
+    else -> Info
 }

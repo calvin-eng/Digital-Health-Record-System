@@ -1,12 +1,9 @@
 <x-sidebar-layout>
 <x-slot:sidebarLinks>@include('partials.sidebar-rch')</x-slot:sidebarLinks>
 @section('page-title', 'Edit Child')
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Edit Child — {{ $child->name }}</h2>
-    </x-slot>
     <div class="py-12">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
+            <div class="bg-surface border border-border rounded-lg p-6">
                 <form action="{{ route('rch.patients.children.update', [$patient, $child]) }}" method="POST" class="space-y-4">
                     @csrf @method('PATCH')
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -21,10 +18,10 @@
                                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700">Gender *</label>
+                            <label class="block text-sm font-medium text-gray-700">{{ __('Gender') }} *</label>
                             <select name="gender" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">
-                                <option value="male"   {{ old('gender', $child->gender) === 'male'   ? 'selected' : '' }}>Male</option>
-                                <option value="female" {{ old('gender', $child->gender) === 'female' ? 'selected' : '' }}>Female</option>
+                                <option value="male"   {{ old('gender', $child->gender) === 'male'   ? 'selected' : '' }}>{{ __('patients.male') }}</option>
+                                <option value="female" {{ old('gender', $child->gender) === 'female' ? 'selected' : '' }}>{{ __('patients.female') }}</option>
                             </select>
                         </div>
                         <div>

@@ -220,37 +220,37 @@ class ChildHealthSummaryTest extends TestCase
         $this->assertSame(403, $response->getStatusCode());
     }
 
-    public function test_parent_pdf_summary_download_returns_200(): void
+    public function test_parent_pdf_summary_route_removed(): void
     {
         $parent = $this->createParentUser();
         $child = Child::factory()->create(['patient_id' => $parent->patient->id]);
 
         $this->loginAs($parent);
-        $response = $this->call('GET', route('parent.child.pdf.summary', [$child->id]));
+        $response = $this->call('GET', "/parent/children/{$child->id}/pdf/summary");
 
-        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame(404, $response->getStatusCode());
     }
 
-    public function test_parent_pdf_vaccination_download_returns_200(): void
+    public function test_parent_pdf_vaccination_route_removed(): void
     {
         $parent = $this->createParentUser();
         $child = Child::factory()->create(['patient_id' => $parent->patient->id]);
 
         $this->loginAs($parent);
-        $response = $this->call('GET', route('parent.child.pdf.vaccinations', [$child->id]));
+        $response = $this->call('GET', "/parent/children/{$child->id}/pdf/vaccinations");
 
-        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame(404, $response->getStatusCode());
     }
 
-    public function test_parent_pdf_growth_download_returns_200(): void
+    public function test_parent_pdf_growth_route_removed(): void
     {
         $parent = $this->createParentUser();
         $child = Child::factory()->create(['patient_id' => $parent->patient->id]);
 
         $this->loginAs($parent);
-        $response = $this->call('GET', route('parent.child.pdf.growth', [$child->id]));
+        $response = $this->call('GET', "/parent/children/{$child->id}/pdf/growth");
 
-        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame(404, $response->getStatusCode());
     }
 
     // ─── API Tests ────────────────────────────────────────
@@ -270,7 +270,7 @@ class ChildHealthSummaryTest extends TestCase
         $this->assertArrayHasKey('overall_completion_percent', $content['summary']);
     }
 
-    public function test_api_pdf_summary_returns_200(): void
+    public function test_api_pdf_summary_route_removed(): void
     {
         $parent = $this->createParentUser();
         $child = Child::factory()->create(['patient_id' => $parent->patient->id]);
@@ -278,10 +278,10 @@ class ChildHealthSummaryTest extends TestCase
         $token = $parent->createToken('test-token')->plainTextToken;
         $response = $this->call('GET', "/api/children/{$child->id}/pdf/summary", [], [], [], ['HTTP_Authorization' => 'Bearer ' . $token]);
 
-        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame(404, $response->getStatusCode());
     }
 
-    public function test_api_pdf_vaccinations_returns_200(): void
+    public function test_api_pdf_vaccinations_route_removed(): void
     {
         $parent = $this->createParentUser();
         $child = Child::factory()->create(['patient_id' => $parent->patient->id]);
@@ -289,10 +289,10 @@ class ChildHealthSummaryTest extends TestCase
         $token = $parent->createToken('test-token')->plainTextToken;
         $response = $this->call('GET', "/api/children/{$child->id}/pdf/vaccinations", [], [], [], ['HTTP_Authorization' => 'Bearer ' . $token]);
 
-        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame(404, $response->getStatusCode());
     }
 
-    public function test_api_pdf_growth_returns_200(): void
+    public function test_api_pdf_growth_route_removed(): void
     {
         $parent = $this->createParentUser();
         $child = Child::factory()->create(['patient_id' => $parent->patient->id]);
@@ -300,7 +300,7 @@ class ChildHealthSummaryTest extends TestCase
         $token = $parent->createToken('test-token')->plainTextToken;
         $response = $this->call('GET', "/api/children/{$child->id}/pdf/growth", [], [], [], ['HTTP_Authorization' => 'Bearer ' . $token]);
 
-        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame(404, $response->getStatusCode());
     }
 
     public function test_api_health_summary_returns_403_for_unauthorized_parent(): void

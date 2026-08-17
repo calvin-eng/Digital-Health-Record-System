@@ -8,9 +8,21 @@ use Illuminate\Http\Request;
 
 class PatientController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $patients = Patient::latest()->paginate(15);
+        $patients = Patient::query()
+            ->when($request->filled('q'), function ($query) use ($request) {
+                $query->where(function ($query) use ($request) {
+                    $query->where('name', 'like', '%'.$request->q.'%')
+                        ->orWhere('reg_number', 'like', '%'.$request->q.'%');
+                });
+            })
+            ->when($request->filled('date_from'), fn ($query) => $query->whereDate('created_at', '>=', $request->date_from))
+            ->when($request->filled('date_to'), fn ($query) => $query->whereDate('created_at', '<=', $request->date_to))
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
         return view('secretary.patients.index', compact('patients'));
     }
 

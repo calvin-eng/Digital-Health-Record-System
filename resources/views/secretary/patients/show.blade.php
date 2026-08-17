@@ -2,13 +2,8 @@
     <x-slot:sidebarLinks>@include('partials.sidebar-secretary')</x-slot:sidebarLinks>
     @section('page-title', 'Patient Details')
     <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                {{ $patient->name }} <span class="text-gray-400 font-mono text-sm ml-2">{{ $patient->reg_number }}</span>
-            </h2>
-            <a href="{{ route('secretary.patients.edit', $patient) }}"
-               class="bg-yellow-500 text-white px-4 py-2 rounded-md text-sm hover:bg-yellow-600 dark:bg-yellow-500 dark:hover:bg-yellow-600">Edit</a>
-        </div>
+        <a href="{{ route('secretary.patients.edit', $patient) }}"
+           class="bg-yellow-500 text-white px-4 py-2 rounded-md text-sm hover:bg-yellow-600 dark:bg-yellow-500 dark:hover:bg-yellow-600">Edit</a>
     </x-slot>
 
     <div class="py-12">

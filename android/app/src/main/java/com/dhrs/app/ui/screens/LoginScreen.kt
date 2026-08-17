@@ -1,6 +1,8 @@
 package com.dhrs.app.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,9 +25,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -47,6 +53,7 @@ fun LoginScreen(
     viewModel: LoginViewModel
 ) {
     val state by viewModel.uiState.collectAsState()
+    var longPressCount by remember { mutableIntStateOf(0) }
 
     if (state.isLoggedIn) {
         onLoginSuccess(state.role ?: "parent")
@@ -57,7 +64,7 @@ fun LoginScreen(
         modifier = Modifier.fillMaxSize().background(ClinicalBg)
     ) {
         Box(
-            modifier = Modifier.fillMaxWidth().height(200.dp)
+            modifier = Modifier.fillMaxWidth().height(240.dp)
                 .clip(RoundedCornerShape(bottomStart = 40.dp, bottomEnd = 40.dp))
                 .background(MedicalBlue)
         )
@@ -68,26 +75,43 @@ fun LoginScreen(
         ) {
             Spacer(modifier = Modifier.height(40.dp))
 
-            androidx.compose.foundation.Image(
-                painter = painterResource(id = R.drawable.ic_dhrs_logo),
-                contentDescription = stringResource(R.string.app_name),
-                modifier = Modifier.size(80.dp)
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .pointerInput(Unit) {
+                        detectTapGestures(
+                            onLongPress = {
+                                longPressCount++
+                                if (longPressCount >= 5) {
+                                    longPressCount = 0
+                                    viewModel.revealServerUrlField()
+                                }
+                            }
+                        )
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                androidx.compose.foundation.Image(
+                    painter = painterResource(id = R.drawable.dhrs_logo),
+                    contentDescription = stringResource(R.string.app_name),
+                    modifier = Modifier.size(80.dp)
+                )
 
-            Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
-                color = White
-            )
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = White
+                )
 
-            Text(
-                text = stringResource(R.string.app_tagline),
-                style = MaterialTheme.typography.bodyMedium,
-                color = White.copy(alpha = 0.8f)
-            )
+                Text(
+                    text = stringResource(R.string.app_tagline),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = White.copy(alpha = 0.8f)
+                )
+            }
 
             Spacer(modifier = Modifier.height(32.dp))
 
@@ -128,6 +152,24 @@ fun LoginScreen(
                     )
 
                     Spacer(modifier = Modifier.height(12.dp))
+
+                    if (state.showServerUrlField) {
+                        OutlinedTextField(
+                            value = state.serverUrl,
+                            onValueChange = viewModel::onServerUrlChanged,
+                            label = { Text(stringResource(R.string.server_url)) },
+                            placeholder = { Text(stringResource(R.string.server_url_hint)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Uri,
+                                imeAction = ImeAction.Next
+                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = !state.isLoading
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
 
                     state.error?.let { error ->
                         Text(
