@@ -27,6 +27,7 @@
                             <th class="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase">{{ __('Name') }}</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase">{{ __('DOB') }}</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase">{{ __('Gender') }}</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase">{{ __('Category') }}</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase">{{ __('Phone') }}</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase">{{ __('System Access') }}</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase">{{ __('Actions') }}</th>
@@ -39,6 +40,12 @@
                             <td class="px-6 py-4 text-sm text-text-primary font-medium">{{ $patient->name }}</td>
                             <td class="px-6 py-4 text-sm text-text-secondary">{{ $patient->dob->format('d M Y') }}</td>
                             <td class="px-6 py-4 text-sm text-text-secondary">{{ __('patients.' . $patient->gender) }}</td>
+                            <td class="px-6 py-4 text-sm">
+                                <span class="px-2 py-0.5 rounded text-xs
+                                    {{ $patient->patient_category === 'postnatal' ? 'bg-success-bg text-success' : 'bg-info-bg text-info' }}">
+                                    {{ __('patients.' . $patient->patient_category) }}
+                                </span>
+                            </td>
                             <td class="px-6 py-4 text-sm text-text-secondary">{{ $patient->phone ?? '—' }}</td>
                             <td class="px-6 py-4 text-sm">
                                 @if($patient->has_system_access)
@@ -59,7 +66,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="7" class="px-6 py-8 text-center text-text-secondary">{{ __('No patients registered yet.') }}</td>
+                            <td colspan="8" class="px-6 py-8 text-center text-text-secondary">{{ __('No patients registered yet.') }}</td>
                         </tr>
                         @endforelse
                     </tbody>

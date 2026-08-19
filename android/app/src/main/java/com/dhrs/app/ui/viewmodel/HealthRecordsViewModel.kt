@@ -3,6 +3,7 @@ package com.dhrs.app.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.dhrs.app.data.remote.dto.MaternalProgressResponse
 import com.dhrs.app.data.remote.dto.MaternalRecordResponse
 import com.dhrs.app.repository.MaternalRecordsRepository
 import com.dhrs.app.util.Resource
@@ -14,6 +15,7 @@ import kotlinx.coroutines.launch
 data class HealthRecordsUiState(
     val isLoading: Boolean = true,
     val records: List<MaternalRecordResponse> = emptyList(),
+    val progress: MaternalProgressResponse? = null,
     val error: String? = null,
     val isLoggedOut: Boolean = false
 )
@@ -26,17 +28,22 @@ class HealthRecordsViewModel(
     val uiState: StateFlow<HealthRecordsUiState> = _uiState.asStateFlow()
 
     init {
-        loadRecords()
+        loadData()
     }
 
-    fun loadRecords() {
+    fun loadData() {
         viewModelScope.launch {
             _uiState.value = HealthRecordsUiState(isLoading = true)
             when (val result = repository.getRecords()) {
                 is Resource.Success -> {
+                    val progressResult = repository.getProgress()
+                    val loggedOut = (progressResult as? Resource.Error)
+                        ?.message == "Session expired. Please login again."
                     _uiState.value = HealthRecordsUiState(
                         isLoading = false,
-                        records = result.data
+                        records = result.data,
+                        progress = (progressResult as? Resource.Success)?.data,
+                        isLoggedOut = loggedOut
                     )
                 }
                 is Resource.Error -> {

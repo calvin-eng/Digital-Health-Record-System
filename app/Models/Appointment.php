@@ -21,7 +21,7 @@ class Appointment extends Model
 
     protected $fillable = [
         'patient_id', 'rch_user_id', 'created_by',
-        'scheduled_at', 'rescheduled_from', 'status', 'type', 'notes',
+        'scheduled_at', 'rescheduled_from', 'status', 'type', 'notes', 'sent_reminders',
     ];
 
     protected function casts(): array
@@ -29,6 +29,7 @@ class Appointment extends Model
         return [
             'scheduled_at' => 'datetime',
             'rescheduled_from' => 'datetime',
+            'sent_reminders' => 'array',
         ];
     }
 

@@ -20,8 +20,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.ShoppingBag
@@ -51,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dhrs.app.R
+import com.dhrs.app.data.remote.dto.MaternalProgressResponse
 import com.dhrs.app.data.remote.dto.MaternalRecordResponse
 import com.dhrs.app.ui.theme.Border
 import com.dhrs.app.ui.navigation.AppDrawerHost
@@ -64,10 +67,12 @@ import com.dhrs.app.ui.theme.Secondary
 import com.dhrs.app.ui.theme.SectionCard
 import com.dhrs.app.ui.theme.StatusChip
 import com.dhrs.app.ui.theme.StatusVariant
+import com.dhrs.app.ui.theme.Success
 import com.dhrs.app.ui.theme.SurfaceVariant
 import com.dhrs.app.ui.theme.TextMuted
 import com.dhrs.app.ui.theme.TextPrimary
 import com.dhrs.app.ui.theme.TextSecondary
+import com.dhrs.app.ui.theme.Warning
 import com.dhrs.app.ui.theme.White
 import com.dhrs.app.ui.viewmodel.HealthRecordsViewModel
 import java.time.LocalDate
@@ -144,6 +149,10 @@ fun HealthRecordsScreen(
                 expanded = filterExpanded,
                 onExpandedChange = { filterExpanded = it }
             )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            MaternalProgressCard(progress = state.progress)
 
             Spacer(modifier = Modifier.height(12.dp))
 
@@ -278,6 +287,133 @@ private fun SearchBar(
                         }
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MaternalProgressCard(progress: MaternalProgressResponse?) {
+    if (progress == null) return
+
+    val categoryName = when (progress.category) {
+        "postnatal" -> stringResource(R.string.category_postnatal)
+        else -> stringResource(R.string.category_antenatal)
+    }
+
+    SectionCard {
+        Column {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = stringResource(R.string.maternal_visits),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = TextPrimary,
+                    fontWeight = FontWeight.SemiBold
+                )
+                StatusChip(
+                    label = categoryName,
+                    variant = if (progress.category == "postnatal") StatusVariant.Info else StatusVariant.Warning
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = stringResource(
+                        R.string.visits_of_recommended,
+                        progress.visitsCompleted,
+                        progress.visitsRecommended,
+                        categoryName
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary
+                )
+                if (progress.isComplete) {
+                    StatusChip(label = stringResource(R.string.complete), variant = StatusVariant.Success)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            val fraction = if (progress.visitsRecommended > 0) {
+                progress.visitsCompleted.toFloat() / progress.visitsRecommended
+            } else {
+                0f
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(Border)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(if (progress.isComplete) Success else Primary)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+            HorizontalDivider(thickness = 1.dp, color = Border)
+            Spacer(modifier = Modifier.height(12.dp))
+
+            val nextVisit = progress.nextVisit
+            if (nextVisit != null) {
+                val confirmed = nextVisit.isConfirmed
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(vertical = 4.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(if (confirmed) PrimaryTint else SurfaceVariant),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = if (confirmed) Icons.Outlined.Event else Icons.Outlined.Schedule,
+                            contentDescription = null,
+                            tint = if (confirmed) Primary else Warning,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            text = stringResource(
+                                if (confirmed) R.string.upcoming_appointment else R.string.estimated_next_visit
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (confirmed) Primary else TextSecondary,
+                            fontWeight = if (confirmed) FontWeight.SemiBold else FontWeight.Normal
+                        )
+                        Text(
+                            text = formatDate(nextVisit.date ?: ""),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = TextPrimary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            } else {
+                Text(
+                    text = stringResource(R.string.no_next_visit_scheduled),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary
+                )
             }
         }
     }

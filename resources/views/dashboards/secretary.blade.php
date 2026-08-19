@@ -5,7 +5,7 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
             @include('partials.notifications')
 
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
                 <div class="bg-surface border border-border rounded-lg p-6">
                     <p class="text-sm text-text-secondary">{{ __('Total Patients') }}</p>
                     <p class="text-2xl font-bold text-text-primary">{{ $totalPatients }}</p>
@@ -26,6 +26,11 @@
                     <p class="text-sm text-text-secondary">{{ __('Pending Appointments') }}</p>
                     <p class="text-2xl font-bold text-info">{{ $pendingAppointments }}</p>
                 </div>
+                <a href="{{ route('secretary.clinic-due.index') }}" class="bg-surface border border-border hover:border-primary rounded-lg p-6 transition-colors">
+                    <p class="text-sm text-text-secondary">{{ __('Children Due for Clinic') }}</p>
+                    <p class="text-2xl font-bold text-text-primary">{{ $clinicDueCount }}</p>
+                    <p class="text-xs {{ $clinicOverdueCount > 0 ? 'text-danger' : 'text-text-muted' }}">{{ $clinicOverdueCount }} {{ __('Overdue') }}</p>
+                </a>
             </div>
 
             <div class="bg-surface border border-border rounded-lg overflow-hidden">
@@ -47,7 +52,7 @@
                         <tr class="border-b border-border h-10">
                             <td class="px-6 py-3 text-sm font-medium text-text-primary">{{ $appt->patient?->name }}</td>
                             <td class="px-6 py-3 text-sm text-text-secondary">{{ $appt->scheduled_at->format('H:i') }}</td>
-                            <td class="px-6 py-3 text-sm capitalize text-text-secondary">{{ $appt->type }}</td>
+                            <td class="px-6 py-3 text-sm capitalize text-text-secondary">{{ __($appt->type) }}</td>
                             <td class="px-6 py-3 text-sm">
                                 <span class="capitalize px-2 py-0.5 rounded text-xs font-semibold
                                     {{ $appt->status === 'confirmed' ? 'bg-success-bg text-success' : '' }}

@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 data class EditProfileUiState(
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
     val isSaving: Boolean = false,
     val name: String = "",
     val email: String = "",
@@ -38,6 +38,7 @@ class EditProfileViewModel(
             val email = authRepository.getUserEmail()
             val phone = authRepository.getUserPhone()
             _uiState.value = _uiState.value.copy(
+                isLoading = false,
                 name = name ?: "",
                 email = email ?: "",
                 phone = phone ?: ""

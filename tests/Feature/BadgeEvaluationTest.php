@@ -137,7 +137,7 @@ test('appointment marked completed evaluates badges for the patient children', f
         'created_by' => $user->id,
         'scheduled_at' => now()->subWeek()->format('Y-m-d H:i:s'),
         'status' => 'confirmed',
-        'type' => 'general',
+        'type' => 'vaccination',
     ]);
 
     foreach ([1, 2, 3] as $i) {

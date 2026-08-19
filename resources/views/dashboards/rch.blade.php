@@ -47,7 +47,7 @@
                         <tr class="border-b border-border h-10">
                             <td class="px-6 py-3 text-sm font-medium text-text-primary">{{ $appt->patient?->name }}</td>
                             <td class="px-6 py-3 text-sm text-text-secondary">{{ $appt->scheduled_at->format('H:i') }}</td>
-                            <td class="px-6 py-3 text-sm capitalize text-text-secondary">{{ $appt->type }}</td>
+                            <td class="px-6 py-3 text-sm capitalize text-text-secondary">{{ __($appt->type) }}</td>
                             <td class="px-6 py-3 text-sm">
                                 <span class="capitalize px-2 py-0.5 rounded text-xs font-semibold
                                     {{ $appt->status === 'confirmed' ? 'bg-success-bg text-success' : '' }}

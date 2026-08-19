@@ -9,7 +9,7 @@
                 <div class="border rounded p-4 mb-3 text-sm flex justify-between items-center">
                     <div>
                         <span class="font-medium">{{ $appt->scheduled_at->format('d M Y, H:i') }}</span>
-                        <span class="ml-2 capitalize text-gray-500">{{ $appt->type }}</span>
+                        <span class="ml-2 capitalize text-gray-500">{{ __($appt->type) }}</span>
                     </div>
                     <span class="capitalize px-2 py-0.5 rounded text-xs
                         {{ $appt->status === 'confirmed' ? 'bg-green-100 text-green-700' : '' }}

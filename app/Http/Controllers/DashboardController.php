@@ -9,7 +9,8 @@ use App\Models\MaternalRecord;
 use App\Models\Patient;
 use App\Models\User;
 use App\Models\Vaccination;
-use Illuminate\Http\Request;
+use App\Services\ChildHealthSummaryService;
+use Spatie\Activitylog\Models\Activity;
 
 class DashboardController extends Controller
 {
@@ -17,12 +18,12 @@ class DashboardController extends Controller
     {
         $user = auth()->user();
 
-        return match($user->role) {
-            'admin'     => redirect()->route('admin.dashboard'),
-            'rch'       => redirect()->route('rch.dashboard'),
+        return match ($user->role) {
+            'admin' => redirect()->route('admin.dashboard'),
+            'rch' => redirect()->route('rch.dashboard'),
             'secretary' => redirect()->route('secretary.dashboard'),
-            'parent'    => redirect()->route('parent.dashboard'),
-            default     => abort(403),
+            'parent' => redirect()->route('parent.dashboard'),
+            default => abort(403),
         };
     }
 
@@ -34,9 +35,40 @@ class DashboardController extends Controller
             ->count();
         $todayAppointments = Appointment::whereDate('scheduled_at', today())->count();
         $recentRegistrations = Patient::where('created_at', '>=', now()->subDays(7))->count();
+        $childrenRegistered = Child::count();
+        $activeMaternalCases = MaternalRecord::query()
+            ->where('visit_type', 'antenatal')
+            ->distinct()
+            ->count('patient_id');
+
+        $recentActivity = Activity::with('causer')
+            ->latest()
+            ->limit(10)
+            ->get();
+
+        $staffByRole = User::whereIn('role', ['rch', 'secretary'])
+            ->selectRaw('role, count(*) as total')
+            ->groupBy('role')
+            ->pluck('total', 'role');
+
+        $overdueVaccinations = Vaccination::whereNotNull('next_due')
+            ->where('next_due', '<', now())
+            ->count();
+        $pendingAppointments = Appointment::where('status', 'pending')->count();
+        $pendingChangeRequests = AppointmentChangeRequest::where('status', 'pending')->count();
 
         return view('dashboards.admin', compact(
-            'totalPatients', 'activeStaff', 'todayAppointments', 'recentRegistrations'
+            'totalPatients',
+            'activeStaff',
+            'todayAppointments',
+            'recentRegistrations',
+            'childrenRegistered',
+            'activeMaternalCases',
+            'recentActivity',
+            'staffByRole',
+            'overdueVaccinations',
+            'pendingAppointments',
+            'pendingChangeRequests'
         ));
     }
 
@@ -110,6 +142,10 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        $clinicDue = app(ChildHealthSummaryService::class)->childrenDueForClinic();
+        $clinicDueCount = count($clinicDue);
+        $clinicOverdueCount = collect($clinicDue)->where('overdue', true)->count();
+
         return view('dashboards.secretary', compact(
             'totalPatients',
             'todayAppointments',
@@ -118,7 +154,9 @@ class DashboardController extends Controller
             'pendingAppointments',
             'todayWorklist',
             'recentRegistrations',
-            'pendingRequests'
+            'pendingRequests',
+            'clinicDueCount',
+            'clinicOverdueCount'
         ));
     }
 

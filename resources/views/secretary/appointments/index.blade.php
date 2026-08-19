@@ -29,7 +29,7 @@
                         <tr>
                             <td class="px-6 py-4 text-sm font-medium text-text-primary">{{ $appt->patient->name }}</td>
                             <td class="px-6 py-4 text-sm text-text-secondary">{{ $appt->scheduled_at->format('d M Y, H:i') }}</td>
-                            <td class="px-6 py-4 text-sm capitalize text-text-secondary">{{ $appt->type }}</td>
+                            <td class="px-6 py-4 text-sm capitalize text-text-secondary">{{ __($appt->type) }}</td>
                             <td class="px-6 py-4 text-sm text-text-secondary">{{ $appt->rchUser?->name ?? __('Unassigned') }}</td>
                             <td class="px-6 py-4 text-sm">
                                 <span class="capitalize px-2 py-0.5 rounded text-xs

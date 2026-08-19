@@ -5,11 +5,10 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.dhrs.app.data.remote.api.ProfileApi
 import com.dhrs.app.data.remote.dto.ParentBadgeResponse
-import com.dhrs.app.data.remote.dto.UserDto
 import com.dhrs.app.repository.AuthRepository
 import com.dhrs.app.repository.PatientRepository
+import com.dhrs.app.repository.ProfileRepository
 import com.dhrs.app.util.Resource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,7 +36,7 @@ data class AccountUiState(
 
 class AccountViewModel(
     private val authRepository: AuthRepository,
-    private val profileApi: ProfileApi,
+    private val profileRepository: ProfileRepository,
     private val patientRepository: PatientRepository
 ) : ViewModel() {
 
@@ -88,15 +87,16 @@ class AccountViewModel(
 
     private fun loadBadge() {
         viewModelScope.launch {
-            try {
-                val response = profileApi.getBadge()
-                if (response.isSuccessful) {
-                    _uiState.value = _uiState.value.copy(badge = response.body())
-                } else if (response.code() == 401) {
-                    _uiState.value = _uiState.value.copy(isLoggedOut = true)
+            when (val result = profileRepository.getBadge()) {
+                is Resource.Success -> {
+                    _uiState.value = _uiState.value.copy(badge = result.data)
                 }
-            } catch (e: Exception) {
-                android.util.Log.e("AccountViewModel", "Badge fetch failed", e)
+                is Resource.Error -> {
+                    if (result.message == "Session expired. Please login again.") {
+                        _uiState.value = _uiState.value.copy(isLoggedOut = true)
+                    }
+                }
+                is Resource.Loading -> { }
             }
         }
     }
@@ -115,17 +115,19 @@ class AccountViewModel(
                 val requestBody = bytes.toRequestBody("image/*".toMediaTypeOrNull())
                 val part = MultipartBody.Part.createFormData("profile_picture", "avatar.jpg", requestBody)
 
-                val response = profileApi.uploadProfilePicture(part)
-                if (response.isSuccessful) {
-                    val url = response.body()?.avatarUrl
-                    if (url != null) {
-                        authRepository.saveAvatarUrl(url)
-                        _uiState.value = _uiState.value.copy(isUploading = false, avatarUrl = url)
-                    } else {
-                        _uiState.value = _uiState.value.copy(isUploading = false, error = "Hitilafu ya kupakia picha")
+                when (val result = profileRepository.uploadProfilePicture(part)) {
+                    is Resource.Success -> {
+                        authRepository.saveAvatarUrl(result.data)
+                        _uiState.value = _uiState.value.copy(isUploading = false, avatarUrl = result.data)
                     }
-                } else {
-                    _uiState.value = _uiState.value.copy(isUploading = false, error = "Hitilafu ya kupakia picha")
+                    is Resource.Error -> {
+                        if (result.message == "Session expired. Please login again.") {
+                            _uiState.value = _uiState.value.copy(isUploading = false, isLoggedOut = true)
+                        } else {
+                            _uiState.value = _uiState.value.copy(isUploading = false, error = "Hitilafu ya kupakia picha")
+                        }
+                    }
+                    is Resource.Loading -> { }
                 }
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(isUploading = false, error = "Hitilafu ya kupakia picha")
@@ -136,22 +138,23 @@ class AccountViewModel(
     fun deleteProfilePicture() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isRemoving = true, error = null, photoMessage = null)
-            try {
-                val response = profileApi.deleteProfilePicture()
-                if (response.isSuccessful) {
+            when (val result = profileRepository.deleteProfilePicture()) {
+                is Resource.Success -> {
                     authRepository.clearAvatarUrl()
                     _uiState.value = _uiState.value.copy(
                         isRemoving = false,
                         avatarUrl = null,
                         photoMessage = "Photo removed"
                     )
-                } else if (response.code() == 401) {
-                    _uiState.value = _uiState.value.copy(isRemoving = false, isLoggedOut = true)
-                } else {
-                    _uiState.value = _uiState.value.copy(isRemoving = false, error = "Failed to remove photo")
                 }
-            } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(isRemoving = false, error = "Network error: ${e.localizedMessage}")
+                is Resource.Error -> {
+                    if (result.message == "Session expired. Please login again.") {
+                        _uiState.value = _uiState.value.copy(isRemoving = false, isLoggedOut = true)
+                    } else {
+                        _uiState.value = _uiState.value.copy(isRemoving = false, error = "Failed to remove photo")
+                    }
+                }
+                is Resource.Loading -> { }
             }
         }
     }
@@ -174,12 +177,12 @@ class AccountViewModel(
 
     class Factory(
         private val authRepository: AuthRepository,
-        private val profileApi: ProfileApi,
+        private val profileRepository: ProfileRepository,
         private val patientRepository: PatientRepository
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return AccountViewModel(authRepository, profileApi, patientRepository) as T
+            return AccountViewModel(authRepository, profileRepository, patientRepository) as T
         }
     }
 }

@@ -25,7 +25,7 @@ function makeAppointment(array $attrs = []): Appointment
         'created_by' => $secretary->id,
         'scheduled_at' => now()->addDays(5)->format('Y-m-d H:i:s'),
         'status' => 'confirmed',
-        'type' => 'general',
+        'type' => 'vaccination',
     ], $attrs));
 }
 
@@ -105,6 +105,21 @@ test('other reason requires a custom reason', function () {
         ->assertStatus(422);
 });
 
+test('other reason with a custom reason does not require a requested date', function () {
+    [$user, $patient] = makeParent();
+    $appointment = makeAppointment(['patient_id' => $patient->id]);
+
+    $this->withHeaders(authHeaders($user))
+        ->postJson("/api/appointments/{$appointment->id}/request-change", [
+            'reason' => 'other',
+            'custom_reason' => 'Leave town for a family event',
+        ])
+        ->assertStatus(201)
+        ->assertJsonPath('request.reason', 'other')
+        ->assertJsonPath('request.custom_reason', 'Leave town for a family event')
+        ->assertJsonPath('request.requested_date', null);
+});
+
 test('duplicate pending request is rejected', function () {
     [$user, $patient] = makeParent();
     $appointment = makeAppointment(['patient_id' => $patient->id]);
@@ -170,17 +185,18 @@ test('secretary approving a reschedule updates the appointment and notifies rch 
     Notification::assertSentTo($parent, AppointmentChangeOutcome::class);
 });
 
-test('secretary approving a general appointment does not notify rch', function () {
+test('secretary approving a reschedule does not notify rch when no rch staff is assigned', function () {
     Notification::fake();
 
     [$parent, $patient] = makeParent();
     $secretary = User::factory()->create(['role' => 'secretary', 'is_active' => true]);
     $rch = User::factory()->create(['role' => 'rch', 'is_active' => true]);
 
+    // Remainder of the original RCH-notification gate: all three appointment types
+    // (antenatal, postnatal, vaccination) are clinical types, so the secretary's
+    // approval only avoids notifying the RCH when none is assigned to the appointment.
     $appointment = makeAppointment([
         'patient_id' => $patient->id,
-        'rch_user_id' => $rch->id,
-        'type' => 'general',
     ]);
 
     $changeRequest = AppointmentChangeRequest::create([

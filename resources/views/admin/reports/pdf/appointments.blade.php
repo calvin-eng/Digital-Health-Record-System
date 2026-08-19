@@ -42,7 +42,7 @@
                 <td>{{ $a->patient?->name ?? '—' }}</td>
                 <td>{{ $a->patient?->reg_number ?? '—' }}</td>
                 <td>{{ $a->scheduled_at->format('d M Y H:i') }}</td>
-                <td>{{ ucfirst($a->type) }}</td>
+                <td>{{ __($a->type) }}</td>
                 <td>{{ ucfirst($a->status) }}</td>
                 <td>{{ $a->rchUser?->name ?? '—' }}</td>
             </tr>

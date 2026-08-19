@@ -11,5 +11,6 @@ data class PatientResponse(
     @Json(name = "dob") val dob: String,
     @Json(name = "gender") val gender: String,
     @Json(name = "phone") val phone: String,
-    @Json(name = "address") val address: String
+    @Json(name = "address") val address: String,
+    @Json(name = "patient_category") val patientCategory: String? = null
 )

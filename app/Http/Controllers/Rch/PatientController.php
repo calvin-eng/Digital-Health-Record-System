@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Rch;
 
 use App\Http\Controllers\Controller;
 use App\Models\Patient;
+use App\Services\MaternalProgressService;
 use Illuminate\Http\Request;
 
 class PatientController extends Controller
 {
+    public function __construct(private MaternalProgressService $maternalProgress) {}
+
     public function index(Request $request)
     {
         $patients = Patient::query()
@@ -31,8 +34,11 @@ class PatientController extends Controller
         $patient->load([
             'children.vaccinations',
             'maternalRecords.rchUser',
-            'appointments'
+            'appointments',
         ]);
-        return view('rch.patients.show', compact('patient'));
+        $progress = $this->maternalProgress->forPatient($patient);
+        $nextVisitDate = $this->maternalProgress->computeNextVisitDate($patient);
+
+        return view('rch.patients.show', compact('patient', 'progress', 'nextVisitDate'));
     }
 }

@@ -19,7 +19,7 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Type</label>
-                        <p class="mt-1 text-sm text-gray-900">{{ ucfirst($appointment->type) }}</p>
+                        <p class="mt-1 text-sm text-gray-900">{{ __($appointment->type) }}</p>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Status</label>

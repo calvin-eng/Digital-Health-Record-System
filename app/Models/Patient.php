@@ -24,6 +24,7 @@ class Patient extends Model
     protected $fillable = [
         'user_id', 'reg_number', 'name', 'dob', 'gender',
         'phone', 'address', 'next_of_kin', 'next_of_kin_phone', 'medical_notes',
+        'patient_category',
     ];
 
     protected function casts(): array

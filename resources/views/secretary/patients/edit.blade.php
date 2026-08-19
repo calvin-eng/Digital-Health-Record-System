@@ -35,6 +35,13 @@
                             </select>
                         </div>
                         <div>
+                            <label class="block text-sm font-medium text-gray-700">{{ __('Patient Category') }} *</label>
+                            <select name="patient_category" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                                <option value="antenatal" {{ old('patient_category', $patient->patient_category) === 'antenatal' ? 'selected' : '' }}>{{ __('patients.antenatal') }}</option>
+                                <option value="postnatal" {{ old('patient_category', $patient->patient_category) === 'postnatal' ? 'selected' : '' }}>{{ __('patients.postnatal') }}</option>
+                            </select>
+                        </div>
+                        <div>
                             <label class="block text-sm font-medium text-gray-700">Phone</label>
                             <input type="text" name="phone" value="{{ old('phone', $patient->phone) }}"
                                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">

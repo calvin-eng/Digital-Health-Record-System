@@ -5,8 +5,15 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use App\Models\AppointmentChangeRequest;
+use App\Models\AppointmentRequest;
 use App\Models\Child;
+use App\Models\MaternalVisitSuggestion;
+use App\Models\User;
+use App\Notifications\NewAppointmentRequest;
+use App\Services\ChildHealthSummaryService;
+use App\Services\MaternalProgressService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ParentPortalController extends Controller
 {
@@ -31,6 +38,7 @@ class ParentPortalController extends Controller
             'gender' => $patient->gender,
             'phone' => $patient->phone,
             'address' => $patient->address,
+            'patient_category' => $patient->patient_category,
         ]);
     }
 
@@ -57,11 +65,78 @@ class ParentPortalController extends Controller
         return response()->json($records);
     }
 
+    /**
+     * Maternal visit progress + the parent's next visit, for the "My
+     * Pregnancy/Postnatal Progress" card in the mobile app.
+     *
+     * next_visit distinguishes a real booking from a schedule estimate:
+     *   - confirmed: an approved MaternalVisitSuggestion produced an actual
+     *     appointment whose scheduled date is today or later. The suggested
+     *     (approved) date wins over a schedule-based guess so a parent never
+     *     sees an estimate presented as a booking.
+     *   - estimate: no such appointment exists, so the clinic's maternal
+     *     schedule suggests the likely next visit date.
+     *   - null: neither is available (schedule exhausted / no child anchor).
+     */
+    public function maternalProgress(Request $request)
+    {
+        $patient = $this->patientOrFail($request);
+
+        $progress = app(MaternalProgressService::class)->forPatient($patient);
+
+        $nextVisit = $this->confirmedNextVisit($patient)
+            ?? $this->estimatedNextVisit($patient);
+
+        return response()->json($progress + ['next_visit' => $nextVisit]);
+    }
+
+    private function confirmedNextVisit($patient): ?array
+    {
+        $suggestion = MaternalVisitSuggestion::query()
+            ->where('patient_id', $patient->id)
+            ->where('status', 'approved')
+            ->whereNotNull('resulting_appointment_id')
+            ->with('resultingAppointment')
+            ->latest()
+            ->first();
+
+        $appointment = $suggestion?->resultingAppointment;
+
+        if (! $appointment || $appointment->isCancelled() || $appointment->isCompleted()) {
+            return null;
+        }
+
+        if (! $appointment->scheduled_at->startOfDay()->gte(now()->startOfDay())) {
+            return null;
+        }
+
+        return [
+            'date' => $appointment->scheduled_at->toDateString(),
+            'is_confirmed' => true,
+            'appointment_id' => $appointment->id,
+        ];
+    }
+
+    private function estimatedNextVisit($patient): ?array
+    {
+        $estimated = app(MaternalProgressService::class)->computeNextVisitDate($patient);
+
+        if (! $estimated) {
+            return null;
+        }
+
+        return [
+            'date' => $estimated->toDateString(),
+            'is_confirmed' => false,
+            'appointment_id' => null,
+        ];
+    }
+
     public function children(Request $request)
     {
         $patient = $this->patientOrFail($request);
 
-        $summaryService = app(\App\Services\ChildHealthSummaryService::class);
+        $summaryService = app(ChildHealthSummaryService::class);
 
         $children = $patient->children()
             ->with(['vaccinations', 'childGrowthRecords', 'childVitaminRecords', 'childDewormingRecords'])
@@ -143,7 +218,15 @@ class ParentPortalController extends Controller
         $validated = $request->validate([
             'reason' => 'required|in:cancel,reschedule_conflict,reschedule_distance,other',
             'custom_reason' => 'nullable|string|max:500|required_if:reason,other',
-            'requested_date' => 'nullable|date|after_or_equal:today|required_unless:reason,cancel',
+            'requested_date' => [
+                'nullable',
+                'date',
+                'after_or_equal:today',
+                // Matches the app: the date picker is shown only for reschedule reasons.
+                Rule::requiredIf(
+                    in_array($request->input('reason'), ['reschedule_conflict', 'reschedule_distance'], true)
+                ),
+            ],
         ]);
 
         $pendingExists = AppointmentChangeRequest::where('appointment_id', $appointment->id)
@@ -174,6 +257,45 @@ class ParentPortalController extends Controller
                 'custom_reason' => $changeRequest->custom_reason,
                 'requested_date' => $changeRequest->requested_date?->toDateString(),
                 'status' => $changeRequest->status,
+            ],
+        ], 201);
+    }
+
+    public function storeAppointmentRequest(Request $request)
+    {
+        $patient = $this->patientOrFail($request);
+
+        $validated = $request->validate([
+            'symptom' => 'required|in:fever,cough,rash,diarrhea,feeding_difficulty,other',
+            'custom_symptom' => 'nullable|string|max:500|required_if:symptom,other',
+            'preferred_date' => 'required|date|after_or_equal:today',
+        ]);
+
+        $appointmentRequest = AppointmentRequest::create([
+            'patient_id' => $patient->id,
+            'requested_by' => $request->user()->id,
+            'symptom' => $validated['symptom'],
+            'custom_symptom' => $validated['custom_symptom'] ?? null,
+            'preferred_date' => $validated['preferred_date'],
+            'status' => 'pending',
+        ]);
+
+        // There is no single RCH assigned to a patient, so the request is routed to
+        // all active RCH staff at submission time (unlike reschedules, which inform
+        // only the appointment's assigned RCH once a secretary approves them).
+        $activeRch = User::where('role', 'rch')->where('is_active', true)->get();
+        foreach ($activeRch as $rch) {
+            $rch->notify(new NewAppointmentRequest($appointmentRequest));
+        }
+
+        return response()->json([
+            'message' => 'Clinic visit request submitted.',
+            'request' => [
+                'id' => $appointmentRequest->id,
+                'symptom' => $appointmentRequest->symptom,
+                'custom_symptom' => $appointmentRequest->custom_symptom,
+                'preferred_date' => $appointmentRequest->preferred_date->toDateString(),
+                'status' => $appointmentRequest->status,
             ],
         ], 201);
     }

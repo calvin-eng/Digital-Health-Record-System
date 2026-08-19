@@ -15,7 +15,7 @@ function makeParentWithAppointments(array $appointments = []): array
             'created_by' => $user->id,
             'scheduled_at' => now()->subWeek()->format('Y-m-d H:i:s'),
             'status' => 'confirmed',
-            'type' => 'general',
+            'type' => 'vaccination',
         ], $attrs));
     }
 

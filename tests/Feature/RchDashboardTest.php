@@ -17,11 +17,11 @@ test('rch dashboard shows aggregate KPIs', function () {
 
     $antenatalPatient = Patient::factory()->create();
     MaternalRecord::create([
-        'patient_id'    => $antenatalPatient->id,
-        'rch_user_id'   => $rch->id,
-        'visit_date'    => now()->format('Y-m-d'),
+        'patient_id' => $antenatalPatient->id,
+        'rch_user_id' => $rch->id,
+        'visit_date' => now()->format('Y-m-d'),
         'gestation_weeks' => 24,
-        'visit_type'    => 'antenatal',
+        'visit_type' => 'antenatal',
     ]);
 
     $this->actingAs($rch)
@@ -43,11 +43,11 @@ test('rch dashboard kpi numbers reflect the data', function () {
 
     $antenatalPatient = Patient::factory()->create();
     MaternalRecord::create([
-        'patient_id'    => $antenatalPatient->id,
-        'rch_user_id'   => $rch->id,
-        'visit_date'    => now()->format('Y-m-d'),
+        'patient_id' => $antenatalPatient->id,
+        'rch_user_id' => $rch->id,
+        'visit_date' => now()->format('Y-m-d'),
         'gestation_weeks' => 24,
-        'visit_type'    => 'antenatal',
+        'visit_type' => 'antenatal',
     ]);
 
     $response = $this->actingAs($rch)->get(route('rch.dashboard'))->assertOk();
@@ -72,12 +72,12 @@ test('rch dashboard lists todays appointments', function () {
     $patient = Patient::factory()->create();
 
     Appointment::create([
-        'patient_id'    => $patient->id,
-        'created_by'    => $rch->id,
-        'rch_user_id'   => $rch->id,
-        'scheduled_at'  => now()->format('Y-m-d H:i:s'),
-        'status'        => 'pending',
-        'type'          => 'general',
+        'patient_id' => $patient->id,
+        'created_by' => $rch->id,
+        'rch_user_id' => $rch->id,
+        'scheduled_at' => now()->format('Y-m-d H:i:s'),
+        'status' => 'pending',
+        'type' => 'vaccination',
     ]);
 
     $this->actingAs($rch)
@@ -92,20 +92,20 @@ test('rch dashboard lists overdue vaccinations and missed appointments as alerts
     $child = Child::factory()->create(['patient_id' => $patient->id]);
 
     Vaccination::create([
-        'child_id'     => $child->id,
-        'rch_user_id'  => $rch->id,
+        'child_id' => $child->id,
+        'rch_user_id' => $rch->id,
         'vaccine_name' => 'MR 2',
-        'date_given'   => now()->subMonths(6)->format('Y-m-d'),
-        'next_due'     => now()->subDays(5)->format('Y-m-d'),
+        'date_given' => now()->subMonths(6)->format('Y-m-d'),
+        'next_due' => now()->subDays(5)->format('Y-m-d'),
     ]);
 
     Appointment::create([
-        'patient_id'    => $patient->id,
-        'created_by'    => $rch->id,
-        'rch_user_id'   => $rch->id,
-        'scheduled_at'  => now()->subDays(2)->format('Y-m-d H:i:s'),
-        'status'        => 'confirmed',
-        'type'          => 'general',
+        'patient_id' => $patient->id,
+        'created_by' => $rch->id,
+        'rch_user_id' => $rch->id,
+        'scheduled_at' => now()->subDays(2)->format('Y-m-d H:i:s'),
+        'status' => 'confirmed',
+        'type' => 'vaccination',
     ]);
 
     $this->actingAs($rch)

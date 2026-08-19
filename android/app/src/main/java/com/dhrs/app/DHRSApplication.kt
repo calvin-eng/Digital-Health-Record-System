@@ -3,6 +3,7 @@ package com.dhrs.app
 import android.app.Application
 import com.dhrs.app.data.local.LanguageManager
 import com.dhrs.app.data.local.ServerUrlManager
+import com.dhrs.app.data.local.ThemeManager
 import com.dhrs.app.data.local.TokenManager
 import com.dhrs.app.data.remote.NetworkModule
 
@@ -18,6 +19,8 @@ class DHRSApplication : Application() {
         private set
 
     val languageManager: LanguageManager by lazy { LanguageManager(this) }
+
+    val themeManager: ThemeManager by lazy { ThemeManager(this) }
 
     override fun onCreate() {
         super.onCreate()

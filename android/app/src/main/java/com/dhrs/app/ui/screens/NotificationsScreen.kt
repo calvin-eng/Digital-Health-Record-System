@@ -37,15 +37,16 @@ import com.dhrs.app.ui.navigation.AppDrawerHost
 import com.dhrs.app.ui.theme.CurvedHeader
 import com.dhrs.app.ui.theme.Danger
 import com.dhrs.app.ui.theme.DangerBg
-import com.dhrs.app.ui.theme.Info
 import com.dhrs.app.ui.theme.Primary
 import com.dhrs.app.ui.theme.PrimaryButton
 import com.dhrs.app.ui.theme.PrimaryTint
 import com.dhrs.app.ui.theme.SectionCard
+import com.dhrs.app.ui.theme.Secondary
 import com.dhrs.app.ui.theme.Success
 import com.dhrs.app.ui.theme.TextMuted
 import com.dhrs.app.ui.theme.TextPrimary
 import com.dhrs.app.ui.theme.TextSecondary
+import com.dhrs.app.ui.theme.Warning
 import com.dhrs.app.ui.theme.White
 import com.dhrs.app.ui.viewmodel.NotificationsViewModel
 
@@ -198,7 +199,19 @@ private fun NotificationRow(notification: NotificationResponse) {
     }
 }
 
-private fun notificationDotColor(type: String?): Color = when (type) {
-    "appointment_change_approved" -> Success
-    else -> Info
+private enum class NotificationCategory { Reminder, Approval, RecordUpdate, System }
+
+private fun notificationCategory(type: String?): NotificationCategory = when (type) {
+    "appointment_reminder", "vaccination_due", "milestone_due" -> NotificationCategory.Reminder
+    "appointment_change_outcome", "appointment_request_outcome",
+    "maternal_visit_suggestion_outcome", "appointment_change_approved" -> NotificationCategory.Approval
+    "badge_earned" -> NotificationCategory.RecordUpdate
+    else -> NotificationCategory.System
+}
+
+private fun notificationDotColor(type: String?): Color = when (notificationCategory(type)) {
+    NotificationCategory.Reminder -> Warning
+    NotificationCategory.Approval -> Success
+    NotificationCategory.RecordUpdate -> Primary
+    NotificationCategory.System -> Secondary
 }

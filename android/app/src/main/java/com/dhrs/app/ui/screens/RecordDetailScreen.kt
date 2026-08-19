@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.ShoppingBag
@@ -43,6 +44,7 @@ import com.dhrs.app.ui.theme.CurvedHeader
 import com.dhrs.app.ui.theme.Danger
 import com.dhrs.app.ui.theme.DangerBg
 import com.dhrs.app.ui.theme.Info
+import com.dhrs.app.ui.theme.InfoBg
 import com.dhrs.app.ui.theme.Primary
 import com.dhrs.app.ui.theme.Secondary
 import com.dhrs.app.ui.theme.SectionCard
@@ -127,6 +129,8 @@ fun RecordDetailScreen(
                     }
                     else -> {
                         RecordDetailCard(record = record)
+                        Spacer(modifier = Modifier.height(12.dp))
+                        RecordReadOnlyNote()
                     }
                 }
             }
@@ -233,6 +237,25 @@ private fun RecordDetailCard(record: MaternalRecordResponse) {
                     color = TextPrimary
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun RecordReadOnlyNote() {
+    SectionCard(containerColor = InfoBg) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = Icons.Outlined.Lock,
+                contentDescription = null,
+                tint = Info,
+                modifier = Modifier.padding(end = 10.dp)
+            )
+            Text(
+                text = stringResource(R.string.record_read_only_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondary
+            )
         }
     }
 }

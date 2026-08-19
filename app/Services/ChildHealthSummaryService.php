@@ -22,8 +22,8 @@ class ChildHealthSummaryService
         $schedule = Config::get('vaccine-schedule');
 
         $vaccinations = $this->vaccinationProgress($child, $schedule);
-        $vitaminA = $this->milestoneProgress($ageMonths, $child->childVitaminRecords, [6, 12, 18, 24, 30, 36, 42, 48, 54]);
-        $deworming = $this->milestoneProgress($ageMonths, $child->childDewormingRecords, [12, 18, 24, 30, 36, 42, 48, 54]);
+        $vitaminA = $this->milestoneProgress($ageMonths, $child->childVitaminRecords, Config::get('vitamin-schedule.milestones'));
+        $deworming = $this->milestoneProgress($ageMonths, $child->childDewormingRecords, Config::get('deworming-schedule.milestones'));
         $growth = $this->growthMonitoring($child->childGrowthRecords);
 
         $overallPercent = $this->weightedAverage([
@@ -35,6 +35,8 @@ class ChildHealthSummaryService
 
         $cardColor = $overallPercent >= 80 ? 'green' : ($overallPercent >= 50 ? 'amber' : 'red');
 
+        $attendance = $this->clinicAttendance($child->childGrowthRecords);
+
         return [
             'overall_completion_percent' => $overallPercent,
             'card_color' => $cardColor,
@@ -42,6 +44,11 @@ class ChildHealthSummaryService
             'vitamin_a' => $vitaminA,
             'deworming' => $deworming,
             'growth' => $growth,
+            'attendance_tier' => $attendance['tier'],
+            'attendance_stars' => $attendance['stars'],
+            'attendance_rate' => $attendance['attendance_rate'],
+            'attendance_completed' => $attendance['completed'],
+            'attendance_missed' => $attendance['missed'],
         ];
     }
 
@@ -71,17 +78,141 @@ class ChildHealthSummaryService
         $vitaminA = $this->milestoneProgress(
             $child->age_in_months,
             $child->childVitaminRecords,
-            [6, 12, 18, 24, 30, 36, 42, 48, 54]
+            Config::get('vitamin-schedule.milestones')
         );
         $deworming = $this->milestoneProgress(
             $child->age_in_months,
             $child->childDewormingRecords,
-            [12, 18, 24, 30, 36, 42, 48, 54]
+            Config::get('deworming-schedule.milestones')
         );
 
         return $vaccinations['completion_percent'] === 100
             && $vitaminA['completion_percent'] === 100
             && $deworming['completion_percent'] === 100;
+    }
+
+    /**
+     * Aggregate every open vaccination / vitamin A / deworming item across all
+     * children into a flat, secretary-facing "due for clinic" list.
+     *
+     * Returned rows (arrays) carry:
+     * - child_id, child_name, patient_id, patient_name, patient_reg_number
+     * - category (vaccination|vitamin|deworming), item, detail
+     * - due_date ("Y-m-d"), overdue (bool), bookable (bool)
+     */
+    public function childrenDueForClinic(): array
+    {
+        $children = Child::query()
+            ->with(['patient', 'vaccinations', 'childVitaminRecords', 'childDewormingRecords'])
+            ->get();
+
+        $rows = [];
+
+        foreach ($children as $child) {
+            foreach ($this->dueVaccinationRows($child) as $row) {
+                $rows[] = $row;
+            }
+
+            foreach ($this->dueMilestoneRows(
+                $child,
+                'vitamin',
+                'Vitamin A',
+                Config::get('vitamin-schedule.milestones', []),
+                $child->childVitaminRecords->pluck('month_milestone')->all()
+            ) as $row) {
+                $rows[] = $row;
+            }
+
+            foreach ($this->dueMilestoneRows(
+                $child,
+                'deworming',
+                'Deworming',
+                Config::get('deworming-schedule.milestones', []),
+                $child->childDewormingRecords->pluck('month_milestone')->all()
+            ) as $row) {
+                $rows[] = $row;
+            }
+        }
+
+        return collect($rows)
+            ->sortBy(fn ($row) => [$row['overdue'] ? 0 : 1, $row['due_date']])
+            ->values()
+            ->all();
+    }
+
+    private function baseRow(Child $child): array
+    {
+        return [
+            'child_id' => $child->id,
+            'child_name' => $child->name,
+            'patient_id' => $child->patient?->id,
+            'patient_name' => $child->patient?->name,
+            'patient_reg_number' => $child->patient?->reg_number,
+        ];
+    }
+
+    private function dueVaccinationRows(Child $child): array
+    {
+        $rows = [];
+        $dosesByBase = [];
+
+        foreach ($child->vaccinations as $vax) {
+            $base = $this->normalizeBaseName($vax->vaccine_name);
+            $dosesByBase[$base][] = $vax;
+        }
+
+        foreach (Config::get('vaccine-schedule') as $vaccineName => $info) {
+            $given = $dosesByBase[$vaccineName] ?? [];
+            $expected = $info['doses'];
+
+            if (count($given) >= $expected) {
+                continue;
+            }
+
+            $nextDue = null;
+            if (! empty($given)) {
+                $last = collect($given)->sortByDesc('date_given')->first();
+                $nextDue = $last->next_due;
+            }
+
+            if (! $nextDue) {
+                continue;
+            }
+
+            $rows[] = array_merge($this->baseRow($child), [
+                'category' => 'vaccination',
+                'item' => $vaccineName,
+                'detail' => 'Dose '.count($given).' of '.$expected,
+                'due_date' => $nextDue->toDateString(),
+                'overdue' => $nextDue->isPast(),
+                'bookable' => true,
+            ]);
+        }
+
+        return $rows;
+    }
+
+    private function dueMilestoneRows(Child $child, string $category, string $label, array $milestones, array $completed): array
+    {
+        $rows = [];
+        $ageMonths = $child->age_in_months;
+
+        foreach ($milestones as $month) {
+            if ($month > $ageMonths || in_array($month, $completed, true)) {
+                continue;
+            }
+
+            $rows[] = array_merge($this->baseRow($child), [
+                'category' => $category,
+                'item' => $label,
+                'detail' => $month.' mo milestone',
+                'due_date' => $child->dob->copy()->addMonths($month)->toDateString(),
+                'overdue' => $month < $ageMonths,
+                'bookable' => false,
+            ]);
+        }
+
+        return $rows;
     }
 
     private function vaccinationProgress(Child $child, array $schedule): array
@@ -205,6 +336,50 @@ class ChildHealthSummaryService
             'weight_trend' => $weightTrend,
             'current_status' => $latest?->growth_status,
             'completion_percent' => $completionPercent,
+        ];
+    }
+
+    /**
+     * Child clinic attendance badge (§4.1).
+     *
+     * Mirrors the parent badge's "confirmed-but-passed = missed" rule using the
+     * child's growth visits as its attendance record:
+     * - completed: every growth record is an attended clinic visit;
+     * - missed: a growth record whose staff-set return_date has passed without
+     *   any later growth visit. Future return dates are still pending and
+     *   excluded, exactly like upcoming appointments are for the parent.
+     *
+     * rate = completed / (completed + missed) * 100
+     * Tier: Gold >= 90, Silver 70-89, Bronze < 70.
+     * Stars: round(rate / 20), capped at 5.
+     */
+    private function clinicAttendance($records): array
+    {
+        $completed = $records->count();
+
+        $missed = 0;
+        foreach ($records as $record) {
+            $returnDate = $record->return_date;
+            if ($returnDate && $returnDate->isPast()) {
+                $followedByLaterVisit = $records->contains(
+                    fn ($later) => $later->visit_date->greaterThan($record->visit_date)
+                );
+                if (! $followedByLaterVisit) {
+                    $missed++;
+                }
+            }
+        }
+
+        $rate = ($completed + $missed) > 0
+            ? (int) round(($completed / ($completed + $missed)) * 100)
+            : 0;
+
+        return [
+            'tier' => $rate >= 90 ? 'gold' : ($rate >= 70 ? 'silver' : 'bronze'),
+            'stars' => min(5, (int) round($rate / 20)),
+            'attendance_rate' => $rate,
+            'completed' => $completed,
+            'missed' => $missed,
         ];
     }
 

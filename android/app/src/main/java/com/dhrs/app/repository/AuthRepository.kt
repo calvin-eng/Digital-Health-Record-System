@@ -48,6 +48,47 @@ class AuthRepository(
         cachedUser = null
     }
 
+    /**
+     * Launch-time session restore (Phase B). Revalidates a persisted token against
+     * `GET /me`. A 401 clears the session (stale/expired token); a network failure
+     * keeps the stored session so the app works offline. Returns true when the user
+     * may enter the app (parent role).
+     */
+    suspend fun restoreSession(): Boolean {
+        if (tokenManager.getToken() == null) return false
+        return try {
+            val response = authApi.getMe()
+            when {
+                response.isSuccessful -> {
+                    val body = response.body()
+                    if (body == null) {
+                        (tokenManager.getRole() ?: "") == "parent"
+                    } else {
+                        cachedUser = body
+                        tokenManager.saveRole(body.role)
+                        tokenManager.saveUserInfo(body.name, body.email, body.phone)
+                        if (body.avatarUrl != null) {
+                            tokenManager.saveAvatarUrl(body.avatarUrl!!)
+                        }
+                        body.role == "parent"
+                    }
+                }
+                response.code() == 401 -> {
+                    tokenManager.clearToken()
+                    cachedUser = null
+                    false
+                }
+                else -> {
+                    // Server error / maintenance: trust the stored session and role.
+                    (tokenManager.getRole() ?: "") == "parent"
+                }
+            }
+        } catch (_: Exception) {
+            // Offline: trust the stored session and role.
+            (tokenManager.getRole() ?: "") == "parent"
+        }
+    }
+
     suspend fun isLoggedIn(): Boolean {
         return tokenManager.getToken() != null
     }

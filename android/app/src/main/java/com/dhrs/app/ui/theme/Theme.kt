@@ -16,6 +16,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -28,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -36,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -66,6 +70,29 @@ private val LightColorScheme = lightColorScheme(
     outlineVariant = Border
 )
 
+private val DarkColorScheme = darkColorScheme(
+    primary = Primary,
+    onPrimary = White,
+    primaryContainer = DarkCard,
+    onPrimaryContainer = DarkTextHi,
+    secondary = Secondary,
+    onSecondary = White,
+    secondaryContainer = DarkCard,
+    onSecondaryContainer = DarkTextHi,
+    background = DarkBg,
+    onBackground = DarkTextHi,
+    surface = DarkSurface,
+    onSurface = DarkTextHi,
+    surfaceVariant = DarkCard,
+    onSurfaceVariant = DarkTextMed,
+    error = Danger,
+    onError = White,
+    errorContainer = DangerBg,
+    onErrorContainer = Danger,
+    outline = DarkBorder,
+    outlineVariant = DarkBorder
+)
+
 private val AppShapes = Shapes(
     small = RoundedCornerShape(8.dp),
     medium = RoundedCornerShape(12.dp),
@@ -78,7 +105,7 @@ fun DHRSTheme(
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
-        colorScheme = LightColorScheme,
+        colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
         typography = Typography,
         shapes = AppShapes,
         content = content
@@ -184,20 +211,32 @@ fun DHRSAppBar(
             }
         },
         actions = {
-            TextButton(
-                onClick = onToggleLanguage,
-                modifier = Modifier.height(32.dp),
-                border = BorderStroke(1.dp, Color.White),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = Color.White
-                )
-            ) {
-                Text(
-                    text = if (currentLanguage == "en") "SW" else "EN",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium
-                )
+            val themeActions = LocalThemeActions.current
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = themeActions.onToggleDarkTheme) {
+                    Icon(
+                        imageVector = if (themeActions.isDark) Icons.Filled.WbSunny else Icons.Filled.DarkMode,
+                        contentDescription = stringResource(
+                            if (themeActions.isDark) R.string.toggle_light_mode else R.string.toggle_dark_mode
+                        ),
+                        tint = White
+                    )
+                }
+                TextButton(
+                    onClick = onToggleLanguage,
+                    modifier = Modifier.height(32.dp),
+                    border = BorderStroke(1.dp, Color.White),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text(
+                        text = if (currentLanguage == "en") "SW" else "EN",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(

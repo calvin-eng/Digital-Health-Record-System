@@ -45,7 +45,11 @@ fun BottomNavBar(
     onNavigate: (BottomNavItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(modifier = modifier.fillMaxWidth(), color = Surface, tonalElevation = 4.dp) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 4.dp
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -55,7 +59,7 @@ fun BottomNavBar(
         ) {
             items.forEach { item ->
                 val selected = currentRoute == item.route
-                val tint = if (selected) Primary else TextSecondary
+                val tint = if (selected) Primary else MaterialTheme.colorScheme.onSurfaceVariant
                 Column(
                     modifier = Modifier
                         .weight(1f)

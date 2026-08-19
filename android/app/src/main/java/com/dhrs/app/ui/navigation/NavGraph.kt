@@ -16,10 +16,10 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -41,6 +41,7 @@ import com.dhrs.app.repository.ChildrenRepository
 import com.dhrs.app.repository.MaternalRecordsRepository
 import com.dhrs.app.repository.NotificationsRepository
 import com.dhrs.app.repository.PatientRepository
+import com.dhrs.app.repository.ProfileRepository
 import com.dhrs.app.ui.screens.AccountScreen
 import com.dhrs.app.ui.screens.AppointmentDetailScreen
 import com.dhrs.app.ui.screens.AppointmentsScreen
@@ -48,13 +49,18 @@ import com.dhrs.app.ui.screens.ChangePasswordScreen
 import com.dhrs.app.ui.screens.ChildHealthCardScreen
 import com.dhrs.app.ui.screens.EditProfileScreen
 import com.dhrs.app.ui.screens.HealthRecordsScreen
+import com.dhrs.app.ui.screens.HelpScreen
 import com.dhrs.app.ui.screens.HomeScreen
 import com.dhrs.app.ui.screens.LoginScreen
 import com.dhrs.app.ui.screens.MyChildrenScreen
 import com.dhrs.app.ui.screens.NotificationsScreen
+import com.dhrs.app.ui.screens.PrivacyScreen
 import com.dhrs.app.ui.screens.RecordDetailScreen
+import com.dhrs.app.ui.screens.AboutScreen
 import com.dhrs.app.ui.theme.BottomNavBar
 import com.dhrs.app.ui.theme.BottomNavItem
+import com.dhrs.app.ui.theme.LocalThemeActions
+import com.dhrs.app.ui.theme.ThemeActions
 import com.dhrs.app.ui.viewmodel.AccountViewModel
 import com.dhrs.app.ui.viewmodel.AppointmentsViewModel
 import com.dhrs.app.ui.viewmodel.ChangePasswordViewModel
@@ -65,6 +71,7 @@ import com.dhrs.app.ui.viewmodel.HomeViewModel
 import com.dhrs.app.ui.viewmodel.LoginViewModel
 import com.dhrs.app.ui.viewmodel.MyChildrenViewModel
 import com.dhrs.app.ui.viewmodel.NotificationsViewModel
+import kotlinx.coroutines.launch
 
 object Routes {
     const val LOGIN = "login"
@@ -79,6 +86,9 @@ object Routes {
     const val ACCOUNT = "account"
     const val EDIT_PROFILE = "edit_profile"
     const val CHANGE_PASSWORD = "change_password"
+    const val HELP = "help"
+    const val PRIVACY = "privacy"
+    const val ABOUT = "about"
 
     fun childHealthCard(childId: Int) = "child_health_card/$childId"
     fun appointmentDetail(appointmentId: Int) = "appointment_detail/$appointmentId"
@@ -90,9 +100,13 @@ fun NavGraph(
     navController: NavHostController,
     app: DHRSApplication,
     currentLanguage: String = "en",
-    onToggleLanguage: () -> Unit = {}
+    onToggleLanguage: () -> Unit = {},
+    darkTheme: Boolean = false,
+    onToggleDarkTheme: () -> Unit = {},
+    startDestination: String = Routes.LOGIN
 ) {
     val authRepository = AuthRepository(app.networkModule.authApi, app.tokenManager)
+    val scope = rememberCoroutineScope()
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -138,7 +152,28 @@ fun NavGraph(
         }
     }
 
-    NavHost(navController = navController, startDestination = Routes.LOGIN) {
+    CompositionLocalProvider(
+        LocalThemeActions provides ThemeActions(
+            isDark = darkTheme,
+            onToggleDarkTheme = onToggleDarkTheme
+        ),
+        LocalCurrentRoute provides currentRoute,
+        LocalDrawerActions provides DrawerActions(
+            onNavigate = ::navigateToTab,
+            onSignOut = {
+                scope.launch {
+                    authRepository.logout()
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
+            },
+            onHelp = { navController.navigate(Routes.HELP) },
+            onPrivacy = { navController.navigate(Routes.PRIVACY) },
+            onAbout = { navController.navigate(Routes.ABOUT) }
+        )
+    ) {
+        NavHost(navController = navController, startDestination = startDestination) {
         composable(Routes.LOGIN) {
             val viewModel = viewModel<LoginViewModel>(
                 factory = LoginViewModel.Factory(
@@ -281,13 +316,7 @@ fun NavGraph(
         ) { backStackEntry ->
             val childId = backStackEntry.arguments?.getInt("childId") ?: return@composable
 
-            // Mobile is parent-only; always treat child screens as parent view. RCH staff flows are web-only.
-            var isRchStaff by remember { mutableStateOf(false) }
-            LaunchedEffect(Unit) {
-                // Ensure mobile never treats current user as RCH staff even if a role token exists.
-                isRchStaff = false
-            }
-
+            // Mobile is parent-only; this screen is read-only for parents.
             val viewModel = viewModel<ChildHealthCardViewModel>(
                 factory = ChildHealthCardViewModel.Factory(
                     ChildHealthRepository(app.networkModule.childHealthSummaryApi, app.tokenManager)
@@ -301,7 +330,6 @@ fun NavGraph(
                         popUpTo(0) { inclusive = true }
                     }
                 },
-                isRchStaff = isRchStaff,
                 viewModel = viewModel,
                 currentLanguage = currentLanguage,
                 onToggleLanguage = onToggleLanguage
@@ -389,7 +417,7 @@ fun NavGraph(
             val viewModel = viewModel<AccountViewModel>(
                 factory = AccountViewModel.Factory(
                     authRepository,
-                    app.networkModule.profileApi,
+                    ProfileRepository(app.networkModule.profileApi),
                     PatientRepository(app.networkModule.patientApi, app.tokenManager)
                 )
             )
@@ -460,6 +488,31 @@ fun NavGraph(
                 currentLanguage = currentLanguage,
                 onToggleLanguage = onToggleLanguage
             )
+        }
+
+        composable(Routes.HELP) {
+            HelpScreen(
+                onBack = { navController.popBackStack() },
+                currentLanguage = currentLanguage,
+                onToggleLanguage = onToggleLanguage
+            )
+        }
+
+        composable(Routes.PRIVACY) {
+            PrivacyScreen(
+                onBack = { navController.popBackStack() },
+                currentLanguage = currentLanguage,
+                onToggleLanguage = onToggleLanguage
+            )
+        }
+
+        composable(Routes.ABOUT) {
+            AboutScreen(
+                onBack = { navController.popBackStack() },
+                currentLanguage = currentLanguage,
+                onToggleLanguage = onToggleLanguage
+            )
+        }
         }
     }
 }

@@ -82,14 +82,14 @@ test('secretary can filter appointments by status', function () {
         'created_by' => $secretary->id,
         'scheduled_at' => now()->addDay(),
         'status' => 'completed',
-        'type' => 'general',
+        'type' => 'vaccination',
     ]);
     Appointment::create([
         'patient_id' => $bob->id,
         'created_by' => $secretary->id,
         'scheduled_at' => now()->addDay(),
         'status' => 'pending',
-        'type' => 'general',
+        'type' => 'vaccination',
     ]);
 
     $this->actingAs($secretary)
@@ -109,14 +109,14 @@ test('rch can filter appointments by status', function () {
         'created_by' => $rch->id,
         'scheduled_at' => now()->addDay(),
         'status' => 'completed',
-        'type' => 'general',
+        'type' => 'vaccination',
     ]);
     Appointment::create([
         'patient_id' => $bob->id,
         'created_by' => $rch->id,
         'scheduled_at' => now()->addDay(),
         'status' => 'pending',
-        'type' => 'general',
+        'type' => 'vaccination',
     ]);
 
     $this->actingAs($rch)
@@ -138,14 +138,14 @@ test('secretary can filter appointments by patient name', function () {
         'created_by' => $secretary->id,
         'scheduled_at' => now()->addDay(),
         'status' => 'pending',
-        'type' => 'general',
+        'type' => 'vaccination',
     ]);
     Appointment::create([
         'patient_id' => $bob->id,
         'created_by' => $secretary->id,
         'scheduled_at' => now()->addDay(),
         'status' => 'pending',
-        'type' => 'general',
+        'type' => 'vaccination',
     ]);
 
     $this->actingAs($secretary)
@@ -165,14 +165,14 @@ test('rch can filter appointments by patient name', function () {
         'created_by' => $rch->id,
         'scheduled_at' => now()->addDay(),
         'status' => 'pending',
-        'type' => 'general',
+        'type' => 'vaccination',
     ]);
     Appointment::create([
         'patient_id' => $bob->id,
         'created_by' => $rch->id,
         'scheduled_at' => now()->addDay(),
         'status' => 'pending',
-        'type' => 'general',
+        'type' => 'vaccination',
     ]);
 
     $this->actingAs($rch)
@@ -194,14 +194,14 @@ test('appointments can be filtered by date range', function () {
         'created_by' => $secretary->id,
         'scheduled_at' => '2026-01-15 10:00:00',
         'status' => 'pending',
-        'type' => 'general',
+        'type' => 'vaccination',
     ]);
     Appointment::create([
         'patient_id' => $bob->id,
         'created_by' => $secretary->id,
         'scheduled_at' => '2026-03-15 10:00:00',
         'status' => 'pending',
-        'type' => 'general',
+        'type' => 'vaccination',
     ]);
 
     $this->actingAs($secretary)
@@ -226,19 +226,19 @@ function changeRequestFor(User $user, Patient $patient, array $attrs = []): Appo
     $secretary = User::factory()->create(['role' => 'secretary', 'is_active' => true]);
 
     $appointment = Appointment::create([
-        'patient_id'   => $patient->id,
-        'created_by'   => $secretary->id,
+        'patient_id' => $patient->id,
+        'created_by' => $secretary->id,
         'scheduled_at' => now()->addDays(5)->format('Y-m-d H:i:s'),
-        'status'       => 'confirmed',
-        'type'         => 'general',
+        'status' => 'confirmed',
+        'type' => 'vaccination',
     ]);
 
     return AppointmentChangeRequest::create(array_merge([
         'appointment_id' => $appointment->id,
-        'requested_by'   => $user->id,
-        'reason'         => 'reschedule_conflict',
+        'requested_by' => $user->id,
+        'reason' => 'reschedule_conflict',
         'requested_date' => now()->addDays(10)->toDateString(),
-        'status'         => 'pending',
+        'status' => 'pending',
     ], $attrs));
 }
 

@@ -5,11 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.dhrs.app.data.remote.dto.BadgeDto
 import com.dhrs.app.data.remote.dto.ChildSummaryInfo
-import com.dhrs.app.data.remote.dto.DewormingRequest
-import com.dhrs.app.data.remote.dto.GrowthRecordRequest
 import com.dhrs.app.data.remote.dto.HealthSummaryDto
-import com.dhrs.app.data.remote.dto.VaccinationRequest
-import com.dhrs.app.data.remote.dto.VitaminRequest
 import com.dhrs.app.repository.ChildHealthRepository
 import com.dhrs.app.util.Resource
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,10 +20,7 @@ data class ChildHealthCardUiState(
     val badges: List<BadgeDto> = emptyList(),
     val newlyAwardedBadges: List<BadgeDto> = emptyList(),
     val error: String? = null,
-    val isLoggedOut: Boolean = false,
-    val isSaving: Boolean = false,
-    val saveSuccess: String? = null,
-    val saveError: String? = null
+    val isLoggedOut: Boolean = false
 )
 
 class ChildHealthCardViewModel(
@@ -60,102 +53,6 @@ class ChildHealthCardViewModel(
                 is Resource.Loading -> { }
             }
         }
-    }
-
-    fun createVaccination(childId: Int, request: VaccinationRequest) {
-        viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isSaving = true, saveError = null, saveSuccess = null)
-            when (val result = repository.createVaccination(childId, request)) {
-                is Resource.Success -> {
-                    _uiState.value = _uiState.value.copy(
-                        isSaving = false,
-                        saveSuccess = "Chanjo imehifadhiwa"
-                    )
-                    loadSummary(childId)
-                }
-                is Resource.Error -> {
-                    _uiState.value = _uiState.value.copy(
-                        isSaving = false,
-                        saveError = result.message,
-                        isLoggedOut = result.message == "Session expired. Please login again."
-                    )
-                }
-                is Resource.Loading -> { }
-            }
-        }
-    }
-
-    fun createGrowthRecord(childId: Int, request: GrowthRecordRequest) {
-        viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isSaving = true, saveError = null, saveSuccess = null)
-            when (val result = repository.createGrowthRecord(childId, request)) {
-                is Resource.Success -> {
-                    _uiState.value = _uiState.value.copy(
-                        isSaving = false,
-                        saveSuccess = "Hudhurio limehifadhiwa"
-                    )
-                    loadSummary(childId)
-                }
-                is Resource.Error -> {
-                    _uiState.value = _uiState.value.copy(
-                        isSaving = false,
-                        saveError = result.message,
-                        isLoggedOut = result.message == "Session expired. Please login again."
-                    )
-                }
-                is Resource.Loading -> { }
-            }
-        }
-    }
-
-    fun createVitaminRecord(childId: Int, request: VitaminRequest) {
-        viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isSaving = true, saveError = null, saveSuccess = null)
-            when (val result = repository.createVitaminRecord(childId, request)) {
-                is Resource.Success -> {
-                    _uiState.value = _uiState.value.copy(
-                        isSaving = false,
-                        saveSuccess = "Vitamini A imehifadhiwa"
-                    )
-                    loadSummary(childId)
-                }
-                is Resource.Error -> {
-                    _uiState.value = _uiState.value.copy(
-                        isSaving = false,
-                        saveError = result.message,
-                        isLoggedOut = result.message == "Session expired. Please login again."
-                    )
-                }
-                is Resource.Loading -> { }
-            }
-        }
-    }
-
-    fun createDewormingRecord(childId: Int, request: DewormingRequest) {
-        viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isSaving = true, saveError = null, saveSuccess = null)
-            when (val result = repository.createDewormingRecord(childId, request)) {
-                is Resource.Success -> {
-                    _uiState.value = _uiState.value.copy(
-                        isSaving = false,
-                        saveSuccess = "Dawa za minyoo zimehifadhiwa"
-                    )
-                    loadSummary(childId)
-                }
-                is Resource.Error -> {
-                    _uiState.value = _uiState.value.copy(
-                        isSaving = false,
-                        saveError = result.message,
-                        isLoggedOut = result.message == "Session expired. Please login again."
-                    )
-                }
-                is Resource.Loading -> { }
-            }
-        }
-    }
-
-    fun clearSaveState() {
-        _uiState.value = _uiState.value.copy(saveSuccess = null, saveError = null)
     }
 
     fun clearNewlyAwardedBadges() {

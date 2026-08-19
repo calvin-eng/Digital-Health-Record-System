@@ -7,6 +7,7 @@ use App\Models\Appointment;
 use App\Models\Patient;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class AppointmentController extends Controller
 {
@@ -31,28 +32,32 @@ class AppointmentController extends Controller
     public function show(Appointment $appointment)
     {
         $appointment->load(['patient', 'rchUser', 'createdBy']);
+
         return view('secretary.appointments.show', compact('appointment'));
     }
 
     public function create()
     {
-        $patients = Patient::orderBy('name')->get();
+        $patients = Patient::withCount('children')->orderBy('name')->get();
         $rchStaff = User::where('role', 'rch')->orderBy('name')->get();
+
         return view('secretary.appointments.create', compact('patients', 'rchStaff'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'patient_id'   => 'required|exists:patients,id',
-            'rch_user_id'  => 'nullable|exists:users,id',
+            'patient_id' => 'required|exists:patients,id',
+            'rch_user_id' => 'nullable|exists:users,id',
             'scheduled_at' => 'required|date|after:now',
-            'type'         => 'required|in:antenatal,postnatal,vaccination,general',
-            'notes'        => 'nullable|string',
+            'type' => 'required|in:antenatal,postnatal,vaccination',
+            'notes' => 'nullable|string',
         ]);
 
         $validated['created_by'] = auth()->id();
         $validated['status'] = 'pending';
+
+        $this->ensureVaccinationPatientHasChild($validated);
 
         Appointment::create($validated);
 
@@ -62,21 +67,24 @@ class AppointmentController extends Controller
 
     public function edit(Appointment $appointment)
     {
-        $patients = Patient::orderBy('name')->get();
+        $patients = Patient::withCount('children')->orderBy('name')->get();
         $rchStaff = User::where('role', 'rch')->orderBy('name')->get();
+
         return view('secretary.appointments.edit', compact('appointment', 'patients', 'rchStaff'));
     }
 
     public function update(Request $request, Appointment $appointment)
     {
         $validated = $request->validate([
-            'patient_id'   => 'required|exists:patients,id',
-            'rch_user_id'  => 'nullable|exists:users,id',
+            'patient_id' => 'required|exists:patients,id',
+            'rch_user_id' => 'nullable|exists:users,id',
             'scheduled_at' => 'required|date',
-            'type'         => 'required|in:antenatal,postnatal,vaccination,general',
-            'status'       => 'required|in:pending,confirmed,completed,cancelled',
-            'notes'        => 'nullable|string',
+            'type' => 'required|in:antenatal,postnatal,vaccination,consultation',
+            'status' => 'required|in:pending,confirmed,completed,cancelled',
+            'notes' => 'nullable|string',
         ]);
+
+        $this->ensureVaccinationPatientHasChild($validated);
 
         $appointment->update($validated);
 
@@ -84,9 +92,25 @@ class AppointmentController extends Controller
             ->with('success', 'Appointment updated.');
     }
 
+    private function ensureVaccinationPatientHasChild(array $validated): void
+    {
+        if (($validated['type'] ?? null) !== 'vaccination') {
+            return;
+        }
+
+        $patient = Patient::find($validated['patient_id']);
+
+        if (! $patient || $patient->children()->doesntExist()) {
+            throw ValidationException::withMessages([
+                'type' => 'This patient has no registered children — vaccination appointments require a child record.',
+            ]);
+        }
+    }
+
     public function destroy(Appointment $appointment)
     {
         $appointment->delete();
+
         return redirect()->route('secretary.appointments.index')
             ->with('success', 'Appointment cancelled and removed.');
     }

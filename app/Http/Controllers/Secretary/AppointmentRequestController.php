@@ -43,7 +43,7 @@ class AppointmentRequestController extends Controller
             'reviewed_by' => auth()->id(),
         ]);
 
-        if (in_array($appointment->type, ['vaccination', 'antenatal', 'postnatal'], true) && $appointment->rchUser) {
+        if ($appointment->rchUser) {
             $appointment->rchUser->notify(new AppointmentChangeApproved($appointment));
         }
 

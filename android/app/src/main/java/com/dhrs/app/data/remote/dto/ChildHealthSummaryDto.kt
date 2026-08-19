@@ -38,7 +38,12 @@ data class HealthSummaryDto(
     @Json(name = "vaccinations") val vaccinations: VaccinationSummaryDto,
     @Json(name = "vitamin_a") val vitaminA: VitaminSummaryDto,
     @Json(name = "deworming") val deworming: DewormingSummaryDto,
-    @Json(name = "growth") val growth: GrowthSummaryDto
+    @Json(name = "growth") val growth: GrowthSummaryDto,
+    @Json(name = "attendance_tier") val attendanceTier: String? = null,
+    @Json(name = "attendance_stars") val attendanceStars: Int? = null,
+    @Json(name = "attendance_rate") val attendanceRate: Int? = null,
+    @Json(name = "attendance_completed") val attendanceCompleted: Int? = null,
+    @Json(name = "attendance_missed") val attendanceMissed: Int? = null
 )
 
 @JsonClass(generateAdapter = false)
@@ -99,7 +104,8 @@ data class GrowthSummaryDto(
 data class GrowthVisitDto(
     @Json(name = "date") val date: String?,
     @Json(name = "weight") val weightKg: Double?,
-    @Json(name = "status") val status: String?
+    @Json(name = "status") val status: String?,
+    @Json(name = "return_date") val returnDate: String? = null
 )
 
 // --- Request DTOs for data entry ---

@@ -25,6 +25,15 @@ val TextSecondary = Color(0xFF5B6B7E)
 val TextMuted = Color(0xFF94A3B8)
 val SurfaceVariant = Color(0xFFEFF3F7)
 
+/* Dark theme neutrals (§1.3 of UI/UX spec) */
+val DarkBg = Color(0xFF0F1923)
+val DarkSurface = Color(0xFF162232)
+val DarkCard = Color(0xFF1C2D42)
+val DarkBorder = Color(0xFF1E3450)
+val DarkTextHi = Color(0xFFE8F1F8)
+val DarkTextMed = Color(0xFF8AAEC8)
+val DarkTextLo = Color(0xFF5A80A0)
+
 /* Status colors: solid = dot/text, *Bg = chip background */
 val Success = Color(0xFF16A34A)
 val SuccessBg = Color(0xFFF0FDF4)

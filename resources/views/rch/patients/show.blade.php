@@ -21,6 +21,12 @@
                     <div><dt class="text-text-secondary">{{ __('Name') }}</dt><dd class="font-medium text-text-primary">{{ $patient->name }}</dd></div>
                     <div><dt class="text-text-secondary">{{ __('DOB') }}</dt><dd class="text-text-primary">{{ $patient->dob->format('d M Y') }} ({{ $patient->age() }} yrs)</dd></div>
                     <div><dt class="text-text-secondary">{{ __('Gender') }}</dt><dd class="text-text-primary">{{ __('patients.' . $patient->gender) }}</dd></div>
+                    <div><dt class="text-text-secondary">{{ __('Category') }}</dt><dd>
+                        <span class="px-2 py-0.5 rounded text-xs
+                            {{ $patient->patient_category === 'postnatal' ? 'bg-success-bg text-success' : 'bg-info-bg text-info' }}">
+                            {{ __('patients.' . $patient->patient_category) }}
+                        </span>
+                    </dd></div>
                     <div><dt class="text-text-secondary">{{ __('Phone') }}</dt><dd class="text-text-primary">{{ $patient->phone ?? '—' }}</dd></div>
                     <div><dt class="text-text-secondary">{{ __('Next of Kin') }}</dt><dd class="text-text-primary">{{ $patient->next_of_kin ?? '—' }}</dd></div>
                     <div><dt class="text-text-secondary">{{ __('Next of Kin Phone') }}</dt><dd class="text-text-primary">{{ $patient->next_of_kin_phone ?? '—' }}</dd></div>
@@ -28,11 +34,64 @@
             </div>
 
             {{-- Maternal Records --}}
-            <div class="bg-surface border border-border rounded-lg p-6">
+            <div class="bg-surface border border-border rounded-lg p-6" x-data="{ showSuggest: false }">
                 <div class="flex justify-between items-center mb-4">
                     <h3 class="text-lg font-medium text-text-primary">{{ __('Maternal Records') }}</h3>
-                    <a href="{{ route('rch.patients.records.create', $patient) }}"
-                       class="bg-primary text-white px-3 py-1.5 rounded text-sm hover:bg-primary-dark">+ {{ __('Add Record') }}</a>
+                    <div class="flex gap-2">
+                        <a href="{{ route('rch.patients.records.create', $patient) }}"
+                           class="bg-primary text-white px-3 py-1.5 rounded text-sm hover:bg-primary-dark">+ {{ __('Add Record') }}</a>
+                        <button type="button" @click="showSuggest = ! showSuggest"
+                                class="px-3 py-1.5 rounded text-sm border border-primary text-primary hover:bg-primary-tint">
+                            {{ __('Suggest Next Visit') }}
+                        </button>
+                    </div>
+                </div>
+                {{-- Visit progress vs recommended WHO contact count --}}
+                <div class="mb-4">
+                    <div class="flex justify-between items-center mb-1 text-sm">
+                        <span class="text-text-secondary">
+                            {{ $progress['visits_completed'] }} {{ __('of') }} {{ $progress['visits_recommended'] }} {{ __('recommended') }} {{ __('patients.' . $progress['category']) }} {{ __('visits') }}
+                        </span>
+                        @if($progress['is_complete'])
+                            <span class="px-2 py-0.5 rounded text-xs font-medium bg-success-bg text-success">{{ __('Complete') }}</span>
+                        @endif
+                    </div>
+                    <div class="h-2 rounded overflow-hidden bg-border">
+                        <div class="h-2 rounded {{ $progress['is_complete'] ? 'bg-success' : 'bg-info' }}"
+                             style="width: {{ min(100, $progress['visits_recommended'] > 0 ? round($progress['visits_completed'] * 100 / $progress['visits_recommended']) : 0) }}%"></div>
+                    </div>
+                </div>
+
+                {{-- Next-visit suggestion (RCH suggests, secretary approves) --}}
+                <div x-show="showSuggest" class="border rounded-lg p-4 mb-4 bg-surface">
+                    <form action="{{ route('rch.patients.maternal-visit-suggestions.store', $patient) }}" method="POST" class="space-y-3">
+                        @csrf
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">{{ __('Visit Type') }} *</label>
+                                <select name="visit_type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">
+                                    <option value="antenatal" {{ old('visit_type', $patient->patient_category) === 'antenatal' ? 'selected' : '' }}>{{ __('patients.antenatal') }}</option>
+                                    <option value="postnatal" {{ old('visit_type', $patient->patient_category) === 'postnatal' ? 'selected' : '' }}>{{ __('patients.postnatal') }}</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">{{ __('Suggested Date') }} *</label>
+                                <input type="date" name="suggested_date" value="{{ old('suggested_date', $nextVisitDate?->format('Y-m-d')) }}"
+                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">
+                            </div>
+                        </div>
+                        @if(! $nextVisitDate)
+                            <p class="text-xs text-warning">{{ __('No automatic date available (schedule exhausted or no child anchor) — please set the date manually.') }}</p>
+                        @endif
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">{{ __('Reason') }} <span class="text-gray-400">{{ __('(optional)') }}</span></label>
+                            <input type="text" name="reason" value="{{ old('reason') }}" placeholder="{{ __('e.g. Next scheduled ANC contact') }}"
+                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="bg-primary text-white px-4 py-1.5 rounded text-sm hover:bg-primary-dark">{{ __('Submit Suggestion') }}</button>
+                        </div>
+                    </form>
                 </div>
                 @forelse($patient->maternalRecords as $record)
                 <div class="border rounded p-4 mb-3 text-sm">

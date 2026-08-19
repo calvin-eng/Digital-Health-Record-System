@@ -16,6 +16,12 @@
                     <div><dt class="text-text-secondary">Name</dt><dd class="font-medium text-text-primary">{{ $patient->name }}</dd></div>
                     <div><dt class="text-text-secondary">DOB</dt><dd class="text-text-primary">{{ $patient->dob->format('d M Y') }} ({{ $patient->age() }} yrs)</dd></div>
                     <div><dt class="text-text-secondary">{{ __('Gender') }}</dt><dd class="text-text-primary">{{ __('patients.' . $patient->gender) }}</dd></div>
+                    <div><dt class="text-text-secondary">{{ __('Category') }}</dt><dd>
+                        <span class="px-2 py-0.5 rounded text-xs
+                            {{ $patient->patient_category === 'postnatal' ? 'bg-success-bg text-success' : 'bg-info-bg text-info' }}">
+                            {{ __('patients.' . $patient->patient_category) }}
+                        </span>
+                    </dd></div>
                     <div><dt class="text-text-secondary">Phone</dt><dd class="text-text-primary">{{ $patient->phone ?? '—' }}</dd></div>
                     <div><dt class="text-text-secondary">Next of Kin</dt><dd class="text-text-primary">{{ $patient->next_of_kin ?? '—' }}</dd></div>
                     <div><dt class="text-text-secondary">NOK Phone</dt><dd class="text-text-primary">{{ $patient->next_of_kin_phone ?? '—' }}</dd></div>
@@ -24,9 +30,14 @@
                 </dl>
             </div>
 
-            {{-- Children --}}
+            {{-- Children - postnatal only: basic info, no clinical detail (RCH-only) --}}
+            @if($patient->patient_category === 'postnatal')
             <div class="bg-surface border border-border rounded-lg p-6">
-                <h3 class="text-lg font-medium text-text-primary mb-4">Children ({{ $patient->children->count() }})</h3>
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-medium text-text-primary">Children ({{ $patient->children->count() }})</h3>
+                    <a href="{{ route('secretary.patients.children.create', $patient) }}"
+                       class="bg-primary text-white px-3 py-1.5 rounded text-sm hover:bg-primary-dark">+ {{ __('Add Child') }}</a>
+                </div>
                 @forelse($patient->children as $child)
                     <div class="border rounded p-3 mb-2 text-sm">
                         <span class="font-medium">{{ $child->name }}</span> —
@@ -34,16 +45,17 @@
                         <span class="text-text-primary">{{ __('patients.' . $child->gender) }}</span>
                     </div>
                 @empty
-                    <p class="text-text-muted text-sm">No children recorded.</p>
+                    <p class="text-text-muted text-sm">{{ __('No children recorded.') }}</p>
                 @endforelse
             </div>
+            @endif
 
             {{-- Appointments --}}
             <div class="bg-surface border border-border rounded-lg p-6">
                 <h3 class="text-lg font-medium text-text-primary mb-4">Appointments ({{ $patient->appointments->count() }})</h3>
                 @forelse($patient->appointments as $appt)
                     <div class="border rounded p-3 mb-2 text-sm flex justify-between">
-                        <span class="text-text-secondary">{{ $appt->scheduled_at->format('d M Y H:i') }} — {{ ucfirst($appt->type) }}</span>
+                        <span class="text-text-secondary">{{ $appt->scheduled_at->format('d M Y H:i') }} — {{ __($appt->type) }}</span>
                         <span class="capitalize px-2 py-0.5 rounded text-xs font-semibold
                             {{ $appt->status === 'confirmed' ? 'bg-success-bg text-success' : '' }}
                             {{ $appt->status === 'pending'   ? 'bg-warning-bg text-warning' : '' }}

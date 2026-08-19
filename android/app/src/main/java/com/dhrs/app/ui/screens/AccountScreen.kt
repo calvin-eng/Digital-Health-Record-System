@@ -3,8 +3,8 @@ package com.dhrs.app.ui.screens
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +23,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Close
@@ -32,7 +31,6 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -61,11 +59,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.dhrs.app.R
-import com.dhrs.app.data.remote.dto.ParentBadgeResponse
 import com.dhrs.app.ui.navigation.AppDrawerHost
 import com.dhrs.app.ui.theme.CurvedHeader
 import com.dhrs.app.ui.theme.Danger
@@ -75,12 +71,10 @@ import com.dhrs.app.ui.theme.Surface
 import com.dhrs.app.ui.theme.TextPrimary
 import com.dhrs.app.ui.theme.TextMuted
 import com.dhrs.app.ui.theme.TextSecondary
-import com.dhrs.app.ui.theme.TierBronze
-import com.dhrs.app.ui.theme.TierGold
-import com.dhrs.app.ui.theme.TierSilver
-import com.dhrs.app.ui.theme.TierStarEmpty
-import com.dhrs.app.ui.theme.TierStarGold
+import com.dhrs.app.ui.theme.TierMedallionBadge
 import com.dhrs.app.ui.theme.White
+import com.dhrs.app.ui.theme.badgeTierLabelRes
+import com.dhrs.app.ui.theme.tierColor
 import com.dhrs.app.ui.viewmodel.AccountViewModel
 
 @Composable
@@ -161,13 +155,19 @@ fun AccountScreen(
                 email = state.email,
                 avatarUrl = state.avatarUrl,
                 isUploading = state.isUploading,
+                tier = state.badge?.tier,
                 onAvatarClick = { showPhotoSheet = true }
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             state.badge?.let { badge ->
-                AttendanceBadgeCard(badge)
+                TierMedallionBadge(
+                    tier = badge.tier,
+                    stars = badge.stars,
+                    title = stringResource(badgeTierLabelRes(badge.tier)),
+                    subtitle = stringResource(R.string.badge_attendance_subtitle, badge.attendanceRate)
+                )
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
@@ -252,36 +252,49 @@ private fun ProfileCard(
     email: String,
     avatarUrl: String?,
     isUploading: Boolean,
+    tier: String? = null,
     onAvatarClick: () -> Unit
 ) {
     SectionCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            val ringColor = tier?.let { tierColor(it) }
             Box(
                 modifier = Modifier
-                    .size(72.dp)
+                    .size(84.dp)
                     .clip(CircleShape)
-                    .background(PrimaryDark.copy(alpha = 0.08f))
-                    .clickable(enabled = !isUploading, onClick = onAvatarClick),
+                    .background(ringColor?.copy(alpha = 0.15f) ?: Color.Transparent)
+                    .then(
+                        if (ringColor != null) Modifier.border(3.dp, ringColor, CircleShape) else Modifier
+                    ),
                 contentAlignment = Alignment.Center
             ) {
-                if (isUploading) {
-                    CircularProgressIndicator(modifier = Modifier.size(28.dp))
-                } else if (avatarUrl != null) {
-                    AsyncImage(
-                        model = avatarUrl,
-                        contentDescription = stringResource(R.string.profile_picture),
-                        modifier = Modifier.size(72.dp).clip(CircleShape),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
-                    val initials = name.split(" ").filter { it.isNotEmpty() }
-                        .take(2).joinToString("") { it.first().uppercase() }
-                    Text(
-                        text = initials.ifEmpty { "?" },
-                        color = PrimaryDark,
-                        fontWeight = FontWeight.SemiBold,
-                        style = MaterialTheme.typography.titleLarge
-                    )
+                Box(
+                    modifier = Modifier
+                        .size(72.dp)
+                        .clip(CircleShape)
+                        .background(PrimaryDark.copy(alpha = 0.08f))
+                        .clickable(enabled = !isUploading, onClick = onAvatarClick),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (isUploading) {
+                        CircularProgressIndicator(modifier = Modifier.size(28.dp))
+                    } else if (avatarUrl != null) {
+                        AsyncImage(
+                            model = avatarUrl,
+                            contentDescription = stringResource(R.string.profile_picture),
+                            modifier = Modifier.size(72.dp).clip(CircleShape),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        val initials = name.split(" ").filter { it.isNotEmpty() }
+                            .take(2).joinToString("") { it.first().uppercase() }
+                        Text(
+                            text = initials.ifEmpty { "?" },
+                            color = PrimaryDark,
+                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                    }
                 }
             }
 
@@ -325,86 +338,6 @@ private fun ProfileDetailRow(icon: ImageVector, text: String) {
             color = TextSecondary
         )
     }
-}
-
-@Composable
-private fun AttendanceBadgeCard(badge: ParentBadgeResponse) {
-    val tierColor = badgeTierColor(badge.tier)
-    SectionCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(64.dp)
-                    .clip(CircleShape)
-                    .background(tierColor.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = badgeTierEmoji(badge.tier),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontSize = 28.sp
-                )
-            }
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(badgeTierLabelRes(badge.tier)),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                StarRow(stars = badge.stars)
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = stringResource(R.string.badge_attendance_subtitle, badge.attendanceRate),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun StarRow(stars: Int) {
-    Row {
-        repeat(5) { index ->
-            Icon(
-                imageVector = if (index < stars) Icons.Filled.Star else Icons.Outlined.Star,
-                contentDescription = null,
-                tint = if (index < stars) TierStarGold else TierStarEmpty,
-                modifier = Modifier.size(18.dp)
-            )
-            if (index < 4) {
-                Spacer(modifier = Modifier.width(2.dp))
-            }
-        }
-    }
-}
-
-private fun badgeTierColor(tier: String): Color = when (tier) {
-    "gold" -> TierGold
-    "silver" -> TierSilver
-    "bronze" -> TierBronze
-    else -> TierBronze
-}
-
-@StringRes
-private fun badgeTierLabelRes(tier: String): Int = when (tier) {
-    "gold" -> R.string.badge_tier_gold
-    "silver" -> R.string.badge_tier_silver
-    "bronze" -> R.string.badge_tier_bronze
-    else -> R.string.badge_tier_bronze
-}
-
-private fun badgeTierEmoji(tier: String): String = when (tier) {
-    "gold" -> "\uD83E\uDD47"
-    "silver" -> "\uD83E\uDD48"
-    "bronze" -> "\uD83E\uDD49"
-    else -> "\uD83E\uDD49"
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

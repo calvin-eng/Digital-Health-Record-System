@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PinDrop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -110,7 +111,9 @@ fun HomeScreen(
             HomeHeader(
                 currentLanguage = currentLanguage,
                 onToggleLanguage = onToggleLanguage,
-                onMenuClick = openDrawer
+                onMenuClick = openDrawer,
+                avatarUrl = state.avatarUrl,
+                userName = state.patient?.name
             )
 
             Column(
@@ -130,16 +133,10 @@ fun HomeScreen(
                     state.isLoading -> {
                         CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
                     }
-                    state.error != null -> {
-                        SectionCard(containerColor = DangerBg) {
-                            Text(
-                                text = state.error!!,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Danger
-                            )
-                        }
+state.error != null -> {
+                        ErrorStateCard(message = state.error!!, onRetry = { viewModel.loadPatient() })
                     }
-                    patient != null -> {
+                patient != null -> {
                         PatientCard(patient = patient, onClick = onNavigateToAccount)
 
                         Spacer(modifier = Modifier.height(20.dp))
@@ -214,6 +211,9 @@ fun HomeScreen(
                         icon = Icons.AutoMirrored.Filled.Logout
                     )
                 }
+                else -> {
+                    EmptyStateCard(onRetry = { viewModel.loadPatient() })
+                }
             }
         }
         }
@@ -246,11 +246,15 @@ fun HomeScreen(
 private fun HomeHeader(
     currentLanguage: String,
     onToggleLanguage: () -> Unit,
-    onMenuClick: () -> Unit
+    onMenuClick: () -> Unit,
+    avatarUrl: String?,
+    userName: String?
 ) {
     CurvedHeader(
         onBack = null,
         onMenuClick = onMenuClick,
+        avatarUrl = avatarUrl,
+        userName = userName,
         currentLanguage = currentLanguage,
         onToggleLanguage = onToggleLanguage
     ) {
@@ -293,6 +297,61 @@ private fun timeGreeting(firstName: String): String {
         hour < 12 -> stringResource(R.string.good_morning, firstName)
         hour < 17 -> stringResource(R.string.good_afternoon, firstName)
         else -> stringResource(R.string.good_evening, firstName)
+    }
+}
+
+@Composable
+private fun ErrorStateCard(message: String, onRetry: () -> Unit) {
+    SectionCard(containerColor = DangerBg) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Danger
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            TextButton(
+                onClick = onRetry,
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                Text(
+                    text = stringResource(R.string.retry),
+                    color = Primary,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyStateCard(onRetry: () -> Unit) {
+    SectionCard(containerColor = InfoBg) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Icon(
+                imageVector = Icons.Outlined.Info,
+                contentDescription = null,
+                tint = Info,
+                modifier = Modifier.size(28.dp)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.no_data),
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextSecondary
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            TextButton(
+                onClick = onRetry,
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                Text(
+                    text = stringResource(R.string.retry),
+                    color = Primary,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
     }
 }
 
