@@ -1,5 +1,6 @@
 package com.dhrs.app.ui.viewmodel
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -21,7 +22,7 @@ data class HomeUiState(
     val patient: PatientResponse? = null,
     val upcomingAppointment: AppointmentResponse? = null,
     val avatarUrl: String? = null,
-    val error: String? = null,
+    @StringRes val errorRes: Int? = null,
     val isLoggedOut: Boolean = false
 )
 
@@ -53,7 +54,7 @@ class HomeViewModel(
                     _uiState.value = HomeUiState(isLoading = false, patient = result.data, avatarUrl = avatarUrl)
                 }
                 is Resource.Error -> {
-                    _uiState.value = HomeUiState(isLoading = false, error = result.message, avatarUrl = avatarUrl)
+                    _uiState.value = HomeUiState(isLoading = false, errorRes = result.messageRes, avatarUrl = avatarUrl)
                 }
                 is Resource.Loading -> { }
             }

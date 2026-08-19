@@ -50,7 +50,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dhrs.app.R
 import com.dhrs.app.data.remote.dto.AppointmentResponse
-import com.dhrs.app.ui.theme.Border
 import com.dhrs.app.ui.navigation.AppDrawerHost
 import com.dhrs.app.ui.theme.CurvedHeader
 import com.dhrs.app.ui.theme.Danger
@@ -61,8 +60,6 @@ import com.dhrs.app.ui.theme.PrimaryButton
 import com.dhrs.app.ui.theme.SectionCard
 import com.dhrs.app.ui.theme.StatusChip
 import com.dhrs.app.ui.theme.StatusVariant
-import com.dhrs.app.ui.theme.TextPrimary
-import com.dhrs.app.ui.theme.TextSecondary
 import com.dhrs.app.ui.theme.White
 import com.dhrs.app.ui.viewmodel.AppointmentsViewModel
 import kotlinx.coroutines.delay
@@ -126,28 +123,28 @@ fun AppointmentDetailScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
-            state.submitMessage?.let { message ->
+            state.submitMessageRes?.let { res ->
                 SectionCard(containerColor = InfoBg) {
                     Text(
-                        text = message,
+                        text = stringResource(res),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Info
                     )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
             }
-            state.submitError?.let { message ->
+            state.submitErrorRes?.let { res ->
                 SectionCard(containerColor = DangerBg) {
                     Text(
-                        text = message,
+                        text = stringResource(res),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Danger
                     )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
             }
-            LaunchedEffect(state.submitMessage, state.submitError) {
-                if (state.submitMessage != null || state.submitError != null) {
+            LaunchedEffect(state.submitMessageRes, state.submitErrorRes) {
+                if (state.submitMessageRes != null || state.submitErrorRes != null) {
                     delay(3500)
                     viewModel.clearSubmitMessage()
                 }
@@ -215,14 +212,14 @@ private fun AppointmentSummaryCard(appointment: AppointmentResponse) {
             Text(
                 text = formatAppointmentDateTime(appointment.scheduledAt),
                 style = MaterialTheme.typography.titleSmall,
-                color = TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = appointment.type.replaceFirstChar { it.uppercase() },
                 style = MaterialTheme.typography.titleMedium,
-                color = TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.SemiBold
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -233,32 +230,32 @@ private fun AppointmentSummaryCard(appointment: AppointmentResponse) {
                     Icon(
                         imageVector = Icons.Outlined.Person,
                         contentDescription = null,
-                        tint = TextSecondary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = stringResource(R.string.staff_label, appointment.rchStaff),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
             if (!appointment.notes.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(10.dp))
-                HorizontalDivider(thickness = 1.dp, color = Border)
+                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
                     text = stringResource(R.string.notes).uppercase(),
                     style = MaterialTheme.typography.labelMedium,
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = appointment.notes,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextPrimary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
@@ -276,7 +273,7 @@ private fun ChangeRequestCard(
             Text(
                 text = stringResource(R.string.request_change).uppercase(),
                 style = MaterialTheme.typography.labelMedium,
-                color = TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.SemiBold
             )
 
@@ -298,7 +295,7 @@ private fun ChangeRequestCard(
                     Text(
                         text = reason,
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 if (!changeRequest.customReason.isNullOrBlank()) {
@@ -306,7 +303,7 @@ private fun ChangeRequestCard(
                     Text(
                         text = changeRequest.customReason,
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

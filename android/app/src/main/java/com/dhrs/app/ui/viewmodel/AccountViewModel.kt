@@ -2,9 +2,11 @@ package com.dhrs.app.ui.viewmodel
 
 import android.content.Context
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.dhrs.app.R
 import com.dhrs.app.data.remote.dto.ParentBadgeResponse
 import com.dhrs.app.repository.AuthRepository
 import com.dhrs.app.repository.PatientRepository
@@ -29,8 +31,8 @@ data class AccountUiState(
     val avatarUrl: String? = null,
     val isUploading: Boolean = false,
     val isRemoving: Boolean = false,
-    val photoMessage: String? = null,
-    val error: String? = null,
+    @StringRes val photoMessage: Int? = null,
+    @StringRes val errorRes: Int? = null,
     val isLoggedOut: Boolean = false
 )
 
@@ -67,7 +69,7 @@ class AccountViewModel(
             when (val result = patientRepository.getPatient()) {
                 is Resource.Success -> regNo = result.data.regNumber
                 is Resource.Error -> {
-                    if (result.message == "Session expired. Please login again.") {
+                    if (result.messageRes == R.string.session_expired) {
                         _uiState.value = _uiState.value.copy(isLoggedOut = true)
                     }
                 }
@@ -92,7 +94,7 @@ class AccountViewModel(
                     _uiState.value = _uiState.value.copy(badge = result.data)
                 }
                 is Resource.Error -> {
-                    if (result.message == "Session expired. Please login again.") {
+                    if (result.messageRes == R.string.session_expired) {
                         _uiState.value = _uiState.value.copy(isLoggedOut = true)
                     }
                 }
@@ -103,11 +105,11 @@ class AccountViewModel(
 
     fun uploadProfilePicture(uri: Uri, context: Context) {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isUploading = true, error = null)
+            _uiState.value = _uiState.value.copy(isUploading = true, errorRes = null)
             try {
                 val inputStream = context.contentResolver.openInputStream(uri)
                 val bytes = inputStream?.readBytes() ?: run {
-                    _uiState.value = _uiState.value.copy(isUploading = false, error = "Could not read image")
+                    _uiState.value = _uiState.value.copy(isUploading = false, errorRes = R.string.err_could_not_read_image)
                     return@launch
                 }
                 inputStream.close()
@@ -121,37 +123,37 @@ class AccountViewModel(
                         _uiState.value = _uiState.value.copy(isUploading = false, avatarUrl = result.data)
                     }
                     is Resource.Error -> {
-                        if (result.message == "Session expired. Please login again.") {
+                        if (result.messageRes == R.string.session_expired) {
                             _uiState.value = _uiState.value.copy(isUploading = false, isLoggedOut = true)
                         } else {
-                            _uiState.value = _uiState.value.copy(isUploading = false, error = "Hitilafu ya kupakia picha")
+                            _uiState.value = _uiState.value.copy(isUploading = false, errorRes = R.string.err_upload_failed)
                         }
                     }
                     is Resource.Loading -> { }
                 }
             } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(isUploading = false, error = "Hitilafu ya kupakia picha")
+                _uiState.value = _uiState.value.copy(isUploading = false, errorRes = R.string.err_upload_failed)
             }
         }
     }
 
     fun deleteProfilePicture() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isRemoving = true, error = null, photoMessage = null)
+            _uiState.value = _uiState.value.copy(isRemoving = true, errorRes = null, photoMessage = null)
             when (val result = profileRepository.deleteProfilePicture()) {
                 is Resource.Success -> {
                     authRepository.clearAvatarUrl()
                     _uiState.value = _uiState.value.copy(
                         isRemoving = false,
                         avatarUrl = null,
-                        photoMessage = "Photo removed"
+                        photoMessage = R.string.photo_removed
                     )
                 }
                 is Resource.Error -> {
-                    if (result.message == "Session expired. Please login again.") {
+                    if (result.messageRes == R.string.session_expired) {
                         _uiState.value = _uiState.value.copy(isRemoving = false, isLoggedOut = true)
                     } else {
-                        _uiState.value = _uiState.value.copy(isRemoving = false, error = "Failed to remove photo")
+                        _uiState.value = _uiState.value.copy(isRemoving = false, errorRes = R.string.err_remove_photo_failed)
                     }
                 }
                 is Resource.Loading -> { }

@@ -67,10 +67,6 @@ import com.dhrs.app.ui.theme.CurvedHeader
 import com.dhrs.app.ui.theme.Danger
 import com.dhrs.app.ui.theme.PrimaryDark
 import com.dhrs.app.ui.theme.SectionCard
-import com.dhrs.app.ui.theme.Surface
-import com.dhrs.app.ui.theme.TextPrimary
-import com.dhrs.app.ui.theme.TextMuted
-import com.dhrs.app.ui.theme.TextSecondary
 import com.dhrs.app.ui.theme.TierMedallionBadge
 import com.dhrs.app.ui.theme.White
 import com.dhrs.app.ui.theme.badgeTierLabelRes
@@ -104,12 +100,15 @@ fun AccountScreen(
         return
     }
 
-    LaunchedEffect(state.error) {
-        state.error?.let { snackbarHostState.showSnackbar(it) }
+    val errorText = state.errorRes?.let { stringResource(it) }
+    val photoMessageText = state.photoMessage?.let { stringResource(it) }
+
+    LaunchedEffect(state.errorRes) {
+        errorText?.let { snackbarHostState.showSnackbar(it) }
     }
 
     LaunchedEffect(state.photoMessage) {
-        state.photoMessage?.let {
+        photoMessageText?.let {
             snackbarHostState.showSnackbar(it)
             viewModel.clearPhotoMessage()
         }
@@ -239,7 +238,7 @@ fun AccountScreen(
                     contentScale = ContentScale.Fit
                 )
             },
-            containerColor = Surface
+            containerColor = MaterialTheme.colorScheme.surface
         )
     }
 }
@@ -305,7 +304,7 @@ private fun ProfileCard(
                     text = name,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = TextPrimary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 regNo?.let {
@@ -328,14 +327,14 @@ private fun ProfileDetailRow(icon: ImageVector, text: String) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = TextMuted,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(16.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            color = TextSecondary
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -356,7 +355,7 @@ private fun PhotoActionSheet(
                 text = stringResource(R.string.profile_photo),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
             )
             if (hasPhoto) {
@@ -428,7 +427,7 @@ private fun PhotoActionRow(
             text = label,
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium,
-            color = if (enabled) TextPrimary else TextMuted
+            color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -471,14 +470,14 @@ private fun SettingsRow(
                     text = label,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
-                    color = TextPrimary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 if (value != null) {
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = value,
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -486,7 +485,7 @@ private fun SettingsRow(
             Icon(
                 imageVector = Icons.Filled.ChevronRight,
                 contentDescription = null,
-                tint = TextMuted
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

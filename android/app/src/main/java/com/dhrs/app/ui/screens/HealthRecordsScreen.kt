@@ -55,7 +55,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dhrs.app.R
 import com.dhrs.app.data.remote.dto.MaternalProgressResponse
 import com.dhrs.app.data.remote.dto.MaternalRecordResponse
-import com.dhrs.app.ui.theme.Border
 import com.dhrs.app.ui.navigation.AppDrawerHost
 import com.dhrs.app.ui.theme.CurvedHeader
 import com.dhrs.app.ui.theme.Danger
@@ -68,10 +67,6 @@ import com.dhrs.app.ui.theme.SectionCard
 import com.dhrs.app.ui.theme.StatusChip
 import com.dhrs.app.ui.theme.StatusVariant
 import com.dhrs.app.ui.theme.Success
-import com.dhrs.app.ui.theme.SurfaceVariant
-import com.dhrs.app.ui.theme.TextMuted
-import com.dhrs.app.ui.theme.TextPrimary
-import com.dhrs.app.ui.theme.TextSecondary
 import com.dhrs.app.ui.theme.Warning
 import com.dhrs.app.ui.theme.White
 import com.dhrs.app.ui.viewmodel.HealthRecordsViewModel
@@ -160,10 +155,10 @@ fun HealthRecordsScreen(
                 state.isLoading -> {
                     CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
                 }
-                state.error != null -> {
+                state.errorRes != null -> {
                     SectionCard(containerColor = DangerBg) {
                         Text(
-                            text = state.error!!,
+                            text = stringResource(state.errorRes!!),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Danger
                         )
@@ -173,14 +168,14 @@ fun HealthRecordsScreen(
                     Text(
                         text = stringResource(R.string.no_maternal_records),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 filteredRecords.isEmpty() -> {
                     Text(
                         text = stringResource(R.string.no_records_match),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 else -> {
@@ -214,7 +209,7 @@ private fun SearchBar(
             modifier = Modifier
                 .weight(1f)
                 .clip(RoundedCornerShape(12.dp))
-                .background(SurfaceVariant)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
@@ -223,7 +218,7 @@ private fun SearchBar(
                 Icon(
                     imageVector = Icons.Outlined.Search,
                     contentDescription = null,
-                    tint = TextSecondary,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -232,7 +227,7 @@ private fun SearchBar(
                     onValueChange = onQueryChange,
                     modifier = Modifier.weight(1f),
                     singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = TextPrimary),
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                     cursorBrush = SolidColor(Primary),
                     decorationBox = { innerTextField ->
                         Box {
@@ -240,7 +235,7 @@ private fun SearchBar(
                                 Text(
                                     text = stringResource(R.string.search_records_hint),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = TextMuted
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             innerTextField()
@@ -311,7 +306,7 @@ private fun MaternalProgressCard(progress: MaternalProgressResponse?) {
                 Text(
                     text = stringResource(R.string.maternal_visits),
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.SemiBold
                 )
                 StatusChip(
@@ -335,7 +330,7 @@ private fun MaternalProgressCard(progress: MaternalProgressResponse?) {
                         categoryName
                     ),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (progress.isComplete) {
                     StatusChip(label = stringResource(R.string.complete), variant = StatusVariant.Success)
@@ -354,7 +349,7 @@ private fun MaternalProgressCard(progress: MaternalProgressResponse?) {
                     .fillMaxWidth()
                     .height(6.dp)
                     .clip(RoundedCornerShape(3.dp))
-                    .background(Border)
+                    .background(MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Box(
                     modifier = Modifier
@@ -366,7 +361,7 @@ private fun MaternalProgressCard(progress: MaternalProgressResponse?) {
             }
 
             Spacer(modifier = Modifier.height(12.dp))
-            HorizontalDivider(thickness = 1.dp, color = Border)
+            HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
             Spacer(modifier = Modifier.height(12.dp))
 
             val nextVisit = progress.nextVisit
@@ -380,7 +375,7 @@ private fun MaternalProgressCard(progress: MaternalProgressResponse?) {
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(if (confirmed) PrimaryTint else SurfaceVariant),
+                            .background(if (confirmed) PrimaryTint else MaterialTheme.colorScheme.surfaceVariant),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -397,13 +392,13 @@ private fun MaternalProgressCard(progress: MaternalProgressResponse?) {
                                 if (confirmed) R.string.upcoming_appointment else R.string.estimated_next_visit
                             ),
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (confirmed) Primary else TextSecondary,
+                            color = if (confirmed) Primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = if (confirmed) FontWeight.SemiBold else FontWeight.Normal
                         )
                         Text(
                             text = formatDate(nextVisit.date ?: ""),
                             style = MaterialTheme.typography.titleSmall,
-                            color = TextPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -412,7 +407,7 @@ private fun MaternalProgressCard(progress: MaternalProgressResponse?) {
                 Text(
                     text = stringResource(R.string.no_next_visit_scheduled),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -445,7 +440,7 @@ private fun RecordCard(
                 Text(
                     text = formatDate(record.visitDate),
                     style = MaterialTheme.typography.labelLarge,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -454,7 +449,7 @@ private fun RecordCard(
                 Text(
                     text = "${stringResource(R.string.gestation)}: ${record.gestationWeeks} ${stringResource(R.string.weeks)}",
                     style = MaterialTheme.typography.titleSmall,
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -503,19 +498,19 @@ private fun RecordCard(
 
             if (!record.notes.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(12.dp))
-                HorizontalDivider(thickness = 1.dp, color = Border)
+                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = stringResource(R.string.notes).uppercase(),
                     style = MaterialTheme.typography.labelMedium,
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = record.notes!!,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextPrimary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
@@ -564,13 +559,13 @@ private fun StatItem(stat: RecordStat, modifier: Modifier = Modifier) {
         Text(
             text = stat.label,
             style = MaterialTheme.typography.labelSmall,
-            color = TextSecondary
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = stat.value,
             style = MaterialTheme.typography.titleSmall,
-            color = TextPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.SemiBold,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis

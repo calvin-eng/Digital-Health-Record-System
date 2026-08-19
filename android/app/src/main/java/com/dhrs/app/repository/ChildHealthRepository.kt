@@ -1,5 +1,6 @@
 package com.dhrs.app.repository
 
+import com.dhrs.app.R
 import com.dhrs.app.data.local.TokenManager
 import com.dhrs.app.data.remote.api.ChildHealthSummaryApi
 import com.dhrs.app.data.remote.dto.ChildHealthSummaryResponse
@@ -20,12 +21,12 @@ class ChildHealthRepository(
                 200 -> Resource.Success(response.body()!!)
                 401 -> {
                     tokenManager.clearToken()
-                    Resource.Error("Session expired. Please login again.")
+                    Resource.Error(R.string.session_expired)
                 }
-                else -> Resource.Error("Failed to load health summary (${response.code()})")
+                else -> Resource.Error(R.string.err_load_failed)
             }
         } catch (e: Exception) {
-            Resource.Error("Network error: ${e.localizedMessage}")
+            Resource.Error(R.string.network_error)
         }
     }
 
@@ -39,13 +40,13 @@ class ChildHealthRepository(
                 200, 201 -> Resource.Success(Unit)
                 401 -> {
                     tokenManager.clearToken()
-                    Resource.Error("Session expired. Please login again.")
+                    Resource.Error(R.string.session_expired)
                 }
-                422 -> Resource.Error("Invalid data: ${response.errorBody()?.string() ?: "Unknown error"}")
-                else -> Resource.Error("Failed to save vaccination (${response.code()})")
+                422 -> Resource.Error(R.string.err_invalid_data)
+                else -> Resource.Error(R.string.err_save_failed)
             }
         } catch (e: Exception) {
-            Resource.Error("Network error: ${e.localizedMessage}")
+            Resource.Error(R.string.network_error)
         }
     }
 
@@ -59,13 +60,13 @@ class ChildHealthRepository(
                 200, 201 -> Resource.Success(Unit)
                 401 -> {
                     tokenManager.clearToken()
-                    Resource.Error("Session expired. Please login again.")
+                    Resource.Error(R.string.session_expired)
                 }
-                422 -> Resource.Error("Invalid data: ${response.errorBody()?.string() ?: "Unknown error"}")
-                else -> Resource.Error("Failed to save growth record (${response.code()})")
+                422 -> Resource.Error(R.string.err_invalid_data)
+                else -> Resource.Error(R.string.err_save_failed)
             }
         } catch (e: Exception) {
-            Resource.Error("Network error: ${e.localizedMessage}")
+            Resource.Error(R.string.network_error)
         }
     }
 
@@ -79,13 +80,13 @@ class ChildHealthRepository(
                 200, 201 -> Resource.Success(Unit)
                 401 -> {
                     tokenManager.clearToken()
-                    Resource.Error("Session expired. Please login again.")
+                    Resource.Error(R.string.session_expired)
                 }
-                422 -> Resource.Error("Invalid data: ${response.errorBody()?.string() ?: "Unknown error"}")
-                else -> Resource.Error("Failed to save vitamin record (${response.code()})")
+                422 -> Resource.Error(R.string.err_invalid_data)
+                else -> Resource.Error(R.string.err_save_failed)
             }
         } catch (e: Exception) {
-            Resource.Error("Network error: ${e.localizedMessage}")
+            Resource.Error(R.string.network_error)
         }
     }
 
@@ -99,13 +100,13 @@ class ChildHealthRepository(
                 200, 201 -> Resource.Success(Unit)
                 401 -> {
                     tokenManager.clearToken()
-                    Resource.Error("Session expired. Please login again.")
+                    Resource.Error(R.string.session_expired)
                 }
-                422 -> Resource.Error("Invalid data: ${response.errorBody()?.string() ?: "Unknown error"}")
-                else -> Resource.Error("Failed to save deworming record (${response.code()})")
+                422 -> Resource.Error(R.string.err_invalid_data)
+                else -> Resource.Error(R.string.err_save_failed)
             }
         } catch (e: Exception) {
-            Resource.Error("Network error: ${e.localizedMessage}")
+            Resource.Error(R.string.network_error)
         }
     }
 }

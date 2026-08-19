@@ -31,8 +31,6 @@ import com.dhrs.app.ui.theme.Primary
 import com.dhrs.app.ui.theme.SectionCard
 import com.dhrs.app.ui.theme.Secondary
 import com.dhrs.app.ui.theme.Success
-import com.dhrs.app.ui.theme.TextPrimary
-import com.dhrs.app.ui.theme.TextSecondary
 import com.dhrs.app.ui.theme.White
 
 @Composable
@@ -118,13 +116,13 @@ private fun PrivacySection(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = TextPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = body,
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

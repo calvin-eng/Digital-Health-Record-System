@@ -39,7 +39,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dhrs.app.R
 import com.dhrs.app.data.remote.dto.MaternalRecordResponse
 import com.dhrs.app.ui.navigation.AppDrawerHost
-import com.dhrs.app.ui.theme.Border
 import com.dhrs.app.ui.theme.CurvedHeader
 import com.dhrs.app.ui.theme.Danger
 import com.dhrs.app.ui.theme.DangerBg
@@ -50,8 +49,6 @@ import com.dhrs.app.ui.theme.Secondary
 import com.dhrs.app.ui.theme.SectionCard
 import com.dhrs.app.ui.theme.StatusChip
 import com.dhrs.app.ui.theme.StatusVariant
-import com.dhrs.app.ui.theme.TextPrimary
-import com.dhrs.app.ui.theme.TextSecondary
 import com.dhrs.app.ui.theme.White
 import com.dhrs.app.ui.viewmodel.HealthRecordsViewModel
 import java.time.LocalDate
@@ -154,7 +151,7 @@ private fun RecordDetailCard(record: MaternalRecordResponse) {
                 Text(
                     text = formatDate(record.visitDate),
                     style = MaterialTheme.typography.labelLarge,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Spacer(modifier = Modifier.height(16.dp))
@@ -222,19 +219,19 @@ private fun RecordDetailCard(record: MaternalRecordResponse) {
 
             if (!record.notes.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(4.dp))
-                HorizontalDivider(thickness = 1.dp, color = Border)
+                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = stringResource(R.string.notes).uppercase(),
                     style = MaterialTheme.typography.labelMedium,
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = record.notes.orEmpty(),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextPrimary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
@@ -254,7 +251,7 @@ private fun RecordReadOnlyNote() {
             Text(
                 text = stringResource(R.string.record_read_only_note),
                 style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -282,13 +279,13 @@ private fun DetailRow(
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = TextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth(0.4f)
         )
         Text(
             text = value,
             style = MaterialTheme.typography.titleSmall,
-            color = TextPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.SemiBold
         )
     }

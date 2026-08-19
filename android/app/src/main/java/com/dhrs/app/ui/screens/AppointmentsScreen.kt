@@ -49,8 +49,6 @@ import com.dhrs.app.ui.theme.PrimaryTint
 import com.dhrs.app.ui.theme.SectionCard
 import com.dhrs.app.ui.theme.StatusChip
 import com.dhrs.app.ui.theme.StatusVariant
-import com.dhrs.app.ui.theme.TextPrimary
-import com.dhrs.app.ui.theme.TextSecondary
 import com.dhrs.app.ui.theme.White
 import com.dhrs.app.ui.viewmodel.AppointmentsViewModel
 import java.time.LocalDateTime
@@ -132,10 +130,10 @@ fun AppointmentsScreen(
                         CircularProgressIndicator()
                     }
                 }
-                state.error != null -> {
+                state.errorRes != null -> {
                     SectionCard(containerColor = DangerBg) {
                         Text(
-                            text = state.error!!,
+                            text = stringResource(state.errorRes!!),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Danger
                         )
@@ -149,7 +147,7 @@ fun AppointmentsScreen(
                         Text(
                             text = stringResource(R.string.no_appointments),
                             style = MaterialTheme.typography.bodyLarge,
-                            color = TextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -191,7 +189,7 @@ private fun AppointmentTabs(
                 Text(
                     text = stringResource(tab.labelRes),
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (isSelected) Primary else TextSecondary,
+                    color = if (isSelected) Primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -250,21 +248,21 @@ private fun AppointmentRow(
                 Text(
                     text = formatAppointmentDateTime(appointment.scheduledAt),
                     style = MaterialTheme.typography.titleSmall,
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = appointment.type.replaceFirstChar { it.uppercase() },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (!appointment.rchStaff.isNullOrBlank()) {
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = stringResource(R.string.staff_label, appointment.rchStaff),
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -275,7 +273,7 @@ private fun AppointmentRow(
             Icon(
                 imageVector = Icons.Filled.ChevronRight,
                 contentDescription = null,
-                tint = TextSecondary
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

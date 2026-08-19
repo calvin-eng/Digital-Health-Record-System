@@ -43,9 +43,6 @@ import com.dhrs.app.ui.theme.PrimaryTint
 import com.dhrs.app.ui.theme.SectionCard
 import com.dhrs.app.ui.theme.Secondary
 import com.dhrs.app.ui.theme.Success
-import com.dhrs.app.ui.theme.TextMuted
-import com.dhrs.app.ui.theme.TextPrimary
-import com.dhrs.app.ui.theme.TextSecondary
 import com.dhrs.app.ui.theme.Warning
 import com.dhrs.app.ui.theme.White
 import com.dhrs.app.ui.viewmodel.NotificationsViewModel
@@ -108,10 +105,10 @@ fun NotificationsScreen(
                         CircularProgressIndicator()
                     }
                 }
-                state.error != null -> {
+                state.errorRes != null -> {
                     SectionCard(containerColor = DangerBg) {
                         Text(
-                            text = state.error!!,
+                            text = stringResource(state.errorRes!!),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Danger
                         )
@@ -125,7 +122,7 @@ fun NotificationsScreen(
                         Text(
                             text = stringResource(R.string.no_notifications),
                             style = MaterialTheme.typography.bodyLarge,
-                            color = TextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -175,13 +172,13 @@ private fun NotificationRow(notification: NotificationResponse) {
                         text = notification.message,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = if (isUnread) FontWeight.Bold else FontWeight.Normal,
-                        color = TextPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = notification.createdAt,
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

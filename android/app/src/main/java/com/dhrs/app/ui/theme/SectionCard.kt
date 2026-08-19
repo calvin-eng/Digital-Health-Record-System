@@ -20,7 +20,7 @@ fun SectionCard(
     title: String? = null,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(16.dp),
-    containerColor: Color = Surface,
+    containerColor: Color? = null,
     content: @Composable () -> Unit
 ) {
     ClinicalCard(modifier = modifier.fillMaxWidth(), containerColor = containerColor) {
@@ -29,7 +29,7 @@ fun SectionCard(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
             }

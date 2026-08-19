@@ -71,10 +71,6 @@ import com.dhrs.app.ui.theme.Secondary
 import com.dhrs.app.ui.theme.SectionCard
 import com.dhrs.app.ui.theme.StatusChip
 import com.dhrs.app.ui.theme.StatusVariant
-import com.dhrs.app.ui.theme.Surface
-import com.dhrs.app.ui.theme.TextMuted
-import com.dhrs.app.ui.theme.TextPrimary
-import com.dhrs.app.ui.theme.TextSecondary
 import com.dhrs.app.ui.theme.Warning
 import com.dhrs.app.ui.theme.WarningBg
 import com.dhrs.app.ui.theme.White
@@ -133,8 +129,8 @@ fun HomeScreen(
                     state.isLoading -> {
                         CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
                     }
-state.error != null -> {
-                        ErrorStateCard(message = state.error!!, onRetry = { viewModel.loadPatient() })
+state.errorRes != null -> {
+                        ErrorStateCard(message = stringResource(state.errorRes!!), onRetry = { viewModel.loadPatient() })
                     }
                 patient != null -> {
                         PatientCard(patient = patient, onClick = onNavigateToAccount)
@@ -144,7 +140,7 @@ state.error != null -> {
                         Text(
                             text = stringResource(R.string.quick_access),
                             style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold
                     )
 
@@ -237,7 +233,7 @@ state.error != null -> {
             },
             title = { Text(stringResource(R.string.logout)) },
             text = { Text(stringResource(R.string.logout_confirm_message)) },
-            containerColor = Surface
+            containerColor = MaterialTheme.colorScheme.surface
         )
     }
 }
@@ -280,13 +276,13 @@ private fun GreetingSection(firstName: String?) {
     Text(
         text = timeGreeting(name),
         style = MaterialTheme.typography.headlineMedium,
-        color = TextPrimary
+        color = MaterialTheme.colorScheme.onSurface
     )
     Spacer(modifier = Modifier.height(2.dp))
     Text(
         text = stringResource(R.string.welcome_to_portal),
         style = MaterialTheme.typography.bodyMedium,
-        color = TextSecondary
+        color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }
 
@@ -338,7 +334,7 @@ private fun EmptyStateCard(onRetry: () -> Unit) {
             Text(
                 text = stringResource(R.string.no_data),
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(12.dp))
             TextButton(
@@ -387,7 +383,7 @@ private fun PatientCard(patient: PatientResponse, onClick: () -> Unit) {
                 Text(
                     text = patient.name,
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -397,7 +393,7 @@ private fun PatientCard(patient: PatientResponse, onClick: () -> Unit) {
                     Text(
                         text = patient.regNumber,
                         style = MaterialTheme.typography.titleSmall,
-                        color = TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -406,7 +402,7 @@ private fun PatientCard(patient: PatientResponse, onClick: () -> Unit) {
             Icon(
                 imageVector = Icons.Filled.ChevronRight,
                 contentDescription = stringResource(R.string.account),
-                tint = TextSecondary
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -462,7 +458,7 @@ private fun QuickAccessCard(item: QuickAccessItem, modifier: Modifier = Modifier
             Text(
                 text = item.title,
                 style = MaterialTheme.typography.titleSmall,
-                color = TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -471,7 +467,7 @@ private fun QuickAccessCard(item: QuickAccessItem, modifier: Modifier = Modifier
             Text(
                 text = item.description,
                 style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -491,7 +487,7 @@ private fun UpcomingAppointmentSection(
                 Text(
                     text = stringResource(R.string.upcoming_appointment),
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -535,7 +531,7 @@ private fun UpcomingAppointmentSection(
                     Text(
                         text = appointment.type.replaceFirstChar { it.uppercase() },
                         style = MaterialTheme.typography.titleSmall,
-                        color = TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(4.dp))
@@ -543,14 +539,14 @@ private fun UpcomingAppointmentSection(
                         Icon(
                             imageVector = Icons.Outlined.CalendarMonth,
                             contentDescription = null,
-                            tint = TextSecondary,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = formatAppointmentDateTime(appointment.scheduledAt),
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     if (!appointment.rchStaff.isNullOrBlank()) {
@@ -559,14 +555,14 @@ private fun UpcomingAppointmentSection(
                             Icon(
                                 imageVector = Icons.Outlined.PinDrop,
                                 contentDescription = null,
-                                tint = TextSecondary,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = appointment.rchStaff,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -575,7 +571,7 @@ private fun UpcomingAppointmentSection(
                 Icon(
                     imageVector = Icons.Filled.ChevronRight,
                     contentDescription = stringResource(R.string.appointments),
-                    tint = TextSecondary
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         } else {
@@ -583,14 +579,14 @@ private fun UpcomingAppointmentSection(
                 Icon(
                     imageVector = Icons.Outlined.Event,
                     contentDescription = null,
-                    tint = TextMuted,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(24.dp)
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = stringResource(R.string.no_upcoming_appointments),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

@@ -1,5 +1,6 @@
 package com.dhrs.app.repository
 
+import com.dhrs.app.R
 import com.dhrs.app.data.local.TokenManager
 import com.dhrs.app.data.remote.api.NotificationsApi
 import com.dhrs.app.data.remote.dto.NotificationResponse
@@ -16,12 +17,12 @@ class NotificationsRepository(
                 200 -> Resource.Success(response.body() ?: emptyList())
                 401 -> {
                     tokenManager.clearToken()
-                    Resource.Error("Session expired. Please login again.")
+                    Resource.Error(R.string.session_expired)
                 }
-                else -> Resource.Error("Failed to load notifications (${response.code()})")
+                else -> Resource.Error(R.string.err_load_failed)
             }
         } catch (e: Exception) {
-            Resource.Error("Network error: ${e.localizedMessage}")
+            Resource.Error(R.string.network_error)
         }
     }
 
@@ -31,10 +32,10 @@ class NotificationsRepository(
             if (response.isSuccessful) {
                 Resource.Success(Unit)
             } else {
-                Resource.Error("Failed to mark as read (${response.code()})")
+                Resource.Error(R.string.err_mark_read_failed)
             }
         } catch (e: Exception) {
-            Resource.Error("Network error: ${e.localizedMessage}")
+            Resource.Error(R.string.network_error)
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿package com.dhrs.app.ui.screens
+package com.dhrs.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -68,7 +68,6 @@ import com.dhrs.app.data.remote.dto.VaccinationSummaryDto
 import com.dhrs.app.data.remote.dto.VaccineScheduleEntryDto
 import com.dhrs.app.data.remote.dto.VitaminSummaryDto
 import com.dhrs.app.R
-import com.dhrs.app.ui.theme.Border
 import com.dhrs.app.ui.theme.ClinicalCard
 import com.dhrs.app.ui.theme.DHRSAppBar
 import com.dhrs.app.ui.theme.Danger
@@ -81,13 +80,10 @@ import com.dhrs.app.ui.theme.SectionCard
 import com.dhrs.app.ui.theme.StatusChip
 import com.dhrs.app.ui.theme.StatusVariant
 import com.dhrs.app.ui.theme.Success
-import com.dhrs.app.ui.theme.TextMuted
-import com.dhrs.app.ui.theme.TextPrimary
-import com.dhrs.app.ui.theme.TextSecondary
 import com.dhrs.app.ui.theme.TierMedallionBadge
 import com.dhrs.app.ui.theme.Warning
-import com.dhrs.app.ui.theme.White
 import com.dhrs.app.ui.theme.WarningOrange
+import com.dhrs.app.ui.common.localizedGender
 import com.dhrs.app.ui.theme.badgeTierLabelRes
 import com.dhrs.app.ui.viewmodel.ChildHealthCardViewModel
 
@@ -128,10 +124,10 @@ fun ChildHealthCardScreen(
                     CircularProgressIndicator()
                 }
             }
-            state.error != null -> {
+            state.errorRes != null -> {
                 Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                     ClinicalCard {
-                        Text(text = state.error!!, modifier = Modifier.padding(16.dp), color = Danger)
+                        Text(text = stringResource(state.errorRes!!), modifier = Modifier.padding(16.dp), color = Danger)
                     }
                 }
             }
@@ -244,13 +240,13 @@ private fun IdentityCard(name: String, dob: String, ageInMonths: Int, gender: St
                         text = stringResource(R.string.child_clinic_card).uppercase(),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = name,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
-                        color = TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -258,7 +254,7 @@ private fun IdentityCard(name: String, dob: String, ageInMonths: Int, gender: St
             Column(modifier = Modifier.fillMaxWidth()) {
                 InfoRow(stringResource(R.string.dob), dob.take(10))
                 InfoRow(stringResource(R.string.age), stringResource(R.string.age_months_value, ageInMonths))
-                InfoRow(stringResource(R.string.gender), gender.replaceFirstChar { it.uppercase() })
+                InfoRow(stringResource(R.string.gender), localizedGender(gender))
                 InfoRow(stringResource(R.string.birth_weight), birthWeight?.let { stringResource(R.string.weight_value, it) } ?: "\u2014")
             }
         }
@@ -268,7 +264,7 @@ private fun IdentityCard(name: String, dob: String, ageInMonths: Int, gender: St
 @Composable
 private fun InfoRow(label: String, value: String) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-        Text(text = label, modifier = Modifier.width(140.dp), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+        Text(text = label, modifier = Modifier.width(140.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(text = value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
     }
 }
@@ -316,6 +312,7 @@ private fun BadgePill(badge: BadgeDto) {
     }
 }
 
+@Composable
 private fun badgePillColor(icon: String?): Color = when (icon) {
     "syringe" -> Success
     "progress" -> MedicalBlue
@@ -324,7 +321,7 @@ private fun badgePillColor(icon: String?): Color = when (icon) {
     "star" -> Warning
     "cake" -> Secondary
     "celebration" -> Warning
-    else -> TextMuted
+    else -> MaterialTheme.colorScheme.onSurfaceVariant
 }
 
 private fun badgeIcon(key: String?): ImageVector = when (key) {
@@ -354,15 +351,15 @@ private fun VisitLogTableCard(growth: GrowthSummaryDto) {
                 Row(modifier = Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(visit.date?.take(10) ?: "\u2014", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall)
                     Text(visit.weightKg?.let { stringResource(R.string.weight_value, it) } ?: "\u2014", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
-                    val sColor = when (visit.status) { "nzuri" -> Success; "hafifu" -> Warning; "mbaya" -> Danger; else -> TextMuted }
+                    val sColor = when (visit.status) { "nzuri" -> Success; "hafifu" -> Warning; "mbaya" -> Danger; else -> MaterialTheme.colorScheme.onSurfaceVariant }
                     val sLabel = when (visit.status) { "nzuri" -> stringResource(R.string.good); "hafifu" -> stringResource(R.string.fair); "mbaya" -> stringResource(R.string.poor); else -> visit.status?.uppercase() ?: "\u2014" }
                     Text(sLabel, modifier = Modifier.width(100.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = sColor, textAlign = TextAlign.Center)
-                    Text(visit.returnDate?.take(10) ?: "\u2014", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, color = TextMuted, textAlign = TextAlign.Center)
+                    Text(visit.returnDate?.take(10) ?: "\u2014", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                 }
             }
         }
         Spacer(modifier = Modifier.height(8.dp))
-        Text(stringResource(R.string.total_visits, growth.totalVisits), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+        Text(stringResource(R.string.total_visits, growth.totalVisits), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -396,20 +393,20 @@ private fun VaccinationChecklistCard(summary: VaccinationSummaryDto) {
                 }
                 if (index != summary.schedule.lastIndex) {
                     Spacer(modifier = Modifier.height(8.dp))
-                    HorizontalDivider(thickness = 1.dp, color = Border)
+                    HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
                     Spacer(modifier = Modifier.height(8.dp))
                 }
             }
         }
 
         Spacer(modifier = Modifier.height(12.dp))
-        HorizontalDivider(thickness = 1.dp, color = Border)
+        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
         Spacer(modifier = Modifier.height(12.dp))
         Text(
             text = stringResource(R.string.doses_count, summary.totalDosesGiven, summary.totalDosesExpected, summary.vaccinationCompletionPercent),
             style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.Medium,
-            color = TextSecondary
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -426,7 +423,7 @@ private fun VaccineGroupHeader(vax: VaccineScheduleEntryDto) {
             text = vaccineDescription(vax.vaccineName),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
-            color = TextPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
         StatusChip(label = chipLabel, variant = chipVariant)
@@ -461,21 +458,21 @@ private fun DoseRow(vax: VaccineScheduleEntryDto, doseNumber: Int, isLast: Boole
                 text = doseText,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
-                color = TextPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
             subtitle?.let {
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
         StatusChip(label = chipLabel, variant = chipVariant)
     }
     if (!isLast) {
-        HorizontalDivider(thickness = 1.dp, color = Border)
+        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
@@ -488,7 +485,7 @@ private fun EmptyState(message: String) {
         Text(
             text = message,
             style = MaterialTheme.typography.bodyMedium,
-            color = TextMuted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
     }
@@ -497,7 +494,7 @@ private fun EmptyState(message: String) {
 @Composable
 private fun VitaminDewormingCard(vitamin: VitaminSummaryDto, deworming: DewormingSummaryDto, childAgeMonths: Int) {
     Column {
-        Text(stringResource(R.string.vitamin_a_label), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium, color = TextSecondary)
+        Text(stringResource(R.string.vitamin_a_label), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(4.dp))
         val vaMonths = listOf(6, 12, 18, 24, 30, 36, 42, 48, 54).filter { it <= childAgeMonths }
         if (vaMonths.isEmpty()) {
@@ -507,10 +504,10 @@ private fun VitaminDewormingCard(vitamin: VitaminSummaryDto, deworming: Dewormin
         }
 
         Spacer(modifier = Modifier.height(12.dp))
-        HorizontalDivider(thickness = 1.dp, color = Border)
+        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
         Spacer(modifier = Modifier.height(12.dp))
 
-        Text(stringResource(R.string.deworming_label), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium, color = TextSecondary)
+        Text(stringResource(R.string.deworming_label), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(4.dp))
         val dwMonths = listOf(12, 18, 24, 30, 36, 42, 48, 54).filter { it <= childAgeMonths }
         if (dwMonths.isEmpty()) {
@@ -528,9 +525,9 @@ private fun MilestoneRow(months: List<Int>, apiMilestones: List<MilestoneDto>, o
             val apiMs = apiMilestones.find { it.month == month }
             val completed = apiMs?.given != null
             val isOverdue = overdueMilestones.contains(month)
-            val chipColor = when { completed -> Success; isOverdue -> Danger; else -> TextMuted }
-            val borderClr = when { completed -> Success; isOverdue -> Danger; else -> Border }
-            val bgColor = when { completed -> PrimaryTint; else -> White }
+            val chipColor = when { completed -> Success; isOverdue -> Danger; else -> MaterialTheme.colorScheme.onSurfaceVariant }
+            val borderClr = when { completed -> Success; isOverdue -> Danger; else -> MaterialTheme.colorScheme.outlineVariant }
+            val bgColor = when { completed -> PrimaryTint; else -> MaterialTheme.colorScheme.surface }
 
             androidx.compose.material3.Card(
                 modifier = Modifier.padding(end = 6.dp),
@@ -566,7 +563,7 @@ private fun OverallProgressCard(overallPercent: Int, vaxPercent: Int, vitaminPer
             }
         }
         Spacer(modifier = Modifier.height(4.dp))
-        Text(text = stringResource(R.string.overall_progress), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = TextSecondary)
+        Text(text = stringResource(R.string.overall_progress), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -578,8 +575,8 @@ private fun OverallProgressCard(overallPercent: Int, vaxPercent: Int, vitaminPer
         Spacer(modifier = Modifier.height(6.dp))
 
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.growth_label), modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-            Text(stringResource(R.string.visits_recorded, totalVisits), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, color = TextPrimary)
+            Text(stringResource(R.string.growth_label), modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.visits_recorded, totalVisits), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
@@ -588,13 +585,13 @@ private fun OverallProgressCard(overallPercent: Int, vaxPercent: Int, vitaminPer
 private fun MiniProgressBar(label: String, percent: Int) {
     val barColor = when { percent >= 80 -> Success; percent >= 50 -> Warning; else -> Danger }
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text("$label:", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+        Text("$label:", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         LinearProgressIndicator(
             progress = { percent / 100f },
             modifier = Modifier.weight(1f).height(8.dp).padding(end = 8.dp),
             color = barColor,
             trackColor = barColor.copy(alpha = 0.15f),
         )
-        Text("$percent%", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+        Text("$percent%", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

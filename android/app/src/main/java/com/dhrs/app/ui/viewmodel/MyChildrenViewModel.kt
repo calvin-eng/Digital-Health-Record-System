@@ -1,8 +1,10 @@
 package com.dhrs.app.ui.viewmodel
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.dhrs.app.R
 import com.dhrs.app.data.remote.dto.ChildResponse
 import com.dhrs.app.repository.ChildrenRepository
 import com.dhrs.app.util.Resource
@@ -14,7 +16,7 @@ import kotlinx.coroutines.launch
 data class MyChildrenUiState(
     val isLoading: Boolean = true,
     val children: List<ChildResponse> = emptyList(),
-    val error: String? = null,
+    @StringRes val errorRes: Int? = null,
     val isLoggedOut: Boolean = false
 )
 
@@ -42,8 +44,8 @@ class MyChildrenViewModel(
                 is Resource.Error -> {
                     _uiState.value = MyChildrenUiState(
                         isLoading = false,
-                        error = result.message,
-                        isLoggedOut = result.message == "Session expired. Please login again."
+                        errorRes = result.messageRes,
+                        isLoggedOut = result.messageRes == R.string.session_expired
                     )
                 }
                 is Resource.Loading -> { }

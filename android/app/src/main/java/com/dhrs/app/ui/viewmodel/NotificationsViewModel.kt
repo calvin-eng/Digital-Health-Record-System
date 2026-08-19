@@ -1,8 +1,10 @@
 package com.dhrs.app.ui.viewmodel
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.dhrs.app.R
 import com.dhrs.app.data.remote.dto.NotificationResponse
 import com.dhrs.app.repository.NotificationsRepository
 import com.dhrs.app.util.Resource
@@ -14,7 +16,7 @@ import kotlinx.coroutines.launch
 data class NotificationsUiState(
     val isLoading: Boolean = true,
     val notifications: List<NotificationResponse> = emptyList(),
-    val error: String? = null,
+    @StringRes val errorRes: Int? = null,
     val isLoggedOut: Boolean = false,
     val isMarkingRead: Boolean = false
 )
@@ -43,8 +45,8 @@ class NotificationsViewModel(
                 is Resource.Error -> {
                     _uiState.value = NotificationsUiState(
                         isLoading = false,
-                        error = result.message,
-                        isLoggedOut = result.message == "Session expired. Please login again."
+                        errorRes = result.messageRes,
+                        isLoggedOut = result.messageRes == R.string.session_expired
                     )
                 }
                 is Resource.Loading -> { }
@@ -62,7 +64,7 @@ class NotificationsViewModel(
                 is Resource.Error -> {
                     _uiState.value = _uiState.value.copy(
                         isMarkingRead = false,
-                        error = result.message
+                        errorRes = result.messageRes
                     )
                 }
                 is Resource.Loading -> { }

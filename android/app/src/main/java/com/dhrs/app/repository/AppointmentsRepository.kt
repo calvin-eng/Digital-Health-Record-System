@@ -1,5 +1,6 @@
 package com.dhrs.app.repository
 
+import com.dhrs.app.R
 import com.dhrs.app.data.local.TokenManager
 import com.dhrs.app.data.remote.api.AppointmentsApi
 import com.dhrs.app.data.remote.dto.AppointmentChangeRequestDto
@@ -17,12 +18,12 @@ class AppointmentsRepository(
                 200 -> Resource.Success(response.body() ?: emptyList())
                 401 -> {
                     tokenManager.clearToken()
-                    Resource.Error("Session expired. Please login again.")
+                    Resource.Error(R.string.session_expired)
                 }
-                else -> Resource.Error("Failed to load appointments (${response.code()})")
+                else -> Resource.Error(R.string.err_load_failed)
             }
         } catch (e: Exception) {
-            Resource.Error("Network error: ${e.localizedMessage}")
+            Resource.Error(R.string.network_error)
         }
     }
 
@@ -31,7 +32,7 @@ class AppointmentsRepository(
         reason: String,
         customReason: String?,
         requestedDate: String?
-    ): Resource<String> {
+    ): Resource<Int> {
         return try {
             val response = api.requestChange(
                 appointmentId,
@@ -42,21 +43,17 @@ class AppointmentsRepository(
                 )
             )
             when (response.code()) {
-                201 -> Resource.Success(
-                    response.body()?.message ?: "Change request submitted."
-                )
+                201 -> Resource.Success(R.string.change_request_submitted)
                 401 -> {
                     tokenManager.clearToken()
-                    Resource.Error("Session expired. Please login again.")
+                    Resource.Error(R.string.session_expired)
                 }
-                403 -> Resource.Error("You are not allowed to request changes for this appointment.")
-                422 -> Resource.Error(
-                    response.body()?.message ?: "Your request could not be submitted."
-                )
-                else -> Resource.Error("Failed to submit request (${response.code()})")
+                403 -> Resource.Error(R.string.err_not_allowed_change)
+                422 -> Resource.Error(R.string.err_request_not_submitted)
+                else -> Resource.Error(R.string.err_save_failed)
             }
         } catch (e: Exception) {
-            Resource.Error("Network error: ${e.localizedMessage}")
+            Resource.Error(R.string.network_error)
         }
     }
 }

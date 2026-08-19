@@ -119,7 +119,7 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-                colors = CardDefaults.cardColors(containerColor = White)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(modifier = Modifier.padding(24.dp)) {
                     OutlinedTextField(
@@ -171,9 +171,9 @@ fun LoginScreen(
                         Spacer(modifier = Modifier.height(12.dp))
                     }
 
-                    state.error?.let { error ->
+                    state.errorRes?.let { res ->
                         Text(
-                            text = error,
+                            text = stringResource(res),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.padding(bottom = 8.dp)

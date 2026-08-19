@@ -42,9 +42,7 @@ import com.dhrs.app.ui.navigation.AppDrawerHost
 import com.dhrs.app.ui.theme.CurvedHeader
 import com.dhrs.app.ui.theme.PrimaryButton
 import com.dhrs.app.ui.theme.SectionCard
-import com.dhrs.app.ui.theme.SurfaceVariant
 import com.dhrs.app.ui.theme.Danger
-import com.dhrs.app.ui.theme.TextSecondary
 import com.dhrs.app.ui.theme.White
 import com.dhrs.app.ui.viewmodel.EditProfileViewModel
 
@@ -75,7 +73,7 @@ private fun SkeletonField(alpha: Float) {
             .fillMaxWidth()
             .height(56.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(SurfaceVariant.copy(alpha = alpha))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = alpha))
     )
 }
 
@@ -97,8 +95,10 @@ fun EditProfileScreen(
         return
     }
 
-    LaunchedEffect(state.error) {
-        state.error?.let { snackbarHostState.showSnackbar(it) }
+    val errorText = state.errorRes?.let { stringResource(it) }
+
+    LaunchedEffect(state.errorRes) {
+        errorText?.let { snackbarHostState.showSnackbar(it) }
     }
 
     LaunchedEffect(state.saved) {
@@ -150,8 +150,8 @@ fun EditProfileScreen(
                             value = state.name,
                             onValueChange = viewModel::onNameChanged,
                             label = { Text(stringResource(R.string.name)) },
-                            isError = state.nameError != null,
-                            supportingText = state.nameError?.let { { Text(it, color = Danger) } },
+isError = state.nameErrorRes != null,
+                                supportingText = state.nameErrorRes?.let { res -> { Text(stringResource(res), color = Danger) } },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Text,
@@ -167,8 +167,8 @@ fun EditProfileScreen(
                             value = state.email,
                             onValueChange = viewModel::onEmailChanged,
                             label = { Text(stringResource(R.string.email)) },
-                            isError = state.emailError != null,
-                            supportingText = state.emailError?.let { { Text(it, color = Danger) } },
+isError = state.emailErrorRes != null,
+                                supportingText = state.emailErrorRes?.let { res -> { Text(stringResource(res), color = Danger) } },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Email,
@@ -210,7 +210,7 @@ fun EditProfileScreen(
                 Text(
                     text = stringResource(R.string.edit_profile_hint),
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }

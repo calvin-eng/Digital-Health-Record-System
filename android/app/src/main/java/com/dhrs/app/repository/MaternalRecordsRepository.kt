@@ -1,5 +1,6 @@
 package com.dhrs.app.repository
 
+import com.dhrs.app.R
 import com.dhrs.app.data.local.TokenManager
 import com.dhrs.app.data.remote.api.MaternalRecordsApi
 import com.dhrs.app.data.remote.dto.MaternalProgressResponse
@@ -17,12 +18,12 @@ class MaternalRecordsRepository(
                 200 -> Resource.Success(response.body() ?: emptyList())
                 401 -> {
                     tokenManager.clearToken()
-                    Resource.Error("Session expired. Please login again.")
+                    Resource.Error(R.string.session_expired)
                 }
-                else -> Resource.Error("Failed to load records (${response.code()})")
+                else -> Resource.Error(R.string.err_load_failed)
             }
         } catch (e: Exception) {
-            Resource.Error("Network error: ${e.localizedMessage}")
+            Resource.Error(R.string.network_error)
         }
     }
 
@@ -33,12 +34,12 @@ class MaternalRecordsRepository(
                 200 -> Resource.Success(response.body())
                 401 -> {
                     tokenManager.clearToken()
-                    Resource.Error("Session expired. Please login again.")
+                    Resource.Error(R.string.session_expired)
                 }
-                else -> Resource.Error("Failed to load maternal progress (${response.code()})")
+                else -> Resource.Error(R.string.err_load_failed)
             }
         } catch (e: Exception) {
-            Resource.Error("Network error: ${e.localizedMessage}")
+            Resource.Error(R.string.network_error)
         }
     }
 }

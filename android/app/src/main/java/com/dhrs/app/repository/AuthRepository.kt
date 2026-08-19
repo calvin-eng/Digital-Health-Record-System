@@ -1,5 +1,6 @@
 package com.dhrs.app.repository
 
+import com.dhrs.app.R
 import com.dhrs.app.data.local.TokenManager
 import com.dhrs.app.data.remote.api.AuthApi
 import com.dhrs.app.data.remote.dto.LoginRequest
@@ -29,14 +30,14 @@ class AuthRepository(
                 Resource.Success(body.user)
             } else {
                 val errorMsg = when (response.code()) {
-                    401 -> "Invalid email or password"
-                    403 -> "Account deactivated or not authorized"
-                    else -> "Login failed (${response.code()})"
+                    401 -> R.string.err_invalid_credentials
+                    403 -> R.string.err_account_deactivated
+                    else -> R.string.err_login_failed
                 }
                 Resource.Error(errorMsg)
             }
         } catch (e: Exception) {
-            Resource.Error("Network error: ${e.localizedMessage}")
+            Resource.Error(R.string.network_error)
         }
     }
 

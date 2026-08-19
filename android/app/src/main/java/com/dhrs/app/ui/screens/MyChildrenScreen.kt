@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dhrs.app.R
 import com.dhrs.app.data.remote.dto.ChildResponse
+import com.dhrs.app.ui.common.localizedGender
 import com.dhrs.app.ui.navigation.AppDrawerHost
 import com.dhrs.app.ui.theme.CurvedHeader
 import com.dhrs.app.ui.theme.Danger
@@ -45,8 +46,6 @@ import com.dhrs.app.ui.theme.Primary
 import com.dhrs.app.ui.theme.SectionCard
 import com.dhrs.app.ui.theme.StatusChip
 import com.dhrs.app.ui.theme.StatusVariant
-import com.dhrs.app.ui.theme.TextPrimary
-import com.dhrs.app.ui.theme.TextSecondary
 import com.dhrs.app.ui.theme.White
 import com.dhrs.app.ui.viewmodel.MyChildrenViewModel
 import java.time.LocalDate
@@ -104,10 +103,10 @@ fun MyChildrenScreen(
                     state.isLoading -> {
                         CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                     }
-                    state.error != null -> {
+                    state.errorRes != null -> {
                         SectionCard(containerColor = DangerBg) {
                             Text(
-                                text = state.error!!,
+                                text = stringResource(state.errorRes!!),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Danger
                             )
@@ -117,7 +116,7 @@ fun MyChildrenScreen(
                         Text(
                             text = stringResource(R.string.no_children_registered),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.align(Alignment.Center)
                         )
                     }
@@ -163,14 +162,14 @@ private fun ChildrenBanner() {
                 Text(
                     text = stringResource(R.string.children_blessing_title),
                     style = MaterialTheme.typography.titleSmall,
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = stringResource(R.string.children_blessing_subtitle),
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -212,14 +211,14 @@ private fun ChildCard(child: ChildResponse, onClick: () -> Unit) {
                 Text(
                     text = child.name,
                     style = MaterialTheme.typography.titleSmall,
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = stringResource(R.string.born, formatDate(child.dob)),
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -229,9 +228,9 @@ private fun ChildCard(child: ChildResponse, onClick: () -> Unit) {
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "${stringResource(R.string.gender)}: ${child.gender}",
+                        text = "${stringResource(R.string.gender)}: ${localizedGender(child.gender)}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -239,7 +238,7 @@ private fun ChildCard(child: ChildResponse, onClick: () -> Unit) {
             Icon(
                 imageVector = Icons.Filled.ChevronRight,
                 contentDescription = null,
-                tint = TextSecondary
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

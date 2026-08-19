@@ -115,17 +115,19 @@ fun DHRSTheme(
 @Composable
 fun ClinicalCard(
     modifier: Modifier = Modifier,
-    containerColor: Color = Surface,
+    containerColor: Color? = null,
     content: @Composable () -> Unit
 ) {
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
+        colors = CardDefaults.cardColors(
+            containerColor = containerColor ?: MaterialTheme.colorScheme.surface
+        ),
         border = BorderStroke(
             width = 1.dp,
-            color = Border
+            color = MaterialTheme.colorScheme.outlineVariant
         )
     ) {
         content()
@@ -156,7 +158,7 @@ fun DHRSAppBar(
                     if (!avatarUrl.isNullOrBlank()) {
                         AsyncImage(
                             model = avatarUrl,
-                            contentDescription = "Profile picture",
+                            contentDescription = stringResource(R.string.profile_picture),
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop
                         )
@@ -180,7 +182,7 @@ fun DHRSAppBar(
                 Spacer(modifier = Modifier.width(8.dp))
                 Image(
                     painter = painterResource(id = R.drawable.dhrs_logo),
-                    contentDescription = "DHRS",
+                    contentDescription = stringResource(R.string.app_name),
                     modifier = Modifier.size(24.dp)
                 )
                 Column(modifier = Modifier.padding(start = 8.dp)) {
@@ -191,7 +193,7 @@ fun DHRSAppBar(
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        text = "DHRS \u2014 Wizara ya Afya",
+                        text = stringResource(R.string.dhrs_ministry),
                         style = MaterialTheme.typography.labelSmall,
                         color = White.copy(alpha = 0.7f),
                         fontWeight = FontWeight.Normal
@@ -204,7 +206,7 @@ fun DHRSAppBar(
                 IconButton(onClick = onBack) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.back),
                         tint = White
                     )
                 }

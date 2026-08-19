@@ -1,8 +1,10 @@
 package com.dhrs.app.ui.viewmodel
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.dhrs.app.R
 import com.dhrs.app.data.remote.api.ProfileApi
 import com.dhrs.app.data.remote.dto.UpdateProfileRequest
 import com.dhrs.app.repository.AuthRepository
@@ -17,9 +19,9 @@ data class EditProfileUiState(
     val name: String = "",
     val email: String = "",
     val phone: String = "",
-    val nameError: String? = null,
-    val emailError: String? = null,
-    val error: String? = null,
+    @StringRes val nameErrorRes: Int? = null,
+    @StringRes val emailErrorRes: Int? = null,
+    @StringRes val errorRes: Int? = null,
     val saved: Boolean = false,
     val isLoggedOut: Boolean = false
 )
@@ -47,32 +49,32 @@ class EditProfileViewModel(
     }
 
     fun onNameChanged(value: String) {
-        _uiState.value = _uiState.value.copy(name = value, nameError = null, error = null)
+        _uiState.value = _uiState.value.copy(name = value, nameErrorRes = null, errorRes = null)
     }
 
     fun onEmailChanged(value: String) {
-        _uiState.value = _uiState.value.copy(email = value, emailError = null, error = null)
+        _uiState.value = _uiState.value.copy(email = value, emailErrorRes = null, errorRes = null)
     }
 
     fun onPhoneChanged(value: String) {
-        _uiState.value = _uiState.value.copy(phone = value, error = null)
+        _uiState.value = _uiState.value.copy(phone = value, errorRes = null)
     }
 
     fun save() {
         val state = _uiState.value
-        val nameError = if (state.name.isBlank()) "Name is required" else null
+        val nameError = if (state.name.isBlank()) R.string.err_name_required else null
         val emailError = when {
-            state.email.isBlank() -> "Email is required"
-            !android.util.Patterns.EMAIL_ADDRESS.matcher(state.email).matches() -> "Enter a valid email address"
+            state.email.isBlank() -> R.string.err_email_required
+            !android.util.Patterns.EMAIL_ADDRESS.matcher(state.email).matches() -> R.string.err_email_invalid
             else -> null
         }
         if (nameError != null || emailError != null) {
-            _uiState.value = _uiState.value.copy(nameError = nameError, emailError = emailError)
+            _uiState.value = _uiState.value.copy(nameErrorRes = nameError, emailErrorRes = emailError)
             return
         }
 
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isSaving = true, error = null, saved = false)
+            _uiState.value = _uiState.value.copy(isSaving = true, errorRes = null, saved = false)
             try {
                 val response = profileApi.updateProfile(
                     UpdateProfileRequest(
@@ -97,10 +99,10 @@ class EditProfileViewModel(
                 } else if (response.code() == 401) {
                     _uiState.value = _uiState.value.copy(isSaving = false, isLoggedOut = true)
                 } else {
-                    _uiState.value = _uiState.value.copy(isSaving = false, error = "Failed to update profile")
+                    _uiState.value = _uiState.value.copy(isSaving = false, errorRes = R.string.err_update_profile_failed)
                 }
             } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(isSaving = false, error = "Network error: ${e.localizedMessage}")
+                _uiState.value = _uiState.value.copy(isSaving = false, errorRes = R.string.network_error)
             }
         }
     }

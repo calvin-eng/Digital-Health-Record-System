@@ -33,8 +33,6 @@ import com.dhrs.app.ui.theme.CurvedHeader
 import com.dhrs.app.ui.theme.Danger
 import com.dhrs.app.ui.theme.DangerBg
 import com.dhrs.app.ui.theme.ExpandableSection
-import com.dhrs.app.ui.theme.TextPrimary
-import com.dhrs.app.ui.theme.TextSecondary
 import com.dhrs.app.ui.theme.White
 
 @Composable
@@ -81,7 +79,7 @@ fun HelpScreen(
                 Text(
                     text = stringResource(R.string.faq_header),
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -146,7 +144,7 @@ private fun EmergencyCallout() {
                 Text(
                     text = stringResource(R.string.emergency_call),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextPrimary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
@@ -158,6 +156,6 @@ private fun FaqAnswer(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
-        color = TextSecondary
+        color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }

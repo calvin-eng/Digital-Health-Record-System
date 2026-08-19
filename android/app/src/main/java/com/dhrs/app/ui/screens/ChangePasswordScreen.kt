@@ -45,7 +45,6 @@ import com.dhrs.app.ui.theme.CurvedHeader
 import com.dhrs.app.ui.theme.PrimaryButton
 import com.dhrs.app.ui.theme.SectionCard
 import com.dhrs.app.ui.theme.Danger
-import com.dhrs.app.ui.theme.TextMuted
 import com.dhrs.app.ui.theme.White
 import com.dhrs.app.ui.viewmodel.ChangePasswordViewModel
 
@@ -71,8 +70,10 @@ fun ChangePasswordScreen(
         return
     }
 
-    LaunchedEffect(state.error) {
-        state.error?.let { snackbarHostState.showSnackbar(it) }
+    val errorText = state.errorRes?.let { stringResource(it) }
+
+    LaunchedEffect(state.errorRes) {
+        errorText?.let { snackbarHostState.showSnackbar(it) }
     }
 
     LaunchedEffect(state.saved) {
@@ -121,8 +122,8 @@ fun ChangePasswordScreen(
                         value = state.currentPassword,
                         onValueChange = viewModel::onCurrentPasswordChanged,
                         label = { Text(stringResource(R.string.current_password)) },
-                        isError = state.currentPasswordError != null,
-                        supportingText = state.currentPasswordError?.let { { Text(it, color = Danger) } },
+isError = state.currentPasswordErrorRes != null,
+                                supportingText = state.currentPasswordErrorRes?.let { res -> { Text(stringResource(res), color = Danger) } },
                         singleLine = true,
                         visualTransformation = if (showCurrent) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
@@ -145,8 +146,8 @@ fun ChangePasswordScreen(
                         value = state.newPassword,
                         onValueChange = viewModel::onNewPasswordChanged,
                         label = { Text(stringResource(R.string.new_password)) },
-                        isError = state.newPasswordError != null,
-                        supportingText = state.newPasswordError?.let { { Text(it, color = Danger) } },
+isError = state.newPasswordErrorRes != null,
+                                supportingText = state.newPasswordErrorRes?.let { res -> { Text(stringResource(res), color = Danger) } },
                         singleLine = true,
                         visualTransformation = if (showNew) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
@@ -169,8 +170,8 @@ fun ChangePasswordScreen(
                         value = state.confirmPassword,
                         onValueChange = viewModel::onConfirmPasswordChanged,
                         label = { Text(stringResource(R.string.confirm_password)) },
-                        isError = state.confirmPasswordError != null,
-                        supportingText = state.confirmPasswordError?.let { { Text(it, color = Danger) } },
+isError = state.confirmPasswordErrorRes != null,
+                                supportingText = state.confirmPasswordErrorRes?.let { res -> { Text(stringResource(res), color = Danger) } },
                         singleLine = true,
                         visualTransformation = if (showConfirm) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
@@ -220,7 +221,7 @@ private fun PasswordToggle(show: Boolean, onToggle: () -> Unit) {
             contentDescription = stringResource(
                 if (show) R.string.hide_password else R.string.show_password
             ),
-            tint = TextMuted
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

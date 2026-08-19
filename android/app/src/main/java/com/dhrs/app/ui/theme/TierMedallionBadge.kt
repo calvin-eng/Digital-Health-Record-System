@@ -81,7 +81,7 @@ fun TierMedallionBadge(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = TextPrimary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Row {
@@ -89,7 +89,7 @@ fun TierMedallionBadge(
                         Icon(
                             imageVector = if (index < stars) Icons.Filled.Star else Icons.Outlined.Star,
                             contentDescription = null,
-                            tint = if (index < stars) TierStarGold else TierStarEmpty,
+                            tint = if (index < stars) TierStarGold else MaterialTheme.colorScheme.outlineVariant,
                             modifier = Modifier.size(18.dp)
                         )
                         if (index < 4) {
@@ -102,7 +102,7 @@ fun TierMedallionBadge(
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

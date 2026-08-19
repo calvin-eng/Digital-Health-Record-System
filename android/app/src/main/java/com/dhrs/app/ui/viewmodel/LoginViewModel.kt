@@ -1,9 +1,11 @@
 package com.dhrs.app.ui.viewmodel
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.dhrs.app.BuildConfig
+import com.dhrs.app.R
 import com.dhrs.app.data.local.ServerUrlManager
 import com.dhrs.app.repository.AuthRepository
 import com.dhrs.app.util.Resource
@@ -18,7 +20,7 @@ data class LoginUiState(
     val serverUrl: String = "",
     val showServerUrlField: Boolean = false,
     val isLoading: Boolean = false,
-    val error: String? = null,
+    @StringRes val errorRes: Int? = null,
     val isLoggedIn: Boolean = false,
     val role: String? = null
 )
@@ -50,21 +52,21 @@ class LoginViewModel(
     }
 
     fun onEmailChanged(email: String) {
-        _uiState.value = _uiState.value.copy(email = email, error = null)
+        _uiState.value = _uiState.value.copy(email = email, errorRes = null)
     }
 
     fun onPasswordChanged(password: String) {
-        _uiState.value = _uiState.value.copy(password = password, error = null)
+        _uiState.value = _uiState.value.copy(password = password, errorRes = null)
     }
 
     fun onServerUrlChanged(url: String) {
-        _uiState.value = _uiState.value.copy(serverUrl = url, error = null)
+        _uiState.value = _uiState.value.copy(serverUrl = url, errorRes = null)
     }
 
     fun login() {
         val state = _uiState.value
         if (state.email.isBlank() || state.password.isBlank()) {
-            _uiState.value = state.copy(error = "Email and password are required")
+            _uiState.value = state.copy(errorRes = R.string.err_credentials_required)
             return
         }
 
@@ -76,7 +78,7 @@ class LoginViewModel(
                 }
             }
 
-            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
+            _uiState.value = _uiState.value.copy(isLoading = true, errorRes = null)
             when (val result = authRepository.login(state.email, state.password)) {
                 is Resource.Success -> {
                     // Enforce mobile-app role restriction: only 'parent' may sign in here.
@@ -90,7 +92,7 @@ class LoginViewModel(
                             isLoading = false,
                             isLoggedIn = false,
                             role = userRole,
-                            error = "Mobile app is for parent users only. Please sign in on the DHRS web portal."
+                            errorRes = R.string.parent_only_app
                         )
                     } else {
                         _uiState.value = _uiState.value.copy(
@@ -101,7 +103,7 @@ class LoginViewModel(
                     }
                 }
                 is Resource.Error -> {
-                    _uiState.value = _uiState.value.copy(isLoading = false, error = result.message)
+                    _uiState.value = _uiState.value.copy(isLoading = false, errorRes = result.messageRes)
                 }
                 is Resource.Loading -> { }
             }

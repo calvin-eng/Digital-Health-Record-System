@@ -1,5 +1,6 @@
 package com.dhrs.app.repository
 
+import com.dhrs.app.R
 import com.dhrs.app.data.remote.api.ProfileApi
 import com.dhrs.app.data.remote.dto.ParentBadgeResponse
 import com.dhrs.app.util.Resource
@@ -18,11 +19,11 @@ class ProfileRepository(
             val response = profileApi.getBadge()
             when {
                 response.isSuccessful -> Resource.Success(response.body()!!)
-                response.code() == 401 -> Resource.Error("Session expired. Please login again.")
-                else -> Resource.Error("Failed to load badge (${response.code()})")
+                response.code() == 401 -> Resource.Error(R.string.session_expired)
+                else -> Resource.Error(R.string.err_failed_to_load_badge)
             }
         } catch (e: Exception) {
-            Resource.Error("Network error: ${e.localizedMessage}")
+            Resource.Error(R.string.network_error)
         }
     }
 
@@ -34,13 +35,13 @@ class ProfileRepository(
                 response.isSuccessful -> {
                     val url = response.body()?.avatarUrl
                     if (url != null) Resource.Success(url)
-                    else Resource.Error("Failed to upload profile picture")
+                    else Resource.Error(R.string.err_upload_failed)
                 }
-                response.code() == 401 -> Resource.Error("Session expired. Please login again.")
-                else -> Resource.Error("Failed to upload profile picture (${response.code()})")
+                response.code() == 401 -> Resource.Error(R.string.session_expired)
+                else -> Resource.Error(R.string.err_upload_failed)
             }
         } catch (e: Exception) {
-            Resource.Error("Network error: ${e.localizedMessage}")
+            Resource.Error(R.string.network_error)
         }
     }
 
@@ -49,11 +50,11 @@ class ProfileRepository(
             val response = profileApi.deleteProfilePicture()
             when {
                 response.isSuccessful -> Resource.Success(Unit)
-                response.code() == 401 -> Resource.Error("Session expired. Please login again.")
-                else -> Resource.Error("Failed to remove profile picture (${response.code()})")
+                response.code() == 401 -> Resource.Error(R.string.session_expired)
+                else -> Resource.Error(R.string.err_remove_failed)
             }
         } catch (e: Exception) {
-            Resource.Error("Network error: ${e.localizedMessage}")
+            Resource.Error(R.string.network_error)
         }
     }
 }

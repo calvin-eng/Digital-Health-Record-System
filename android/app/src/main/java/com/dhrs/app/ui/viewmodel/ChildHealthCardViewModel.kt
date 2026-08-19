@@ -1,8 +1,10 @@
 package com.dhrs.app.ui.viewmodel
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.dhrs.app.R
 import com.dhrs.app.data.remote.dto.BadgeDto
 import com.dhrs.app.data.remote.dto.ChildSummaryInfo
 import com.dhrs.app.data.remote.dto.HealthSummaryDto
@@ -19,7 +21,7 @@ data class ChildHealthCardUiState(
     val summary: HealthSummaryDto? = null,
     val badges: List<BadgeDto> = emptyList(),
     val newlyAwardedBadges: List<BadgeDto> = emptyList(),
-    val error: String? = null,
+    @StringRes val errorRes: Int? = null,
     val isLoggedOut: Boolean = false
 )
 
@@ -46,8 +48,8 @@ class ChildHealthCardViewModel(
                 is Resource.Error -> {
                     _uiState.value = ChildHealthCardUiState(
                         isLoading = false,
-                        error = result.message,
-                        isLoggedOut = result.message == "Session expired. Please login again."
+                        errorRes = result.messageRes,
+                        isLoggedOut = result.messageRes == R.string.session_expired
                     )
                 }
                 is Resource.Loading -> { }
