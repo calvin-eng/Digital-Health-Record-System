@@ -87,6 +87,11 @@ class NetworkModule(
         .addInterceptor(serverUrlInterceptor)
         .addInterceptor(authInterceptor)
         .addInterceptor(loggingInterceptor)
+        // Explicit bounds so a slow/unreachable backend fails fast instead of
+        // keeping the launch splash and screens blocked on an unresponsive server.
+        .connectTimeout(5, java.util.concurrent.TimeUnit.SECONDS)
+        .readTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
+        .writeTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
         .build()
 
     private val retrofit: Retrofit = Retrofit.Builder()

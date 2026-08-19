@@ -44,9 +44,22 @@ class MainActivity : AppCompatActivity() {
 
         val authRepository = AuthRepository(app.networkModule.authApi, app.tokenManager)
         lifecycleScope.launch {
-            val valid = withContext(Dispatchers.IO) { authRepository.restoreSession() }
-            startDestination = if (valid) Routes.HOME else Routes.LOGIN
+            // Decide the start destination from the LOCAL session only, so the
+            // splash never blocks on a network round-trip. Revalidation of the
+            // stored token runs in the background below.
+            val hasSession = withContext(Dispatchers.IO) { authRepository.hasLocalSession() }
+            startDestination = if (hasSession) Routes.HOME else Routes.LOGIN
             isSessionChecked = true
+
+            if (hasSession) {
+                // Revalidate the stored token without holding the splash. Only a
+                // real 401 drops the session and falls back to Login.
+                val stillValid = withContext(Dispatchers.IO) { authRepository.revalidateSession() }
+                if (!stillValid) {
+                    startDestination = Routes.LOGIN
+                    recreate()
+                }
+            }
         }
 
         setContent {

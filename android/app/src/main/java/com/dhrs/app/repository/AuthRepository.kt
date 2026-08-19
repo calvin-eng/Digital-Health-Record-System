@@ -50,29 +50,38 @@ class AuthRepository(
     }
 
     /**
-     * Launch-time session restore (Phase B). Revalidates a persisted token against
-     * `GET /me`. A 401 clears the session (stale/expired token); a network failure
-     * keeps the stored session so the app works offline. Returns true when the user
-     * may enter the app (parent role).
+     * Launch-time session gate (read locally, never touches the network). A stored
+     * parent session is trusted immediately so the splash can release without
+     * waiting on the server; revalidation happens in the background via
+     * [revalidateSession].
      */
-    suspend fun restoreSession(): Boolean {
+    suspend fun hasLocalSession(): Boolean {
         if (tokenManager.getToken() == null) return false
+        return (tokenManager.getRole() ?: "") == "parent"
+    }
+
+    /**
+     * Background revalidation of the stored token via `GET /me`. Returns false
+     * only when the server explicitly rejects the token (401), in which case the
+     * session is cleared so the app falls back to Login. Network/server errors
+     * keep the trusted local session (offline-friendly); a 2xx response refreshes
+     * the stored profile data.
+     */
+    suspend fun revalidateSession(): Boolean {
         return try {
             val response = authApi.getMe()
             when {
                 response.isSuccessful -> {
                     val body = response.body()
-                    if (body == null) {
-                        (tokenManager.getRole() ?: "") == "parent"
-                    } else {
+                    if (body != null) {
                         cachedUser = body
                         tokenManager.saveRole(body.role)
                         tokenManager.saveUserInfo(body.name, body.email, body.phone)
                         if (body.avatarUrl != null) {
                             tokenManager.saveAvatarUrl(body.avatarUrl!!)
                         }
-                        body.role == "parent"
                     }
+                    true
                 }
                 response.code() == 401 -> {
                     tokenManager.clearToken()
@@ -80,13 +89,13 @@ class AuthRepository(
                     false
                 }
                 else -> {
-                    // Server error / maintenance: trust the stored session and role.
-                    (tokenManager.getRole() ?: "") == "parent"
+                    // Server error / maintenance: keep the trusted local session.
+                    true
                 }
             }
         } catch (_: Exception) {
-            // Offline: trust the stored session and role.
-            (tokenManager.getRole() ?: "") == "parent"
+            // Offline: keep the trusted local session.
+            true
         }
     }
 
