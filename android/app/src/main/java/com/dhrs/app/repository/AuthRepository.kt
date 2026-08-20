@@ -1,5 +1,6 @@
 package com.dhrs.app.repository
 
+import android.util.Log
 import com.dhrs.app.R
 import com.dhrs.app.data.local.TokenManager
 import com.dhrs.app.data.remote.api.AuthApi
@@ -7,6 +8,7 @@ import com.dhrs.app.data.remote.dto.LoginRequest
 import com.dhrs.app.data.remote.dto.UserDto
 import com.dhrs.app.util.Resource
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withTimeoutOrNull
 
 class AuthRepository(
     private val authApi: AuthApi,
@@ -56,8 +58,24 @@ class AuthRepository(
      * [revalidateSession].
      */
     suspend fun hasLocalSession(): Boolean {
-        if (tokenManager.getToken() == null) return false
-        return (tokenManager.getRole() ?: "") == "parent"
+        // A DataStore `data.first()` read must NEVER hold the splash hostage. If
+        // the preferences file or the DataStore actor wedges for any reason, fall
+        // back to "no session" after a short hard bound instead of hanging.
+        val result = try {
+            withTimeoutOrNull(SESSION_GATE_TIMEOUT_MS) {
+                val token = tokenManager.getToken()
+                if (token == null) return@withTimeoutOrNull false
+                (tokenManager.getRole() ?: "") == "parent"
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "hasLocalSession() read failed: ${e.message}")
+            false
+        }
+        if (result == null) {
+            Log.w(TAG, "hasLocalSession() timed out after ${SESSION_GATE_TIMEOUT_MS}ms; treating as no session")
+            return false
+        }
+        return result
     }
 
     /**
@@ -132,5 +150,10 @@ class AuthRepository(
     suspend fun saveUserInfo(name: String, email: String, phone: String?) {
         tokenManager.saveUserInfo(name, email, phone)
         cachedUser = cachedUser?.copy(name = name, email = email, phone = phone)
+    }
+
+    companion object {
+        private const val TAG = "DHRS.AuthRepository"
+        private const val SESSION_GATE_TIMEOUT_MS = 3_000L
     }
 }

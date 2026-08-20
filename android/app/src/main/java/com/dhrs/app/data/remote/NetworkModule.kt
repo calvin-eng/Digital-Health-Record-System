@@ -14,6 +14,7 @@ import com.dhrs.app.data.remote.api.ProfileApi
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Interceptor
@@ -39,7 +40,11 @@ class NetworkModule(
         .build()
 
     private val authInterceptor = Interceptor { chain ->
-        val token = runBlocking { tokenManager.getToken() }
+        val token = try {
+            runBlocking { withTimeoutOrNull(3_000) { tokenManager.getToken() } }
+        } catch (e: Exception) {
+            null
+        }
         val request = chain.request().newBuilder()
             .addHeader("Accept", "application/json")
         if (token != null) {
@@ -54,8 +59,12 @@ class NetworkModule(
      * flavor default and never user-editable.
      */
     private val serverUrlInterceptor = Interceptor { chain ->
-        val persisted = runBlocking { serverUrlManager.getServerUrl() }
-        val target = persisted.toHttpUrlOrNull()
+        val persisted = try {
+            runBlocking { withTimeoutOrNull(3_000) { serverUrlManager.getServerUrl() } }
+        } catch (e: Exception) {
+            null
+        }
+        val target = persisted?.toHttpUrlOrNull()
         val request = if (target != null) {
             chain.request().newBuilder()
                 .url(rewriteOrigin(chain.request().url, target))

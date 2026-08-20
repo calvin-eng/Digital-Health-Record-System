@@ -1,6 +1,7 @@
 package com.dhrs.app
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -27,13 +28,23 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        Log.d(TAG, "MainActivity.onCreate start")
         val app = application as DHRSApplication
-        val lang = runBlocking { app.languageManager.getLanguage() }
+        val lang = runCatching {
+            runBlocking {
+                withTimeoutOrNull(1_500) { app.languageManager.getLanguage() }
+            }
+        }.getOrNull() ?: run {
+            Log.w(TAG, "language read failed/timed out; defaulting to en")
+            "en"
+        }
+        Log.d(TAG, "language read done: $lang")
         AppCompatDelegate.setApplicationLocales(
             LocaleListCompat.forLanguageTags(lang)
         )
@@ -41,24 +52,51 @@ class MainActivity : AppCompatActivity() {
         var isSessionChecked by mutableStateOf(false)
         var startDestination by mutableStateOf(Routes.LOGIN)
         splashScreen.setKeepOnScreenCondition { !isSessionChecked }
+        Log.d(TAG, "splash keep-on-screen condition wired")
 
         val authRepository = AuthRepository(app.networkModule.authApi, app.tokenManager)
         lifecycleScope.launch {
-            // Decide the start destination from the LOCAL session only, so the
-            // splash never blocks on a network round-trip. Revalidation of the
-            // stored token runs in the background below.
-            val hasSession = withContext(Dispatchers.IO) { authRepository.hasLocalSession() }
-            startDestination = if (hasSession) Routes.HOME else Routes.LOGIN
-            isSessionChecked = true
-
-            if (hasSession) {
-                // Revalidate the stored token without holding the splash. Only a
-                // real 401 drops the session and falls back to Login.
-                val stillValid = withContext(Dispatchers.IO) { authRepository.revalidateSession() }
-                if (!stillValid) {
-                    startDestination = Routes.LOGIN
-                    recreate()
+            try {
+                // Decide the start destination from the LOCAL session only, so the
+                // splash never blocks on a network round-trip. Revalidation of the
+                // stored token runs in the background below.
+                val hasSession = withContext(Dispatchers.IO) {
+                    val started = System.currentTimeMillis()
+                    Log.d(TAG, "session gate: read start")
+                    val result = withTimeoutOrNull(3_000) { authRepository.hasLocalSession() } ?: run {
+                        Log.w(TAG, "session gate: timeout after 3s; treating as no session")
+                        false
+                    }
+                    Log.d(TAG, "session gate: read done hasSession=$result in ${System.currentTimeMillis() - started}ms")
+                    result
                 }
+                startDestination = if (hasSession) Routes.HOME else Routes.LOGIN
+                isSessionChecked = true
+                Log.d(TAG, "session gate: splash released, startDestination=$startDestination")
+
+                if (hasSession) {
+                    // Revalidate the stored token without holding the splash. Only a
+                    // real 401 drops the session and falls back to Login.
+                    Log.d(TAG, "revalidate: background revalidation start")
+                    val stillValid = withContext(Dispatchers.IO) {
+                        withTimeoutOrNull(5_000) { authRepository.revalidateSession() } ?: true
+                    }
+                    if (!stillValid) {
+                        Log.d(TAG, "revalidate: 401 detected, dropping to Login")
+                        startDestination = Routes.LOGIN
+                        recreate()
+                    } else {
+                        Log.d(TAG, "revalidate: session kept")
+                    }
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Never leave the splash in place: any unexpected error falls back
+                // to the safest destination (Login) and still releases the splash.
+                Log.e(TAG, "session init failed, releasing to Login", e)
+                startDestination = Routes.LOGIN
+                isSessionChecked = true
             }
         }
 
@@ -85,5 +123,9 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    companion object {
+        private const val TAG = "DHRS.MainActivity"
     }
 }
