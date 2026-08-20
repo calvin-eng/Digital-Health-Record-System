@@ -164,18 +164,26 @@ fun DHRSAppBar(
                                 contentScale = ContentScale.Crop
                             )
                         } else {
-                            val initial = userName?.trim()?.firstOrNull()?.uppercase() ?: "?"
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(Color(0xFF0C447C)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = initial,
-                                    color = White,
-                                    fontWeight = FontWeight.Medium,
-                                    style = MaterialTheme.typography.titleMedium
+                            val initial = userName?.trim()?.firstOrNull()?.uppercase()
+                            if (initial != null) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(Color(0xFF0C447C)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = initial,
+                                        color = White,
+                                        fontWeight = FontWeight.Medium,
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                }
+                            } else {
+                                Image(
+                                    painter = painterResource(id = R.drawable.dhrs_logo),
+                                    contentDescription = stringResource(R.string.app_name),
+                                    modifier = Modifier.size(24.dp)
                                 )
                             }
                         }

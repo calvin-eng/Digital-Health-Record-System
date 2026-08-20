@@ -249,6 +249,7 @@
     <string name="deworming_label">Dawa za Minyoo \u2014 Vidonge/Mdomoni</string>
     <string name="vitamin_a_short">Vit. A</string>
     <string name="deworming_short">Minyoo</string>
+    <string name="not_yet_due">Bado haijafika</string>
     <string name="growth_label">Ukuaji:</string>
     <string name="visits_recorded">Hudhurio %1$d limeandikwa</string>
     <string name="section_badges">MAFANZO</string>

@@ -167,7 +167,19 @@ fun ChildHealthCardScreen(
                             VitaminDewormingCard(summary.vitaminA, summary.deworming, child.ageInMonths)
                         }
                     }
-                    item { SectionCard(title = stringResource(R.string.section_overall_progress)) { OverallProgressCard(summary.overallCompletionPercent, summary.vaccinations.vaccinationCompletionPercent, summary.vitaminA.vitaminCompletionPercent, summary.deworming.dewormingCompletionPercent, summary.growth.totalVisits) } }
+                    item {
+                        SectionCard(title = stringResource(R.string.section_overall_progress)) {
+                            OverallProgressCard(
+                                overallPercent = summary.overallCompletionPercent,
+                                vaxPercent = summary.vaccinations.vaccinationCompletionPercent,
+                                vitaminPercent = summary.vitaminA.vitaminCompletionPercent,
+                                vitaminDueCount = summary.vitaminA.milestonesDue,
+                                dewormingPercent = summary.deworming.dewormingCompletionPercent,
+                                dewormingDueCount = summary.deworming.milestonesDue,
+                                totalVisits = summary.growth.totalVisits
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -546,7 +558,15 @@ private fun MilestoneRow(months: List<Int>, apiMilestones: List<MilestoneDto>, o
 }
 
 @Composable
-private fun OverallProgressCard(overallPercent: Int, vaxPercent: Int, vitaminPercent: Int, dewormingPercent: Int, totalVisits: Int) {
+private fun OverallProgressCard(
+    overallPercent: Int,
+    vaxPercent: Int,
+    vitaminPercent: Int,
+    vitaminDueCount: Int,
+    dewormingPercent: Int,
+    dewormingDueCount: Int,
+    totalVisits: Int
+) {
     val progressColor = when { overallPercent >= 80 -> Success; overallPercent >= 50 -> Warning; else -> Danger }
 
     Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -567,11 +587,19 @@ private fun OverallProgressCard(overallPercent: Int, vaxPercent: Int, vitaminPer
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        MiniProgressBar(stringResource(R.string.vaccinations), vaxPercent)
+        MiniProgressBar(stringResource(R.string.vaccinations), vaxPercent, applicable = true)
         Spacer(modifier = Modifier.height(6.dp))
-        MiniProgressBar(stringResource(R.string.vitamin_a_short), vitaminPercent)
+        MiniProgressBar(
+            stringResource(R.string.vitamin_a_short),
+            vitaminPercent,
+            applicable = vitaminDueCount > 0
+        )
         Spacer(modifier = Modifier.height(6.dp))
-        MiniProgressBar(stringResource(R.string.deworming_short), dewormingPercent)
+        MiniProgressBar(
+            stringResource(R.string.deworming_short),
+            dewormingPercent,
+            applicable = dewormingDueCount > 0
+        )
         Spacer(modifier = Modifier.height(6.dp))
 
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -582,16 +610,31 @@ private fun OverallProgressCard(overallPercent: Int, vaxPercent: Int, vitaminPer
 }
 
 @Composable
-private fun MiniProgressBar(label: String, percent: Int) {
-    val barColor = when { percent >= 80 -> Success; percent >= 50 -> Warning; else -> Danger }
+private fun MiniProgressBar(label: String, percent: Int, applicable: Boolean = true) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text("$label:", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        LinearProgressIndicator(
-            progress = { percent / 100f },
-            modifier = Modifier.weight(1f).height(8.dp).padding(end = 8.dp),
-            color = barColor,
-            trackColor = barColor.copy(alpha = 0.15f),
-        )
-        Text("$percent%", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("$label:", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodySmall, color = muted)
+        if (!applicable) {
+            LinearProgressIndicator(
+                progress = { 0f },
+                modifier = Modifier.weight(1f).height(8.dp).padding(end = 8.dp),
+                color = muted.copy(alpha = 0.35f),
+                trackColor = muted.copy(alpha = 0.12f),
+            )
+            Text(
+                text = stringResource(R.string.not_yet_due),
+                style = MaterialTheme.typography.labelSmall,
+                color = muted
+            )
+        } else {
+            val barColor = when { percent >= 80 -> Success; percent >= 50 -> Warning; else -> Danger }
+            LinearProgressIndicator(
+                progress = { percent / 100f },
+                modifier = Modifier.weight(1f).height(8.dp).padding(end = 8.dp),
+                color = barColor,
+                trackColor = barColor.copy(alpha = 0.15f),
+            )
+            Text("$percent%", style = MaterialTheme.typography.labelSmall, color = muted)
+        }
     }
 }

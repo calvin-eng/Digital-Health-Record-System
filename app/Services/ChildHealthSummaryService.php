@@ -26,12 +26,25 @@ class ChildHealthSummaryService
         $deworming = $this->milestoneProgress($ageMonths, $child->childDewormingRecords, Config::get('deworming-schedule.milestones'));
         $growth = $this->growthMonitoring($child->childGrowthRecords);
 
-        $overallPercent = $this->weightedAverage([
-            $vaccinations['completion_percent'],
-            $vitaminA['completion_percent'],
-            $deworming['completion_percent'],
-            $growth['completion_percent'],
-        ], [35, 15, 15, 35]);
+        // Exclude not-yet-applicable categories and renormalize remaining weights.
+        // Categories with nothing due yet report 0 (not 100), so a newborn with no
+        // care recorded is never shown as 100% complete, and scheduleIsComplete()
+        // stays false until every milestone is actually reached.
+        $overallPercent = $this->weightedAverage(
+            [
+                $vaccinations['completion_percent'],
+                $vitaminA['completion_percent'],
+                $deworming['completion_percent'],
+                $growth['completion_percent'],
+            ],
+            [35, 15, 15, 35],
+            [
+                $this->vaccinationsApplicable($child, $schedule),
+                $vitaminA['milestones_due'] > 0,
+                $deworming['milestones_due'] > 0,
+                $this->growthApplicable($child),
+            ]
+        );
 
         $cardColor = $overallPercent >= 80 ? 'green' : ($overallPercent >= 50 ? 'amber' : 'red');
 
@@ -286,7 +299,10 @@ class ChildHealthSummaryService
 
         $dueCount = count($dueMilestones);
         $completedCount = count($completed);
-        $percent = $dueCount > 0 ? (int) round(($completedCount / $dueCount) * 100) : 100;
+        // Guard the zero-denominator case: with no milestones due yet (e.g. a
+        // newborn, or a child under the first vitamin/deworming age), there is no
+        // meaningful ratio — report 0 instead of fabricating 100%.
+        $percent = $dueCount > 0 ? (int) round(($completedCount / $dueCount) * 100) : 0;
 
         $details = [];
         foreach ($allMilestones as $ms) {
@@ -383,16 +399,84 @@ class ChildHealthSummaryService
         ];
     }
 
-    private function weightedAverage(array $percentages, array $weights): int
+    /**
+     * Vaccinations are applicable once at least one age-appropriate dose slot
+     * has been reached (e.g. birth doses for a newborn). Lifetime schedule size
+     * is not used for this check.
+     */
+    private function vaccinationsApplicable(Child $child, array $schedule): bool
     {
-        $totalWeight = array_sum($weights);
-        if ($totalWeight === 0) {
-            return 0;
+        return $this->ageAppropriateExpectedDoses($child, $schedule) > 0;
+    }
+
+    /**
+     * Growth monitoring is expected from birth (first clinic / RCH visit).
+     */
+    private function growthApplicable(Child $child): bool
+    {
+        return $child->dob !== null && $child->dob->lte(now());
+    }
+
+    /**
+     * Count schedule slots the child has already reached by calendar age.
+     */
+    private function ageAppropriateExpectedDoses(Child $child, array $schedule): int
+    {
+        $count = 0;
+        foreach ($schedule as $info) {
+            foreach ($info['schedule'] ?? [] as $slot) {
+                if ($this->hasReachedScheduleSlot($child->dob, $slot)) {
+                    $count++;
+                }
+            }
         }
 
+        return $count;
+    }
+
+    private function hasReachedScheduleSlot($dob, string $slot): bool
+    {
+        if ($slot === 'birth') {
+            return true;
+        }
+
+        if (str_starts_with($slot, 'week_')) {
+            return now()->greaterThanOrEqualTo($dob->copy()->addWeeks((int) substr($slot, 5)));
+        }
+
+        if (str_starts_with($slot, 'month_')) {
+            return now()->greaterThanOrEqualTo($dob->copy()->addMonths((int) substr($slot, 6)));
+        }
+
+        return false;
+    }
+
+    /**
+     * Weighted average of category percents. When $applicable is provided,
+     * inapplicable categories are omitted and remaining weights are renormalized
+     * to sum to 100. If none are applicable, returns 0.
+     *
+     * @param  list<int>        $percentages
+     * @param  list<int>        $weights
+     * @param  list<bool>|null  $applicable
+     */
+    private function weightedAverage(array $percentages, array $weights, ?array $applicable = null): int
+    {
         $sum = 0;
+        $totalWeight = 0;
+
         foreach ($percentages as $i => $pct) {
-            $sum += $pct * ($weights[$i] ?? 0);
+            if ($applicable !== null && empty($applicable[$i])) {
+                continue;
+            }
+
+            $weight = $weights[$i] ?? 0;
+            $sum += $pct * $weight;
+            $totalWeight += $weight;
+        }
+
+        if ($totalWeight === 0) {
+            return 0;
         }
 
         return (int) round($sum / $totalWeight);

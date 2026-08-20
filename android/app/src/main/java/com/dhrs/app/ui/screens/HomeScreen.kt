@@ -1,5 +1,11 @@
 package com.dhrs.app.ui.screens
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -132,7 +139,10 @@ state.errorRes != null -> {
                             upcomingAppointments = state.upcomingAppointmentsCount,
                             newNotifications = state.newNotificationsCount,
                             records = state.recordsCount,
-                            needsAttention = state.needsAttention
+                            needsAttention = state.needsAttention,
+                            onAppointmentsClick = onNavigateToAppointments,
+                            onNotificationsClick = onNavigateToNotifications,
+                            onRecordsClick = onNavigateToHealthRecords
                         )
 
                         Spacer(modifier = Modifier.height(20.dp))
@@ -304,32 +314,27 @@ private fun PatientCard(patient: PatientResponse, onClick: () -> Unit) {
             Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = patient.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    StatusChip(label = stringResource(R.string.patient_id), variant = StatusVariant.Info)
-                }
-                Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = patient.regNumber,
-                    style = MaterialTheme.typography.titleSmall,
+                    text = patient.name,
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    StatusChip(label = stringResource(R.string.patient_id), variant = StatusVariant.Info)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = patient.regNumber,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
 
             Icon(
@@ -343,9 +348,24 @@ private fun PatientCard(patient: PatientResponse, onClick: () -> Unit) {
 
 @Composable
 private fun AlertDot(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "alertDot")
+    val pulse by transition.animateFloat(
+        initialValue = 0.55f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "alertDotPulse"
+    )
     Box(
         modifier = modifier
             .size(10.dp)
+            .graphicsLayer {
+                scaleX = pulse
+                scaleY = pulse
+                alpha = pulse
+            }
             .clip(CircleShape)
             .background(Warning)
     )
@@ -356,7 +376,10 @@ private fun HealthOverviewRow(
     upcomingAppointments: Int,
     newNotifications: Int,
     records: Int,
-    needsAttention: Boolean
+    needsAttention: Boolean,
+    onAppointmentsClick: () -> Unit,
+    onNotificationsClick: () -> Unit,
+    onRecordsClick: () -> Unit
 ) {
     Text(
         text = stringResource(R.string.health_overview),
@@ -373,6 +396,7 @@ private fun HealthOverviewRow(
             value = upcomingAppointments,
             label = stringResource(R.string.stat_upcoming_appointments),
             showAlertDot = needsAttention,
+            onClick = onAppointmentsClick,
             modifier = Modifier.weight(1f)
         )
         StatCard(
@@ -382,6 +406,7 @@ private fun HealthOverviewRow(
             value = newNotifications,
             label = stringResource(R.string.stat_new_notifications),
             showAlertDot = false,
+            onClick = onNotificationsClick,
             modifier = Modifier.weight(1f)
         )
         StatCard(
@@ -391,6 +416,7 @@ private fun HealthOverviewRow(
             value = records,
             label = stringResource(R.string.stat_health_records),
             showAlertDot = false,
+            onClick = onRecordsClick,
             modifier = Modifier.weight(1f)
         )
     }
@@ -404,10 +430,11 @@ private fun StatCard(
     value: Int,
     label: String,
     showAlertDot: Boolean,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     SectionCard(
-        modifier = modifier,
+        modifier = modifier.clickable(onClick = onClick),
         contentPadding = PaddingValues(12.dp)
     ) {
         Box {

@@ -69,7 +69,7 @@
     </div>
 
     <div class="section">
-        <div class="section-title">Vitamin A ({{ $summary['vitamin_a']['completion_percent'] }}%)</div>
+        <div class="section-title">Vitamin A @if($summary['vitamin_a']['milestones_due'] > 0)({{ $summary['vitamin_a']['completion_percent'] }}%)@else(Not yet due)@endif</div>
         <table>
             <thead><tr><th>Milestone</th><th>Status</th><th>Date Given</th></tr></thead>
             <tbody>
@@ -91,7 +91,7 @@
     </div>
 
     <div class="section">
-        <div class="section-title">Deworming ({{ $summary['deworming']['completion_percent'] }}%)</div>
+        <div class="section-title">Deworming @if($summary['deworming']['milestones_due'] > 0)({{ $summary['deworming']['completion_percent'] }}%)@else(Not yet due)@endif</div>
         <table>
             <thead><tr><th>Milestone</th><th>Status</th><th>Date Given</th></tr></thead>
             <tbody>

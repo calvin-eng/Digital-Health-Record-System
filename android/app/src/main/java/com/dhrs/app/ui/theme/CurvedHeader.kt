@@ -120,18 +120,26 @@ fun CurvedHeader(
                                 contentScale = ContentScale.Crop
                             )
                         } else {
-                            val initial = userName?.trim()?.firstOrNull()?.uppercase() ?: "?"
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(Color(0xFF0C447C)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = initial,
-                                    color = White,
-                                    fontWeight = FontWeight.Medium,
-                                    style = MaterialTheme.typography.titleSmall
+                            val initial = userName?.trim()?.firstOrNull()?.uppercase()
+                            if (initial != null) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(Color(0xFF0C447C)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = initial,
+                                        color = White,
+                                        fontWeight = FontWeight.Medium,
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
+                                }
+                            } else {
+                                Image(
+                                    painter = painterResource(id = R.drawable.dhrs_logo),
+                                    contentDescription = stringResource(R.string.app_name),
+                                    modifier = Modifier.size(26.dp)
                                 )
                             }
                         }

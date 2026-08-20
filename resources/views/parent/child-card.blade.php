@@ -99,8 +99,12 @@
                     <h3 class="text-lg font-medium text-text-primary mb-2">Vitamin A</h3>
                     @php $va = $summary['vitamin_a']; @endphp
                     <p class="text-sm text-text-secondary mb-4">
-                        {{ $va['milestones_completed'] }} / {{ $va['milestones_due'] }} due milestones
-                        ({{ $va['completion_percent'] }}%)
+                        @if($va['milestones_due'] > 0)
+                            {{ $va['milestones_completed'] }} / {{ $va['milestones_due'] }} due milestones
+                            ({{ $va['completion_percent'] }}%)
+                        @else
+                            Not yet due
+                        @endif
                     </p>
                     <div class="space-y-1">
                         @foreach($va['milestones'] as $ms)
@@ -130,8 +134,12 @@
                     <h3 class="text-lg font-medium text-text-primary mb-2">Deworming</h3>
                     @php $dw = $summary['deworming']; @endphp
                     <p class="text-sm text-text-secondary mb-4">
-                        {{ $dw['milestones_completed'] }} / {{ $dw['milestones_due'] }} due milestones
-                        ({{ $dw['completion_percent'] }}%)
+                        @if($dw['milestones_due'] > 0)
+                            {{ $dw['milestones_completed'] }} / {{ $dw['milestones_due'] }} due milestones
+                            ({{ $dw['completion_percent'] }}%)
+                        @else
+                            Not yet due
+                        @endif
                     </p>
                     <div class="space-y-1">
                         @foreach($dw['milestones'] as $ms)

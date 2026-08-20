@@ -249,6 +249,7 @@
     <string name="deworming_label">Deworming \u2014 Tablets/Oral</string>
     <string name="vitamin_a_short">Vit. A</string>
     <string name="deworming_short">Worms</string>
+    <string name="not_yet_due">Not yet due</string>
     <string name="growth_label">Growth:</string>
     <string name="visits_recorded">%1$d visits recorded</string>
     <string name="request_change">Request Change</string>

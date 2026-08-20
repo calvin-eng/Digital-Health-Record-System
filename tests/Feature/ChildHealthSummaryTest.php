@@ -74,6 +74,7 @@ class ChildHealthSummaryTest extends TestCase
 
         $this->assertSame(1, $result['vitamin_a']['milestones_due']);
         $this->assertSame(0, $result['vitamin_a']['milestones_completed']);
+        $this->assertSame(0, $result['vitamin_a']['completion_percent']);
 
         ChildVitaminRecord::factory()->create([
             'child_id' => $child->id,
@@ -95,6 +96,7 @@ class ChildHealthSummaryTest extends TestCase
 
         $this->assertSame(1, $result['deworming']['milestones_due']);
         $this->assertSame(0, $result['deworming']['milestones_completed']);
+        $this->assertSame(0, $result['deworming']['completion_percent']);
 
         ChildDewormingRecord::factory()->create([
             'child_id' => $child->id,
@@ -176,8 +178,83 @@ class ChildHealthSummaryTest extends TestCase
         $child->load(['vaccinations', 'childGrowthRecords', 'childVitaminRecords', 'childDewormingRecords']);
         $result = $this->service()->forChild($child);
 
-        $this->assertGreaterThanOrEqual(80, $result['overall_completion_percent']);
+        // All 4 categories applicable and complete → full weighted average (100).
+        $this->assertSame(100, $result['vitamin_a']['completion_percent']);
+        $this->assertSame(100, $result['deworming']['completion_percent']);
+        $this->assertSame(100, $result['vaccinations']['completion_percent']);
+        $this->assertSame(100, $result['growth']['completion_percent']);
+        $this->assertSame(100, $result['overall_completion_percent']);
         $this->assertSame('green', $result['card_color']);
+    }
+
+    public function test_overall_percent_is_0_for_newborn_with_no_care_recorded(): void
+    {
+        $child = $this->makeChild(['dob' => now()]);
+        $child->load(['vaccinations', 'childGrowthRecords', 'childVitaminRecords', 'childDewormingRecords']);
+
+        $result = $this->service()->forChild($child);
+
+        // Vit A / Deworming not yet due — nothing recorded, so they report 0
+        // (genuine zero-of-N/A, not a fabricated 100) and are excluded from the
+        // overall average. Only vaccinations + growth apply; both score 0.
+        $this->assertSame(0, $result['vitamin_a']['milestones_due']);
+        $this->assertSame(0, $result['deworming']['milestones_due']);
+        $this->assertSame(0, $result['vitamin_a']['completion_percent']);
+        $this->assertSame(0, $result['deworming']['completion_percent']);
+        $this->assertSame(0, $result['vaccinations']['completion_percent']);
+        $this->assertSame(0, $result['growth']['completion_percent']);
+        $this->assertSame(0, $result['overall_completion_percent']);
+
+        // A brand-new child with a clean record must NOT be treated as schedule-complete.
+        $this->assertFalse($this->service()->scheduleIsComplete($child));
+    }
+
+    public function test_overall_percent_renormalizes_when_only_vax_and_growth_applicable(): void
+    {
+        // Age 3 months: birth (+ possibly early) vaccines and growth apply;
+        // Vitamin A (from 6 mo) and Deworming (from 12 mo) do not.
+        $child = $this->makeChild(['dob' => now()->subMonths(3)]);
+        Vaccination::factory()->create(['child_id' => $child->id, 'vaccine_name' => 'BCG']);
+        ChildGrowthRecord::factory()->create(['child_id' => $child->id, 'growth_status' => 'nzuri']);
+        $child->load(['vaccinations', 'childGrowthRecords', 'childVitaminRecords', 'childDewormingRecords']);
+
+        $result = $this->service()->forChild($child);
+
+        $this->assertSame(0, $result['vitamin_a']['milestones_due']);
+        $this->assertSame(0, $result['deworming']['milestones_due']);
+        $this->assertSame(0, $result['vitamin_a']['completion_percent']);
+        $this->assertSame(0, $result['deworming']['completion_percent']);
+
+        $vaxPct = $result['vaccinations']['completion_percent'];
+        $growthPct = $result['growth']['completion_percent'];
+        $this->assertSame(100, $growthPct);
+
+        // Only weights 35 (vax) + 35 (growth) → renormalize over 70.
+        $expected = (int) round(($vaxPct * 35 + $growthPct * 35) / 70);
+        $this->assertSame($expected, $result['overall_completion_percent']);
+        // Must not include the free 15+15 from N/A vit/deworming.
+        $withNaInflation = (int) round(($vaxPct * 35 + 100 * 15 + 100 * 15 + $growthPct * 35) / 100);
+        $this->assertNotSame($withNaInflation, $result['overall_completion_percent']);
+    }
+
+    public function test_overall_percent_uses_all_four_weights_when_fully_applicable(): void
+    {
+        // Past first deworming milestone so all 4 categories apply.
+        $child = $this->makeChild(['dob' => now()->subMonths(14)]);
+        $child->load(['vaccinations', 'childGrowthRecords', 'childVitaminRecords', 'childDewormingRecords']);
+
+        $result = $this->service()->forChild($child);
+
+        $this->assertGreaterThan(0, $result['vitamin_a']['milestones_due']);
+        $this->assertGreaterThan(0, $result['deworming']['milestones_due']);
+
+        $vaxPct = $result['vaccinations']['completion_percent'];
+        $vitPct = $result['vitamin_a']['completion_percent'];
+        $dewPct = $result['deworming']['completion_percent'];
+        $growthPct = $result['growth']['completion_percent'];
+
+        $expected = (int) round(($vaxPct * 35 + $vitPct * 15 + $dewPct * 15 + $growthPct * 35) / 100);
+        $this->assertSame($expected, $result['overall_completion_percent']);
     }
 
     // ─── Web Route Tests ──────────────────────────────────
