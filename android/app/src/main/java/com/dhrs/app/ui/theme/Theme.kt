@@ -149,42 +149,50 @@ fun DHRSAppBar(
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (!avatarUrl.isNullOrBlank()) {
-                        AsyncImage(
-                            model = avatarUrl,
-                            contentDescription = stringResource(R.string.profile_picture),
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
-                    } else {
-                        val initial = userName?.trim()?.firstOrNull()?.uppercase() ?: "?"
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(Color(0xFF0C447C)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = initial,
-                                color = White,
-                                fontWeight = FontWeight.Medium,
-                                style = MaterialTheme.typography.titleMedium
+                if (!avatarUrl.isNullOrBlank() || !userName.isNullOrBlank()) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (!avatarUrl.isNullOrBlank()) {
+                            AsyncImage(
+                                model = avatarUrl,
+                                contentDescription = stringResource(R.string.profile_picture),
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop
                             )
+                        } else {
+                            val initial = userName?.trim()?.firstOrNull()?.uppercase() ?: "?"
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(Color(0xFF0C447C)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = initial,
+                                    color = White,
+                                    fontWeight = FontWeight.Medium,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
                         }
                     }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Image(
+                        painter = painterResource(id = R.drawable.dhrs_logo),
+                        contentDescription = stringResource(R.string.app_name),
+                        modifier = Modifier.size(24.dp)
+                    )
+                } else {
+                    Image(
+                        painter = painterResource(id = R.drawable.logo_header_transparent),
+                        contentDescription = stringResource(R.string.app_name),
+                        modifier = Modifier.size(40.dp)
+                    )
                 }
-                Spacer(modifier = Modifier.width(8.dp))
-                Image(
-                    painter = painterResource(id = R.drawable.dhrs_logo),
-                    contentDescription = stringResource(R.string.app_name),
-                    modifier = Modifier.size(24.dp)
-                )
                 Column(modifier = Modifier.padding(start = 8.dp)) {
                     Text(
                         text = title,
