@@ -21,10 +21,12 @@ import androidx.navigation.compose.rememberNavController
 import com.dhrs.app.repository.AuthRepository
 import com.dhrs.app.ui.navigation.NavGraph
 import com.dhrs.app.ui.navigation.Routes
+import com.dhrs.app.ui.screens.DHRSSplashScreen
 import com.dhrs.app.ui.theme.DHRSTheme
 import com.dhrs.app.ui.viewmodel.LanguageViewModel
 import com.dhrs.app.ui.viewmodel.ThemeViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -51,11 +53,15 @@ class MainActivity : AppCompatActivity() {
 
         var isSessionChecked by mutableStateOf(false)
         var startDestination by mutableStateOf(Routes.LOGIN)
-        splashScreen.setKeepOnScreenCondition { !isSessionChecked }
-        Log.d(TAG, "splash keep-on-screen condition wired")
+        // Let the Android-12 system splash exit at the first composed frame; the
+        // branded Compose splash below owns the full Figma layout (glyph, wordmark,
+        // tagline, progress) while the session gate resolves.
+        splashScreen.setKeepOnScreenCondition { false }
+        Log.d(TAG, "splash keep-on-screen condition wired (system splash deferred to Compose splash)")
 
         val authRepository = AuthRepository(app.networkModule.authApi, app.tokenManager)
         lifecycleScope.launch {
+            val gateStartedAt = System.currentTimeMillis()
             try {
                 // Decide the start destination from the LOCAL session only, so the
                 // splash never blocks on a network round-trip. Revalidation of the
@@ -71,6 +77,13 @@ class MainActivity : AppCompatActivity() {
                     result
                 }
                 startDestination = if (hasSession) Routes.HOME else Routes.LOGIN
+
+                // Hold the branded splash long enough to be legible (Figma layout), then release.
+                val elapsed = System.currentTimeMillis() - gateStartedAt
+                val remaining = SPLASH_MIN_MS - elapsed
+                if (remaining > 0) {
+                    delay(remaining)
+                }
                 isSessionChecked = true
                 Log.d(TAG, "session gate: splash released, startDestination=$startDestination")
 
@@ -110,16 +123,20 @@ class MainActivity : AppCompatActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    val navController = rememberNavController()
-                    NavGraph(
-                        navController = navController,
-                        app = app,
-                        currentLanguage = currentLang,
-                        onToggleLanguage = langViewModel::toggleLanguage,
-                        darkTheme = isDark,
-                        onToggleDarkTheme = themeViewModel::toggleDarkTheme,
-                        startDestination = startDestination
-                    )
+                    if (isSessionChecked) {
+                        val navController = rememberNavController()
+                        NavGraph(
+                            navController = navController,
+                            app = app,
+                            currentLanguage = currentLang,
+                            onToggleLanguage = langViewModel::toggleLanguage,
+                            darkTheme = isDark,
+                            onToggleDarkTheme = themeViewModel::toggleDarkTheme,
+                            startDestination = startDestination
+                        )
+                    } else {
+                        DHRSSplashScreen()
+                    }
                 }
             }
         }
@@ -127,5 +144,9 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val TAG = "DHRS.MainActivity"
+
+        // Minimum time the branded (Figma) splash is visible so the wordmark,
+        // tagline and progress indicator are legible before content appears.
+        private const val SPLASH_MIN_MS = 1_400L
     }
 }

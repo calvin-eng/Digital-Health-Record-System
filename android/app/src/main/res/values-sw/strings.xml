@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">DHRS</string>
     <string name="app_tagline">Afya ya Mama na Mtoto</string>
+    <string name="splash_tagline">Afya ya Familia</string>
     <string name="dhrs_ministry">DHRS \u2014 Wizara ya Afya</string>
     <string name="search_records_hint">Tafuta rekodi...</string>
     <string name="filter">Chuja</string>
