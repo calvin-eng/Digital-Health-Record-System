@@ -37,6 +37,13 @@
     <string name="email">Email</string>
     <string name="password">Password</string>
     <string name="sign_in">Sign In</string>
+    <string name="login_role_pill">Parents &amp; Guardians Only</string>
+    <string name="login_heading">Sign In to Your Account</string>
+    <string name="login_subtext">Use the account registered with your clinic.</string>
+    <string name="email_hint">mama@example.com</string>
+    <string name="password_hint">\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022</string>
+    <string name="forgot_password">Forgot password?</string>
+    <string name="login_secure_notice">Your details are encrypted and only visible to your clinic.</string>
     <string name="server_url">Server URL</string>
     <string name="server_url_hint">http://192.168.x.x:8005/api/</string>
     <string name="my_children">My Children</string>

@@ -37,6 +37,13 @@
     <string name="email">Barua pepe</string>
     <string name="password">Nywila</string>
     <string name="sign_in">Ingia</string>
+    <string name="login_role_pill">Wazazi na Walezi Pekee</string>
+    <string name="login_heading">Ingia kwenye Akaunti</string>
+    <string name="login_subtext">Tumia akaunti uliyosajiliwa na kliniki yako.</string>
+    <string name="email_hint">mama@example.com</string>
+    <string name="password_hint">\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022</string>
+    <string name="forgot_password">Umesahau nywila?</string>
+    <string name="login_secure_notice">Taarifa zako zinalindwa na zinaonekana na kliniki yako pekee.</string>
     <string name="server_url">Anwani ya Seva</string>
     <string name="server_url_hint">http://192.168.x.x:8005/api/</string>
     <string name="my_children">Watoto Wangu</string>
