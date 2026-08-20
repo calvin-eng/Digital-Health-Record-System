@@ -201,6 +201,8 @@ fun NavGraph(
                 factory = HomeViewModel.Factory(
                     PatientRepository(app.networkModule.patientApi, app.tokenManager),
                     AppointmentsRepository(app.networkModule.appointmentsApi, app.tokenManager),
+                    NotificationsRepository(app.networkModule.notificationsApi, app.tokenManager),
+                    MaternalRecordsRepository(app.networkModule.maternalRecordsApi, app.tokenManager),
                     authRepository
                 )
             )

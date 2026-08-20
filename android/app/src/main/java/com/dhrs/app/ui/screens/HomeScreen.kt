@@ -1,6 +1,5 @@
 package com.dhrs.app.ui.screens
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,19 +19,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.ChildCare
 import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PinDrop
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,15 +37,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -61,7 +54,6 @@ import com.dhrs.app.ui.navigation.AppDrawerHost
 import com.dhrs.app.ui.theme.CurvedHeader
 import com.dhrs.app.ui.theme.Danger
 import com.dhrs.app.ui.theme.DangerBg
-import com.dhrs.app.ui.theme.DangerFilledButton
 import com.dhrs.app.ui.theme.Info
 import com.dhrs.app.ui.theme.InfoBg
 import com.dhrs.app.ui.theme.Primary
@@ -92,7 +84,6 @@ fun HomeScreen(
     onToggleLanguage: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
-    var showLogoutDialog by remember { mutableStateOf(false) }
 
     if (state.isLoggedOut) {
         onLoggedOut()
@@ -130,111 +121,44 @@ fun HomeScreen(
                         CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
                     }
 state.errorRes != null -> {
-                        ErrorStateCard(message = stringResource(state.errorRes!!), onRetry = { viewModel.loadPatient() })
+                        ErrorStateCard(message = stringResource(state.errorRes!!), onRetry = { viewModel.loadData() })
                     }
-                patient != null -> {
+                    patient != null -> {
                         PatientCard(patient = patient, onClick = onNavigateToAccount)
 
                         Spacer(modifier = Modifier.height(20.dp))
 
-                        Text(
-                            text = stringResource(R.string.quick_access),
-                            style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    QuickAccessGrid(
-                        items = listOf(
-                            QuickAccessItem(
-                                icon = Icons.Filled.MedicalServices,
-                                title = stringResource(R.string.health_records),
-                                description = stringResource(R.string.health_records_desc),
-                                tintColor = Primary,
-                                tintBackground = PrimaryTint,
-                                onClick = onNavigateToHealthRecords
-                            ),
-                            QuickAccessItem(
-                                icon = Icons.Filled.ChildCare,
-                                title = stringResource(R.string.my_children),
-                                description = stringResource(R.string.my_children_desc),
-                                tintColor = Secondary,
-                                tintBackground = Secondary.copy(alpha = 0.12f),
-                                onClick = onNavigateToMyChildren
-                            ),
-                            QuickAccessItem(
-                                icon = Icons.Filled.CalendarMonth,
-                                title = stringResource(R.string.appointments),
-                                description = stringResource(R.string.appointments_desc),
-                                tintColor = Info,
-                                tintBackground = InfoBg,
-                                onClick = onNavigateToAppointments
-                            ),
-                            QuickAccessItem(
-                                icon = Icons.Filled.Notifications,
-                                title = stringResource(R.string.notifications),
-                                description = stringResource(R.string.notifications_desc),
-                                tintColor = Warning,
-                                tintBackground = WarningBg,
-                                onClick = onNavigateToNotifications
-                            ),
-                            QuickAccessItem(
-                                icon = Icons.Filled.Person,
-                                title = stringResource(R.string.account),
-                                description = stringResource(R.string.account_desc),
-                                tintColor = PrimaryDark,
-                                tintBackground = PrimaryTint,
-                                onClick = onNavigateToAccount
-                            )
+                        HealthOverviewRow(
+                            upcomingAppointments = state.upcomingAppointmentsCount,
+                            newNotifications = state.newNotificationsCount,
+                            records = state.recordsCount,
+                            needsAttention = state.needsAttention
                         )
-                    )
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                        Spacer(modifier = Modifier.height(20.dp))
 
-                    UpcomingAppointmentSection(
-                        appointment = state.upcomingAppointment,
-                        onViewAll = onNavigateToAppointments,
-                        onClick = onNavigateToAppointments
-                    )
+                        UpcomingAppointmentSection(
+                            appointment = state.upcomingAppointment,
+                            onViewAll = onNavigateToAppointments,
+                            onClick = onNavigateToAppointments,
+                            needsAttention = state.needsAttention
+                        )
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                        Spacer(modifier = Modifier.height(20.dp))
 
-                    DangerFilledButton(
-                        onClick = { showLogoutDialog = true },
-                        text = stringResource(R.string.logout),
-                        icon = Icons.AutoMirrored.Filled.Logout
-                    )
-                }
-                else -> {
-                    EmptyStateCard(onRetry = { viewModel.loadPatient() })
-                }
+                        HealthSectionsList(
+                            onChildrenClick = onNavigateToMyChildren,
+                            onAppointmentsClick = onNavigateToAppointments,
+                            onRecordsClick = onNavigateToHealthRecords,
+                            onNotificationsClick = onNavigateToNotifications
+                        )
+                    }
+                    else -> {
+                        EmptyStateCard(onRetry = { viewModel.loadData() })
+                    }
             }
         }
         }
-    }
-
-    if (showLogoutDialog) {
-        AlertDialog(
-            onDismissRequest = { showLogoutDialog = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    showLogoutDialog = false
-                    viewModel.logout()
-                }) {
-                    Text(stringResource(R.string.logout), color = Danger)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showLogoutDialog = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
-            title = { Text(stringResource(R.string.logout)) },
-            text = { Text(stringResource(R.string.logout_confirm_message)) },
-            containerColor = MaterialTheme.colorScheme.surface
-        )
     }
 }
 
@@ -380,23 +304,32 @@ private fun PatientCard(patient: PatientResponse, onClick: () -> Unit) {
             Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = patient.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    StatusChip(label = stringResource(R.string.patient_id), variant = StatusVariant.Info)
-                    Spacer(modifier = Modifier.width(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
-                        text = patient.regNumber,
-                        style = MaterialTheme.typography.titleSmall,
+                        text = patient.name,
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    StatusChip(label = stringResource(R.string.patient_id), variant = StatusVariant.Info)
                 }
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = patient.regNumber,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
 
             Icon(
@@ -408,78 +341,242 @@ private fun PatientCard(patient: PatientResponse, onClick: () -> Unit) {
     }
 }
 
-private data class QuickAccessItem(
-    val icon: ImageVector,
-    val title: String,
-    val description: String,
-    val tintColor: Color,
-    val tintBackground: Color,
-    val onClick: () -> Unit
-)
+@Composable
+private fun AlertDot(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(10.dp)
+            .clip(CircleShape)
+            .background(Warning)
+    )
+}
 
 @Composable
-private fun QuickAccessGrid(items: List<QuickAccessItem>) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        items.chunked(2).forEach { rowItems ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                rowItems.forEach { item ->
-                    QuickAccessCard(item = item, modifier = Modifier.weight(1f))
+private fun HealthOverviewRow(
+    upcomingAppointments: Int,
+    newNotifications: Int,
+    records: Int,
+    needsAttention: Boolean
+) {
+    Text(
+        text = stringResource(R.string.health_overview),
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurface,
+        fontWeight = FontWeight.Bold
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        StatCard(
+            icon = Icons.Filled.CalendarMonth,
+            tintColor = Primary,
+            tintBackground = PrimaryTint,
+            value = upcomingAppointments,
+            label = stringResource(R.string.stat_upcoming_appointments),
+            showAlertDot = needsAttention,
+            modifier = Modifier.weight(1f)
+        )
+        StatCard(
+            icon = Icons.Filled.Notifications,
+            tintColor = Warning,
+            tintBackground = WarningBg,
+            value = newNotifications,
+            label = stringResource(R.string.stat_new_notifications),
+            showAlertDot = false,
+            modifier = Modifier.weight(1f)
+        )
+        StatCard(
+            icon = Icons.Filled.MedicalServices,
+            tintColor = Secondary,
+            tintBackground = Secondary.copy(alpha = 0.12f),
+            value = records,
+            label = stringResource(R.string.stat_health_records),
+            showAlertDot = false,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun StatCard(
+    icon: ImageVector,
+    tintColor: Color,
+    tintBackground: Color,
+    value: Int,
+    label: String,
+    showAlertDot: Boolean,
+    modifier: Modifier = Modifier
+) {
+    SectionCard(
+        modifier = modifier,
+        contentPadding = PaddingValues(12.dp)
+    ) {
+        Box {
+            Column {
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(tintBackground),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = tintColor,
+                        modifier = Modifier.size(18.dp)
+                    )
                 }
-                if (rowItems.size == 1) {
-                    Spacer(modifier = Modifier.weight(1f))
-                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = value.toString(),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (showAlertDot) {
+                AlertDot(modifier = Modifier.align(Alignment.TopEnd))
             }
         }
     }
 }
 
 @Composable
-private fun QuickAccessCard(item: QuickAccessItem, modifier: Modifier = Modifier) {
-    SectionCard(
-        modifier = modifier.clickable(onClick = item.onClick),
-        contentPadding = PaddingValues(14.dp)
-    ) {
+private fun HealthSectionsList(
+    onChildrenClick: () -> Unit,
+    onAppointmentsClick: () -> Unit,
+    onRecordsClick: () -> Unit,
+    onNotificationsClick: () -> Unit
+) {
+    Text(
+        text = stringResource(R.string.health_sections),
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurface,
+        fontWeight = FontWeight.Bold
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    SectionCard(contentPadding = PaddingValues(vertical = 4.dp)) {
         Column {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(item.tintBackground),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = item.icon,
-                    contentDescription = null,
-                    tint = item.tintColor,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-            Spacer(modifier = Modifier.height(10.dp))
+            HealthSectionRow(
+                icon = Icons.Filled.ChildCare,
+                tintColor = Secondary,
+                tintBackground = Secondary.copy(alpha = 0.12f),
+                title = stringResource(R.string.children),
+                subtitle = stringResource(R.string.my_children_desc),
+                onClick = onChildrenClick
+            )
+            SectionDivider()
+            HealthSectionRow(
+                icon = Icons.Filled.CalendarMonth,
+                tintColor = Info,
+                tintBackground = InfoBg,
+                title = stringResource(R.string.appointments),
+                subtitle = stringResource(R.string.appointments_desc),
+                onClick = onAppointmentsClick
+            )
+            SectionDivider()
+            HealthSectionRow(
+                icon = Icons.Filled.MedicalServices,
+                tintColor = Primary,
+                tintBackground = PrimaryTint,
+                title = stringResource(R.string.health_records),
+                subtitle = stringResource(R.string.health_records_desc),
+                onClick = onRecordsClick
+            )
+            SectionDivider()
+            HealthSectionRow(
+                icon = Icons.Filled.Notifications,
+                tintColor = Warning,
+                tintBackground = WarningBg,
+                title = stringResource(R.string.notifications),
+                subtitle = stringResource(R.string.notifications_desc),
+                onClick = onNotificationsClick
+            )
+        }
+    }
+}
+
+@Composable
+private fun HealthSectionRow(
+    icon: ImageVector,
+    tintColor: Color,
+    tintBackground: Color,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(tintBackground),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = tintColor,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.width(12.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = item.title,
+                text = title,
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = item.description,
+                text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
         }
+
+        Icon(
+            imageVector = Icons.Filled.ChevronRight,
+            contentDescription = title,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
+}
+
+@Composable
+private fun SectionDivider() {
+    HorizontalDivider(
+        thickness = 1.dp,
+        color = MaterialTheme.colorScheme.outlineVariant,
+        modifier = Modifier.padding(horizontal = 16.dp)
+    )
 }
 
 @Composable
 private fun UpcomingAppointmentSection(
     appointment: AppointmentResponse?,
     onViewAll: () -> Unit,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    needsAttention: Boolean = false
 ) {
     SectionCard(containerColor = InfoBg) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -490,6 +587,10 @@ private fun UpcomingAppointmentSection(
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
                 )
+            }
+            if (needsAttention) {
+                Spacer(modifier = Modifier.width(8.dp))
+                AlertDot()
             }
             TextButton(onClick = onViewAll) {
                 Text(

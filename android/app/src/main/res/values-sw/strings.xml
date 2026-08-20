@@ -24,6 +24,11 @@
     <string name="good_evening">Habari za jioni, %1$s</string>
     <string name="welcome_to_portal">Karibu kwenye portal yako ya afya</string>
     <string name="quick_access">Ufikiaji wa Haraka</string>
+    <string name="health_overview">Muhtasari wa Afya</string>
+    <string name="health_sections">Sehemu za Afya</string>
+    <string name="stat_upcoming_appointments">Miadadi Ijayo</string>
+    <string name="stat_new_notifications">Taarifa Mpya</string>
+    <string name="stat_health_records">Rekodi za Afya</string>
     <string name="patient_id">Namba ya Mgonjwa</string>
     <string name="health_records_desc">Rekodi za mama na mtoto</string>
     <string name="my_children_desc">Angalia watoto wako</string>

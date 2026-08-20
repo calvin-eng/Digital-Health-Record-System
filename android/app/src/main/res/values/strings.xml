@@ -24,6 +24,11 @@
     <string name="good_evening">Good evening, %1$s</string>
     <string name="welcome_to_portal">Welcome to your health portal</string>
     <string name="quick_access">Quick Access</string>
+    <string name="health_overview">Health Overview</string>
+    <string name="health_sections">Health Sections</string>
+    <string name="stat_upcoming_appointments">Upcoming Appointments</string>
+    <string name="stat_new_notifications">New Notifications</string>
+    <string name="stat_health_records">Health Records</string>
     <string name="patient_id">Patient ID</string>
     <string name="health_records_desc">Maternal &amp; child records</string>
     <string name="my_children_desc">View your children</string>

@@ -83,19 +83,11 @@ fun CurvedHeader(
                         )
                     }
                     Spacer(modifier = Modifier.width(4.dp))
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(White.copy(alpha = 0.15f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.logo_header_transparent),
-                            contentDescription = stringResource(R.string.app_name),
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
+                    Image(
+                        painter = painterResource(id = R.drawable.logo_header_transparent),
+                        contentDescription = stringResource(R.string.app_name),
+                        modifier = Modifier.size(40.dp)
+                    )
                     Spacer(modifier = Modifier.width(8.dp))
                 }
                 if (onBack != null && onMenuClick == null) {
