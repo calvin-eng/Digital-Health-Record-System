@@ -2,6 +2,8 @@ package com.dhrs.app
 
 import android.app.Application
 import com.dhrs.app.data.local.LanguageManager
+import com.dhrs.app.data.local.NotificationUnreadStore
+import com.dhrs.app.data.local.NotificationSystemPresenter
 import com.dhrs.app.data.local.ServerUrlManager
 import com.dhrs.app.data.local.ThemeManager
 import com.dhrs.app.data.local.TokenManager
@@ -19,6 +21,12 @@ class DHRSApplication : Application() {
         private set
 
     val languageManager: LanguageManager by lazy { LanguageManager(this) }
+
+    val notificationUnreadStore: NotificationUnreadStore by lazy { NotificationUnreadStore() }
+
+    val notificationSystemPresenter: NotificationSystemPresenter by lazy {
+        NotificationSystemPresenter(this)
+    }
 
     val themeManager: ThemeManager by lazy { ThemeManager(this) }
 

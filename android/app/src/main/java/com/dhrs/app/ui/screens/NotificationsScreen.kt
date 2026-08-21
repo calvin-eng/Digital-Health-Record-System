@@ -16,6 +16,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.pullrefresh.PullRefreshIndicator
+import androidx.compose.material.pullrefresh.pullRefresh
+import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +51,7 @@ import com.dhrs.app.ui.theme.Warning
 import com.dhrs.app.ui.theme.White
 import com.dhrs.app.ui.viewmodel.NotificationsViewModel
 
+@OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun NotificationsScreen(
     onLoggedOut: () -> Unit,
@@ -56,6 +61,10 @@ fun NotificationsScreen(
     onToggleLanguage: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
+    val refreshState = rememberPullRefreshState(
+        refreshing = state.isLoading,
+        onRefresh = viewModel::loadNotifications
+    )
 
     if (state.isLoggedOut) {
         onLoggedOut()
@@ -88,14 +97,16 @@ fun NotificationsScreen(
             }
         }
 
-        PrimaryButton(
-            onClick = viewModel::markAllRead,
-            text = stringResource(R.string.mark_all_read),
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            enabled = !state.isMarkingRead && state.notifications.isNotEmpty()
-        )
+        Box(modifier = Modifier.fillMaxSize().pullRefresh(refreshState)) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                PrimaryButton(
+                    onClick = viewModel::markAllRead,
+                    text = stringResource(R.string.mark_all_read),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    enabled = !state.isMarkingRead && state.notifications.isNotEmpty()
+                )
 
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+                Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             when {
                 state.isLoading -> {
                     Box(
@@ -138,9 +149,16 @@ fun NotificationsScreen(
                     }
                 }
             }
-        }
+                }
+            }
+            PullRefreshIndicator(
+                refreshing = state.isLoading,
+                state = refreshState,
+                modifier = Modifier.align(Alignment.TopCenter)
+            )
         }
     }
+}
 }
 
 @Composable

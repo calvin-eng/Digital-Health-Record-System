@@ -33,6 +33,8 @@
     <string name="health_records_desc">Rekodi za mama na mtoto</string>
     <string name="my_children_desc">Angalia watoto wako</string>
     <string name="appointments_desc">Simamia miadi yako</string>
+    <string name="request_a_visit">Omba Zitembeleo</string>
+    <string name="request_a_visit_desc">Iambie kliniki ikiwa unahitaji kuonekana</string>
     <string name="notifications_desc">Habari na arifa</string>
     <string name="account_desc">Wasifu na mipangilio</string>
     <string name="upcoming_appointment">Miadi Inayokuja</string>
@@ -168,6 +170,15 @@
     <string name="err_not_allowed_change">Huruhusiwi kuomba mabadiliko ya miadi hii.</string>
     <string name="err_request_not_submitted">Ombi lako halikuweza kuwasilishwa.</string>
     <string name="change_request_submitted">Ombi la mabadiliko limewasilishwa.</string>
+    <string name="treatment_request">Omba Zitembeleo la Kliniki</string>
+    <string name="treatment_request_intro">Iambie kliniki kwa nini unahitaji zitembeleo. Katibu atakagua ombi lako na kupanga ushauri wa afya.</string>
+    <string name="treatment_reason">Sababu au dalili</string>
+    <string name="treatment_reason_hint">Eleza unachohitaji kusaidiwa</string>
+    <string name="preferred_date">Tarehe Inayopendekezwa</string>
+    <string name="preferred_date_hint">Chagua tarehe unayopendelea</string>
+    <string name="submit_treatment_request">Tuma Ombi la Zitembeleo</string>
+    <string name="treatment_request_submitted">Ombi la zitembeleo limetumwa kliniki.</string>
+    <string name="err_treatment_request_failed">Ombi la zitembeleo halikuweza kutumwa.</string>
     <string name="err_login_failed">Imeshindikana kuingia. Tafadhali jaribu tena.</string>
     <string name="err_invalid_credentials">Barua pepe au nenosiri si sahihi.</string>
     <string name="err_account_deactivated">Akaunti imesitishwa au haijaidhinishwa.</string>
@@ -194,6 +205,10 @@
     <string name="doses_progress">%1$d/%2$d dozi (%3$d%%)</string>
     <string name="status_pending">Inasubiri</string>
     <string name="status_confirmed">Imethibitishwa</string>
+    <string name="status_arrived">Amefika</string>
+    <string name="ive_arrived">Nimefika</string>
+    <string name="arrival_recorded">Kufika kumerekodiwa.</string>
+    <string name="err_arrival_not_allowed">Miadi hii haiwezi kuwekwa kuwa umefika.</string>
     <string name="status_completed">Imekamilika</string>
     <string name="status_cancelled">Imeghairiwa</string>
     <string name="status_upcoming">Inayokuja</string>
@@ -272,6 +287,8 @@
     <string name="custom_reason">Tafadhali eleza sababu</string>
     <string name="requested_date">Tarehe Iliyoombwa</string>
     <string name="requested_date_hint">Chagua tarehe</string>
+    <string name="requested_time">Saa Iliyoombwa</string>
+    <string name="requested_time_hint">Chagua saa</string>
     <string name="submit_request">Tuma Ombi</string>
     <string name="ok">Sawa</string>
     <string name="cancel">Ghairi</string>

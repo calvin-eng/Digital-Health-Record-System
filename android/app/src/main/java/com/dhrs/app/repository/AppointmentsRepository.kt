@@ -31,7 +31,8 @@ class AppointmentsRepository(
         appointmentId: Int,
         reason: String,
         customReason: String?,
-        requestedDate: String?
+        requestedDate: String?,
+        requestedTime: String?
     ): Resource<Int> {
         return try {
             val response = api.requestChange(
@@ -39,7 +40,8 @@ class AppointmentsRepository(
                 AppointmentChangeRequestDto(
                     reason = reason,
                     customReason = customReason?.ifBlank { null },
-                    requestedDate = requestedDate?.ifBlank { null }
+                    requestedDate = requestedDate?.ifBlank { null },
+                    requestedTime = requestedTime?.ifBlank { null }
                 )
             )
             when (response.code()) {
@@ -50,6 +52,23 @@ class AppointmentsRepository(
                 }
                 403 -> Resource.Error(R.string.err_not_allowed_change)
                 422 -> Resource.Error(R.string.err_request_not_submitted)
+                else -> Resource.Error(R.string.err_save_failed)
+            }
+        } catch (e: Exception) {
+            Resource.Error(R.string.network_error)
+        }
+    }
+
+    suspend fun markArrived(appointmentId: Int): Resource<Int> {
+        return try {
+            val response = api.markArrived(appointmentId)
+            when (response.code()) {
+                200 -> Resource.Success(R.string.arrival_recorded)
+                401 -> {
+                    tokenManager.clearToken()
+                    Resource.Error(R.string.session_expired)
+                }
+                403, 409 -> Resource.Error(R.string.err_arrival_not_allowed)
                 else -> Resource.Error(R.string.err_save_failed)
             }
         } catch (e: Exception) {

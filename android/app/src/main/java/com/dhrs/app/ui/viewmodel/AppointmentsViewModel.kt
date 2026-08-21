@@ -65,11 +65,34 @@ class AppointmentsViewModel(
         appointmentId: Int,
         reason: String,
         customReason: String?,
-        requestedDate: String?
+        requestedDate: String?,
+        requestedTime: String?
     ) {
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true, submitMessageRes = null, submitErrorRes = null) }
-            when (val result = repository.requestChange(appointmentId, reason, customReason, requestedDate)) {
+            when (val result = repository.requestChange(appointmentId, reason, customReason, requestedDate, requestedTime)) {
+                is Resource.Success -> {
+                    _uiState.update { it.copy(isSubmitting = false, submitMessageRes = result.data) }
+                    loadAppointments()
+                }
+                is Resource.Error -> {
+                    _uiState.update {
+                        it.copy(
+                            isSubmitting = false,
+                            submitErrorRes = result.messageRes,
+                            isLoggedOut = result.messageRes == R.string.session_expired
+                        )
+                    }
+                }
+                is Resource.Loading -> { }
+            }
+        }
+    }
+
+    fun markArrived(appointmentId: Int) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isSubmitting = true, submitMessageRes = null, submitErrorRes = null) }
+            when (val result = repository.markArrived(appointmentId)) {
                 is Resource.Success -> {
                     _uiState.update { it.copy(isSubmitting = false, submitMessageRes = result.data) }
                     loadAppointments()

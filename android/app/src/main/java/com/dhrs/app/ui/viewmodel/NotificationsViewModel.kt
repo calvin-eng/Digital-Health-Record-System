@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.dhrs.app.R
 import com.dhrs.app.data.remote.dto.NotificationResponse
+import com.dhrs.app.data.local.NotificationUnreadStore
+import com.dhrs.app.data.local.NotificationSystemPresenter
 import com.dhrs.app.repository.NotificationsRepository
 import com.dhrs.app.util.Resource
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,7 +24,9 @@ data class NotificationsUiState(
 )
 
 class NotificationsViewModel(
-    private val repository: NotificationsRepository
+    private val repository: NotificationsRepository,
+    private val notificationUnreadStore: NotificationUnreadStore,
+    private val notificationSystemPresenter: NotificationSystemPresenter
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(NotificationsUiState())
@@ -41,6 +45,8 @@ class NotificationsViewModel(
                         isLoading = false,
                         notifications = result.data
                     )
+                    notificationUnreadStore.update(result.data)
+                    notificationSystemPresenter.showUnread(result.data)
                 }
                 is Resource.Error -> {
                     _uiState.value = NotificationsUiState(
@@ -59,6 +65,7 @@ class NotificationsViewModel(
             _uiState.value = _uiState.value.copy(isMarkingRead = true)
             when (val result = repository.markAllRead()) {
                 is Resource.Success -> {
+                    notificationUnreadStore.markAllRead()
                     loadNotifications()
                 }
                 is Resource.Error -> {
@@ -72,10 +79,18 @@ class NotificationsViewModel(
         }
     }
 
-    class Factory(private val repository: NotificationsRepository) : ViewModelProvider.Factory {
+    class Factory(
+        private val repository: NotificationsRepository,
+        private val notificationUnreadStore: NotificationUnreadStore,
+        private val notificationSystemPresenter: NotificationSystemPresenter
+    ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return NotificationsViewModel(repository) as T
+            return NotificationsViewModel(
+                repository,
+                notificationUnreadStore,
+                notificationSystemPresenter
+            ) as T
         }
     }
 }

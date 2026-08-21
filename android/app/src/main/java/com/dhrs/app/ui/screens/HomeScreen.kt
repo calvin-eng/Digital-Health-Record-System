@@ -34,6 +34,10 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PinDrop
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.pullrefresh.PullRefreshIndicator
+import androidx.compose.material.pullrefresh.pullRefresh
+import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -78,11 +82,13 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
+@OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun HomeScreen(
     onNavigateToHealthRecords: () -> Unit,
     onNavigateToMyChildren: () -> Unit,
     onNavigateToAppointments: () -> Unit,
+    onNavigateToTreatmentRequest: () -> Unit,
     onNavigateToNotifications: () -> Unit,
     onNavigateToAccount: () -> Unit,
     onLoggedOut: () -> Unit,
@@ -101,6 +107,10 @@ fun HomeScreen(
         currentLanguage = currentLanguage,
         onToggleLanguage = onToggleLanguage
     ) { openDrawer ->
+        val refreshState = rememberPullRefreshState(
+            refreshing = state.isLoading,
+            onRefresh = viewModel::loadData
+        )
         Column(modifier = Modifier.fillMaxSize()) {
             HomeHeader(
                 currentLanguage = currentLanguage,
@@ -110,12 +120,13 @@ fun HomeScreen(
                 userName = state.patient?.name
             )
 
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 20.dp)
-            ) {
+            Box(modifier = Modifier.fillMaxSize().pullRefresh(refreshState)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 20.dp)
+                ) {
                 val patient = state.patient
                 val firstName = patient?.name?.substringBefore(" ")?.ifBlank { null }
 
@@ -159,6 +170,7 @@ state.errorRes != null -> {
                         HealthSectionsList(
                             onChildrenClick = onNavigateToMyChildren,
                             onAppointmentsClick = onNavigateToAppointments,
+                            onTreatmentRequestClick = onNavigateToTreatmentRequest,
                             onRecordsClick = onNavigateToHealthRecords,
                             onNotificationsClick = onNavigateToNotifications
                         )
@@ -166,7 +178,13 @@ state.errorRes != null -> {
                     else -> {
                         EmptyStateCard(onRetry = { viewModel.loadData() })
                     }
+                }
             }
+            PullRefreshIndicator(
+                refreshing = state.isLoading,
+                state = refreshState,
+                modifier = Modifier.align(Alignment.TopCenter)
+            )
         }
         }
     }
@@ -480,6 +498,7 @@ private fun StatCard(
 private fun HealthSectionsList(
     onChildrenClick: () -> Unit,
     onAppointmentsClick: () -> Unit,
+    onTreatmentRequestClick: () -> Unit,
     onRecordsClick: () -> Unit,
     onNotificationsClick: () -> Unit
 ) {
@@ -508,6 +527,15 @@ private fun HealthSectionsList(
                 title = stringResource(R.string.appointments),
                 subtitle = stringResource(R.string.appointments_desc),
                 onClick = onAppointmentsClick
+            )
+            SectionDivider()
+            HealthSectionRow(
+                icon = Icons.Outlined.Info,
+                tintColor = Info,
+                tintBackground = InfoBg,
+                title = stringResource(R.string.request_a_visit),
+                subtitle = stringResource(R.string.request_a_visit_desc),
+                onClick = onTreatmentRequestClick
             )
             SectionDivider()
             HealthSectionRow(

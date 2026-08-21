@@ -1,5 +1,8 @@
 package com.dhrs.app
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.compose.setContent
@@ -38,6 +41,11 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         Log.d(TAG, "MainActivity.onCreate start")
         val app = application as DHRSApplication
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATION_PERMISSION_REQUEST)
+        }
         val lang = runCatching {
             runBlocking {
                 withTimeoutOrNull(1_500) { app.languageManager.getLanguage() }
@@ -148,5 +156,6 @@ class MainActivity : AppCompatActivity() {
         // Minimum time the branded (Figma) splash is visible so the wordmark,
         // tagline and progress indicator are legible before content appears.
         private const val SPLASH_MIN_MS = 1_400L
+        private const val NOTIFICATION_PERMISSION_REQUEST = 4101
     }
 }

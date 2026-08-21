@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import com.dhrs.app.R
 import com.dhrs.app.data.remote.dto.AppointmentResponse
 import com.dhrs.app.data.remote.dto.PatientResponse
+import com.dhrs.app.data.local.NotificationUnreadStore
+import com.dhrs.app.data.local.NotificationSystemPresenter
 import com.dhrs.app.repository.AppointmentsRepository
 import com.dhrs.app.repository.AuthRepository
 import com.dhrs.app.repository.MaternalRecordsRepository
@@ -16,6 +18,8 @@ import com.dhrs.app.util.Resource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -38,14 +42,27 @@ class HomeViewModel(
     private val appointmentsRepository: AppointmentsRepository,
     private val notificationsRepository: NotificationsRepository,
     private val recordsRepository: MaternalRecordsRepository,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val notificationUnreadStore: NotificationUnreadStore,
+    private val notificationSystemPresenter: NotificationSystemPresenter
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            notificationUnreadStore.unreadCount.collect { count ->
+                _uiState.value = _uiState.value.copy(newNotificationsCount = count)
+            }
+        }
         loadData()
+        viewModelScope.launch {
+            while (isActive) {
+                delay(NOTIFICATION_POLL_MS)
+                loadNotifications()
+            }
+        }
     }
 
     fun loadData() {
@@ -102,9 +119,8 @@ class HomeViewModel(
         viewModelScope.launch {
             when (val result = notificationsRepository.getNotifications()) {
                 is Resource.Success -> {
-                    _uiState.value = _uiState.value.copy(
-                        newNotificationsCount = result.data.count { it.readAt.isNullOrBlank() }
-                    )
+                    notificationUnreadStore.update(result.data)
+                    notificationSystemPresenter.showUnread(result.data)
                 }
                 is Resource.Error -> {
                     if (result.messageRes == R.string.session_expired) {
@@ -135,7 +151,7 @@ class HomeViewModel(
     /** Active (not past/completed) confirmed+pending appointments. */
     private fun upcomingAppointments(appointments: List<AppointmentResponse>): List<AppointmentResponse> {
         return appointments
-            .filter { it.status == "confirmed" || it.status == "pending" }
+            .filter { it.status == "confirmed" || it.status == "pending" || it.status == "arrived" }
             .filter { parseDateTime(it.scheduledAt)?.toLocalDate()?.let { d -> !d.isBefore(LocalDate.now()) } == true }
     }
 
@@ -147,7 +163,7 @@ class HomeViewModel(
         val now = LocalDateTime.now()
         return appointments.any { appointment ->
             val scheduled = parseDateTime(appointment.scheduledAt) ?: return@any false
-            val active = appointment.status == "confirmed" || appointment.status == "pending"
+            val active = appointment.status == "confirmed" || appointment.status == "pending" || appointment.status == "arrived"
             val dueSoon = !scheduled.isBefore(now) && !scheduled.isAfter(now.plusHours(48))
             active && (appointment.status == "pending" || dueSoon)
         }
@@ -169,7 +185,9 @@ class HomeViewModel(
         private val appointmentsRepository: AppointmentsRepository,
         private val notificationsRepository: NotificationsRepository,
         private val recordsRepository: MaternalRecordsRepository,
-        private val authRepository: AuthRepository
+        private val authRepository: AuthRepository,
+        private val notificationUnreadStore: NotificationUnreadStore,
+        private val notificationSystemPresenter: NotificationSystemPresenter
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -178,8 +196,14 @@ class HomeViewModel(
                 appointmentsRepository,
                 notificationsRepository,
                 recordsRepository,
-                authRepository
+                authRepository,
+                notificationUnreadStore,
+                notificationSystemPresenter
             ) as T
         }
+    }
+
+    companion object {
+        private const val NOTIFICATION_POLL_MS = 60_000L
     }
 }

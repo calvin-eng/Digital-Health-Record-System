@@ -42,6 +42,7 @@ import com.dhrs.app.repository.MaternalRecordsRepository
 import com.dhrs.app.repository.NotificationsRepository
 import com.dhrs.app.repository.PatientRepository
 import com.dhrs.app.repository.ProfileRepository
+import com.dhrs.app.repository.TreatmentRequestsRepository
 import com.dhrs.app.ui.screens.AccountScreen
 import com.dhrs.app.ui.screens.AppointmentDetailScreen
 import com.dhrs.app.ui.screens.AppointmentsScreen
@@ -54,6 +55,7 @@ import com.dhrs.app.ui.screens.HomeScreen
 import com.dhrs.app.ui.screens.LoginScreen
 import com.dhrs.app.ui.screens.MyChildrenScreen
 import com.dhrs.app.ui.screens.NotificationsScreen
+import com.dhrs.app.ui.screens.TreatmentRequestScreen
 import com.dhrs.app.ui.screens.PrivacyScreen
 import com.dhrs.app.ui.screens.RecordDetailScreen
 import com.dhrs.app.ui.screens.AboutScreen
@@ -71,6 +73,7 @@ import com.dhrs.app.ui.viewmodel.HomeViewModel
 import com.dhrs.app.ui.viewmodel.LoginViewModel
 import com.dhrs.app.ui.viewmodel.MyChildrenViewModel
 import com.dhrs.app.ui.viewmodel.NotificationsViewModel
+import com.dhrs.app.ui.viewmodel.TreatmentRequestViewModel
 import kotlinx.coroutines.launch
 
 object Routes {
@@ -83,6 +86,7 @@ object Routes {
     const val APPOINTMENTS = "appointments"
     const val APPOINTMENT_DETAIL = "appointment_detail/{appointmentId}"
     const val NOTIFICATIONS = "notifications"
+    const val TREATMENT_REQUEST = "treatment_request"
     const val ACCOUNT = "account"
     const val EDIT_PROFILE = "edit_profile"
     const val CHANGE_PASSWORD = "change_password"
@@ -203,7 +207,9 @@ fun NavGraph(
                     AppointmentsRepository(app.networkModule.appointmentsApi, app.tokenManager),
                     NotificationsRepository(app.networkModule.notificationsApi, app.tokenManager),
                     MaternalRecordsRepository(app.networkModule.maternalRecordsApi, app.tokenManager),
-                    authRepository
+                    authRepository,
+                    app.notificationUnreadStore,
+                    app.notificationSystemPresenter
                 )
             )
             TabScaffold(
@@ -215,6 +221,7 @@ fun NavGraph(
                     onNavigateToHealthRecords = { navController.navigate(Routes.HEALTH_RECORDS) },
                     onNavigateToMyChildren = { navController.navigate(Routes.MY_CHILDREN) },
                     onNavigateToAppointments = { navController.navigate(Routes.APPOINTMENTS) },
+                    onNavigateToTreatmentRequest = { navController.navigate(Routes.TREATMENT_REQUEST) },
                     onNavigateToNotifications = { navController.navigate(Routes.NOTIFICATIONS) },
                     onNavigateToAccount = { navController.navigate(Routes.ACCOUNT) },
                     onLoggedOut = {
@@ -393,7 +400,9 @@ fun NavGraph(
         composable(Routes.NOTIFICATIONS) {
             val viewModel = viewModel<NotificationsViewModel>(
                 factory = NotificationsViewModel.Factory(
-                    NotificationsRepository(app.networkModule.notificationsApi, app.tokenManager)
+                    NotificationsRepository(app.networkModule.notificationsApi, app.tokenManager),
+                    app.notificationUnreadStore,
+                    app.notificationSystemPresenter
                 )
             )
             TabScaffold(
@@ -413,6 +422,25 @@ fun NavGraph(
                     onToggleLanguage = onToggleLanguage
                 )
             }
+        }
+
+        composable(Routes.TREATMENT_REQUEST) {
+            val viewModel = viewModel<TreatmentRequestViewModel>(
+                factory = TreatmentRequestViewModel.Factory(
+                    TreatmentRequestsRepository(app.networkModule.treatmentRequestsApi, app.tokenManager)
+                )
+            )
+            TreatmentRequestScreen(
+                onBack = { navController.popBackStack() },
+                onLoggedOut = {
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                },
+                viewModel = viewModel,
+                currentLanguage = currentLanguage,
+                onToggleLanguage = onToggleLanguage
+            )
         }
 
         composable(Routes.ACCOUNT) { backStackEntry ->

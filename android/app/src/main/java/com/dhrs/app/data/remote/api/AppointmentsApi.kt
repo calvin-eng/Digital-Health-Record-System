@@ -18,4 +18,7 @@ interface AppointmentsApi {
         @Path("id") appointmentId: Int,
         @Body body: AppointmentChangeRequestDto
     ): Response<AppointmentChangeRequestResponse>
+
+    @POST("appointments/{id}/arrive")
+    suspend fun markArrived(@Path("id") appointmentId: Int): Response<Unit>
 }

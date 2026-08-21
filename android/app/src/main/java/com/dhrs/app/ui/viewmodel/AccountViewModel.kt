@@ -60,9 +60,10 @@ class AccountViewModel(
     private fun loadProfile() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true)
-            val name = authRepository.getCachedUser()?.name ?: ""
-            val email = authRepository.getCachedUser()?.email ?: ""
-            val phone = authRepository.getCachedUser()?.phone
+            val cached = authRepository.getCachedUser()
+            val name = authRepository.getUserName() ?: cached?.name ?: ""
+            val email = authRepository.getUserEmail() ?: cached?.email ?: ""
+            val phone = authRepository.getUserPhone() ?: cached?.phone
             val role = authRepository.getRole() ?: "parent"
             val avatarUrl = authRepository.getAvatarUrl()
             var regNo: String? = null

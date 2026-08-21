@@ -18,6 +18,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.pullrefresh.PullRefreshIndicator
+import androidx.compose.material.pullrefresh.pullRefresh
+import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
@@ -33,6 +37,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -68,6 +74,7 @@ import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
+@OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun AppointmentDetailScreen(
     appointmentId: Int,
@@ -79,6 +86,10 @@ fun AppointmentDetailScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     var showRequestChange by remember { mutableStateOf(false) }
+    val refreshState = rememberPullRefreshState(
+        refreshing = state.isLoading,
+        onRefresh = viewModel::loadAppointments
+    )
 
     if (state.isLoggedOut) {
         onLoggedOut()
@@ -117,12 +128,13 @@ fun AppointmentDetailScreen(
             }
         }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp)
-        ) {
+        Box(modifier = Modifier.fillMaxSize().pullRefresh(refreshState)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp)
+            ) {
             state.submitMessageRes?.let { res ->
                 SectionCard(containerColor = InfoBg) {
                     Text(
@@ -169,7 +181,12 @@ fun AppointmentDetailScreen(
                     }
                 }
                 else -> {
-                    AppointmentSummaryCard(appointment = appointment)
+                    AppointmentSummaryCard(
+                        appointment = appointment,
+                        currentLanguage = currentLanguage,
+                        isSubmitting = state.isSubmitting,
+                        onMarkArrived = { viewModel.markArrived(appointment.id) }
+                    )
 
                     Spacer(modifier = Modifier.height(12.dp))
 
@@ -180,8 +197,14 @@ fun AppointmentDetailScreen(
                     )
                 }
             }
+            }
+            PullRefreshIndicator(
+                refreshing = state.isLoading,
+                state = refreshState,
+                modifier = Modifier.align(Alignment.TopCenter)
+            )
         }
-        }
+    }
     }
 
     if (showRequestChange && appointment != null) {
@@ -189,19 +212,25 @@ fun AppointmentDetailScreen(
             appointment = appointment,
             isSubmitting = state.isSubmitting,
             onDismiss = { showRequestChange = false },
-            onSubmit = { reason, customReason, requestedDate ->
+            onSubmit = { reason, customReason, requestedDate, requestedTime ->
                 showRequestChange = false
-                viewModel.requestChange(appointment.id, reason, customReason, requestedDate)
+                viewModel.requestChange(appointment.id, reason, customReason, requestedDate, requestedTime)
             }
         )
     }
 }
 
 @Composable
-private fun AppointmentSummaryCard(appointment: AppointmentResponse) {
+private fun AppointmentSummaryCard(
+    appointment: AppointmentResponse,
+    currentLanguage: String,
+    isSubmitting: Boolean,
+    onMarkArrived: () -> Unit
+) {
     val (statusLabel, statusVariant) = when (appointment.status) {
         "pending" -> stringResource(R.string.status_pending) to StatusVariant.Warning
         "confirmed" -> stringResource(R.string.status_confirmed) to StatusVariant.Info
+        "arrived" -> stringResource(R.string.status_arrived) to StatusVariant.Info
         "completed" -> stringResource(R.string.status_completed) to StatusVariant.Success
         "cancelled" -> stringResource(R.string.status_cancelled) to StatusVariant.Danger
         else -> appointment.status.replaceFirstChar { it.uppercase() } to StatusVariant.Pending
@@ -224,6 +253,14 @@ private fun AppointmentSummaryCard(appointment: AppointmentResponse) {
             )
             Spacer(modifier = Modifier.height(8.dp))
             StatusChip(label = statusLabel, variant = statusVariant)
+            if (appointment.status == "confirmed") {
+                Spacer(modifier = Modifier.height(12.dp))
+                PrimaryButton(
+                    onClick = onMarkArrived,
+                    text = stringResource(R.string.ive_arrived),
+                    enabled = !isSubmitting
+                )
+            }
             if (!appointment.rchStaff.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -241,7 +278,12 @@ private fun AppointmentSummaryCard(appointment: AppointmentResponse) {
                     )
                 }
             }
-            if (!appointment.notes.isNullOrBlank()) {
+            val note = if (currentLanguage == "sw") {
+                appointment.notesSw ?: appointment.notes ?: appointment.notesEn
+            } else {
+                appointment.notesEn ?: appointment.notes ?: appointment.notesSw
+            }
+            if (!note.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(10.dp))
                 HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
                 Spacer(modifier = Modifier.height(10.dp))
@@ -253,7 +295,7 @@ private fun AppointmentSummaryCard(appointment: AppointmentResponse) {
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = appointment.notes,
+                    text = note,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -334,7 +376,7 @@ private fun RequestChangeSheet(
     appointment: AppointmentResponse,
     isSubmitting: Boolean,
     onDismiss: () -> Unit,
-    onSubmit: (reason: String, customReason: String?, requestedDate: String?) -> Unit
+    onSubmit: (reason: String, customReason: String?, requestedDate: String?, requestedTime: String?) -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -349,12 +391,14 @@ private fun RequestChangeSheet(
     var reasonExpanded by remember { mutableStateOf(false) }
     var customReason by remember { mutableStateOf("") }
     var requestedDate by remember { mutableStateOf("") }
+    var requestedTime by remember { mutableStateOf("") }
     var showDatePicker by remember { mutableStateOf(false) }
+    var showTimePicker by remember { mutableStateOf(false) }
 
     val isReschedule = reason == "reschedule_conflict" || reason == "reschedule_distance"
     val valid = when {
         reason == "other" -> customReason.isNotBlank()
-        isReschedule -> requestedDate.isNotBlank()
+        isReschedule -> requestedDate.isNotBlank() && requestedTime.isNotBlank()
         else -> true
     }
 
@@ -403,6 +447,12 @@ private fun RequestChangeSheet(
                             onClick = {
                                 reason = value
                                 reasonExpanded = false
+                                if (value == "cancel") {
+                                    requestedDate = ""
+                                    requestedTime = ""
+                                } else if (value == "other") {
+                                    requestedTime = ""
+                                }
                             }
                         )
                     }
@@ -420,7 +470,7 @@ private fun RequestChangeSheet(
                 )
             }
 
-            if (isReschedule) {
+            if (reason == "other" || isReschedule) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Box(
                     modifier = Modifier
@@ -444,6 +494,24 @@ private fun RequestChangeSheet(
                 }
             }
 
+            if (isReschedule) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showTimePicker = true }
+                ) {
+                    OutlinedTextField(
+                        value = requestedTime,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text(stringResource(R.string.requested_time)) },
+                        placeholder = { Text(stringResource(R.string.requested_time_hint)) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+
             Spacer(modifier = Modifier.height(20.dp))
 
             Button(
@@ -451,7 +519,8 @@ private fun RequestChangeSheet(
                     onSubmit(
                         reason,
                         customReason.ifBlank { null },
-                        requestedDate.ifBlank { null }
+                        requestedDate.ifBlank { null },
+                        requestedTime.ifBlank { null }
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -493,6 +562,25 @@ private fun RequestChangeSheet(
         ) {
             DatePicker(state = datePickerState)
         }
+    }
+
+    if (showTimePicker) {
+        val timePickerState = rememberTimePickerState(is24Hour = true)
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showTimePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    requestedTime = "%02d:%02d".format(timePickerState.hour, timePickerState.minute)
+                    showTimePicker = false
+                }) { Text(stringResource(R.string.ok)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTimePicker = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+            text = { TimePicker(state = timePickerState) }
+        )
     }
 }
 

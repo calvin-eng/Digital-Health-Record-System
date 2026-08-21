@@ -11,6 +11,7 @@ import com.dhrs.app.data.remote.api.MaternalRecordsApi
 import com.dhrs.app.data.remote.api.NotificationsApi
 import com.dhrs.app.data.remote.api.PatientApi
 import com.dhrs.app.data.remote.api.ProfileApi
+import com.dhrs.app.data.remote.api.TreatmentRequestsApi
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.runBlocking
@@ -116,5 +117,6 @@ class NetworkModule(
     val childHealthSummaryApi: ChildHealthSummaryApi = retrofit.create(ChildHealthSummaryApi::class.java)
     val appointmentsApi: AppointmentsApi = retrofit.create(AppointmentsApi::class.java)
     val notificationsApi: NotificationsApi = retrofit.create(NotificationsApi::class.java)
+    val treatmentRequestsApi: TreatmentRequestsApi = retrofit.create(TreatmentRequestsApi::class.java)
     val profileApi: ProfileApi = retrofit.create(ProfileApi::class.java)
 }

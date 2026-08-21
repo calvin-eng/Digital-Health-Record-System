@@ -66,11 +66,11 @@ import com.dhrs.app.ui.navigation.AppDrawerHost
 import com.dhrs.app.ui.theme.CurvedHeader
 import com.dhrs.app.ui.theme.Danger
 import com.dhrs.app.ui.theme.PrimaryDark
+import com.dhrs.app.ui.theme.PrimaryTint
 import com.dhrs.app.ui.theme.SectionCard
 import com.dhrs.app.ui.theme.TierMedallionBadge
 import com.dhrs.app.ui.theme.White
 import com.dhrs.app.ui.theme.badgeTierLabelRes
-import com.dhrs.app.ui.theme.tierColor
 import com.dhrs.app.ui.viewmodel.AccountViewModel
 
 @Composable
@@ -154,7 +154,6 @@ fun AccountScreen(
                 email = state.email,
                 avatarUrl = state.avatarUrl,
                 isUploading = state.isUploading,
-                tier = state.badge?.tier,
                 onAvatarClick = { showPhotoSheet = true }
             )
 
@@ -251,27 +250,19 @@ private fun ProfileCard(
     email: String,
     avatarUrl: String?,
     isUploading: Boolean,
-    tier: String? = null,
     onAvatarClick: () -> Unit
 ) {
     SectionCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            val ringColor = tier?.let { tierColor(it) }
-            Box(
-                modifier = Modifier
-                    .size(84.dp)
-                    .clip(CircleShape)
-                    .background(ringColor?.copy(alpha = 0.15f) ?: Color.Transparent)
-                    .then(
-                        if (ringColor != null) Modifier.border(3.dp, ringColor, CircleShape) else Modifier
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(modifier = Modifier.size(64.dp)) {
                 Box(
                     modifier = Modifier
-                        .size(72.dp)
+                        .size(64.dp)
                         .clip(CircleShape)
-                        .background(PrimaryDark.copy(alpha = 0.08f))
+                        .background(PrimaryTint)
                         .clickable(enabled = !isUploading, onClick = onAvatarClick),
                     contentAlignment = Alignment.Center
                 ) {
@@ -281,7 +272,7 @@ private fun ProfileCard(
                         AsyncImage(
                             model = avatarUrl,
                             contentDescription = stringResource(R.string.profile_picture),
-                            modifier = Modifier.size(72.dp).clip(CircleShape),
+                            modifier = Modifier.size(64.dp).clip(CircleShape),
                             contentScale = ContentScale.Crop
                         )
                     } else {
@@ -298,7 +289,7 @@ private fun ProfileCard(
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .size(26.dp)
+                        .size(24.dp)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.surface)
                         .border(2.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
@@ -309,7 +300,7 @@ private fun ProfileCard(
                         imageVector = Icons.Outlined.PhotoCamera,
                         contentDescription = stringResource(R.string.change_photo),
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(14.dp)
+                        modifier = Modifier.size(13.dp)
                     )
                 }
             }
@@ -319,11 +310,11 @@ private fun ProfileCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = name,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 regNo?.let {
                     ProfileDetailRow(icon = Icons.Outlined.Badge, text = it)
                     Spacer(modifier = Modifier.height(6.dp))

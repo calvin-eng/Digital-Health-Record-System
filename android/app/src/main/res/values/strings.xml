@@ -33,6 +33,8 @@
     <string name="health_records_desc">Maternal &amp; child records</string>
     <string name="my_children_desc">View your children</string>
     <string name="appointments_desc">Manage your visits</string>
+    <string name="request_a_visit">Request a Visit</string>
+    <string name="request_a_visit_desc">Tell the clinic if you need to be seen</string>
     <string name="notifications_desc">News and alerts</string>
     <string name="account_desc">Profile and settings</string>
     <string name="upcoming_appointment">Upcoming Appointment</string>
@@ -168,6 +170,15 @@
     <string name="err_not_allowed_change">You are not allowed to request changes for this appointment.</string>
     <string name="err_request_not_submitted">Your request could not be submitted.</string>
     <string name="change_request_submitted">Change request submitted.</string>
+    <string name="treatment_request">Request a Clinic Visit</string>
+    <string name="treatment_request_intro">Tell the clinic why you need a visit. The secretary will review your request and schedule a consultation.</string>
+    <string name="treatment_reason">Reason or symptoms</string>
+    <string name="treatment_reason_hint">Describe what you need help with</string>
+    <string name="preferred_date">Preferred Date</string>
+    <string name="preferred_date_hint">Select your preferred date</string>
+    <string name="submit_treatment_request">Send Visit Request</string>
+    <string name="treatment_request_submitted">Visit request sent to the clinic.</string>
+    <string name="err_treatment_request_failed">Visit request could not be sent.</string>
     <string name="err_login_failed">Login failed. Please try again.</string>
     <string name="err_invalid_credentials">Invalid email or password.</string>
     <string name="err_account_deactivated">Account deactivated or not authorized.</string>
@@ -194,6 +205,10 @@
     <string name="doses_progress">%1$d/%2$d doses (%3$d%%)</string>
     <string name="status_pending">Pending</string>
     <string name="status_confirmed">Confirmed</string>
+    <string name="status_arrived">Arrived</string>
+    <string name="ive_arrived">I\'ve Arrived</string>
+    <string name="arrival_recorded">Arrival recorded.</string>
+    <string name="err_arrival_not_allowed">This appointment cannot be marked arrived.</string>
     <string name="status_completed">Completed</string>
     <string name="status_cancelled">Cancelled</string>
     <string name="status_upcoming">Upcoming</string>
@@ -264,6 +279,8 @@
     <string name="custom_reason">Please specify the reason</string>
     <string name="requested_date">Requested Date</string>
     <string name="requested_date_hint">Select a date</string>
+    <string name="requested_time">Requested Time</string>
+    <string name="requested_time_hint">Select a time</string>
     <string name="submit_request">Submit Request</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>

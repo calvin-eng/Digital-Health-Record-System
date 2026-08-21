@@ -20,6 +20,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.pullrefresh.PullRefreshIndicator
+import androidx.compose.material.pullrefresh.pullRefresh
+import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -61,6 +65,7 @@ enum class AppointmentTab(val labelRes: Int) {
     Cancelled(R.string.status_cancelled)
 }
 
+@OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun AppointmentsScreen(
     onLoggedOut: () -> Unit,
@@ -72,6 +77,10 @@ fun AppointmentsScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     var selectedTab by remember { mutableStateOf(AppointmentTab.All) }
+    val refreshState = rememberPullRefreshState(
+        refreshing = state.isLoading,
+        onRefresh = viewModel::loadAppointments
+    )
 
     if (state.isLoggedOut) {
         onLoggedOut()
@@ -82,7 +91,7 @@ fun AppointmentsScreen(
         when (selectedTab) {
             AppointmentTab.All -> state.appointments
             AppointmentTab.Upcoming -> state.appointments
-                .filter { it.status == "pending" || it.status == "confirmed" }
+                .filter { it.status == "pending" || it.status == "confirmed" || it.status == "arrived" }
             AppointmentTab.Completed -> state.appointments.filter { it.status == "completed" }
             AppointmentTab.Cancelled -> state.appointments.filter { it.status == "cancelled" }
         }
@@ -114,13 +123,15 @@ fun AppointmentsScreen(
             }
         }
 
-        AppointmentTabs(
-            selected = selectedTab,
-            onSelect = { selectedTab = it },
-            modifier = Modifier.padding(horizontal = 16.dp)
-        )
+        Box(modifier = Modifier.fillMaxSize().pullRefresh(refreshState)) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                AppointmentTabs(
+                    selected = selectedTab,
+                    onSelect = { selectedTab = it },
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
 
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+                Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             when {
                 state.isLoading -> {
                     Box(
@@ -165,9 +176,16 @@ fun AppointmentsScreen(
                     }
                 }
             }
-        }
+                }
+            }
+            PullRefreshIndicator(
+                refreshing = state.isLoading,
+                state = refreshState,
+                modifier = Modifier.align(Alignment.TopCenter)
+            )
         }
     }
+}
 }
 
 @Composable
@@ -213,6 +231,7 @@ private fun AppointmentRow(
     val (statusLabel, statusVariant) = when (appointment.status) {
         "pending" -> stringResource(R.string.status_pending) to StatusVariant.Warning
         "confirmed" -> stringResource(R.string.status_confirmed) to StatusVariant.Info
+        "arrived" -> stringResource(R.string.status_arrived) to StatusVariant.Info
         "completed" -> stringResource(R.string.status_completed) to StatusVariant.Success
         "cancelled" -> stringResource(R.string.status_cancelled) to StatusVariant.Danger
         else -> appointment.status.replaceFirstChar { it.uppercase() } to StatusVariant.Pending
