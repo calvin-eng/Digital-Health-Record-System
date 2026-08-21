@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use App\Models\Patient;
 use App\Models\User;
+use App\Services\BeemSmsService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -44,7 +45,7 @@ class AppointmentController extends Controller
         return view('secretary.appointments.create', compact('patients', 'rchStaff'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request, BeemSmsService $beem)
     {
         $validated = $request->validate([
             'patient_id' => 'required|exists:patients,id',
@@ -52,14 +53,18 @@ class AppointmentController extends Controller
             'scheduled_at' => 'required|date|after:now',
             'type' => 'required|in:antenatal,postnatal,vaccination',
             'notes' => 'nullable|string',
+            'notes_en' => 'nullable|string',
+            'notes_sw' => 'nullable|string',
         ]);
 
         $validated['created_by'] = auth()->id();
-        $validated['status'] = 'pending';
+        $validated['status'] = 'confirmed';
 
         $this->ensureVaccinationPatientHasChild($validated);
+        $validated['notes'] = ($validated['notes_sw'] ?? null) ?: ($validated['notes_en'] ?? null) ?: null;
 
-        Appointment::create($validated);
+        $appointment = Appointment::create($validated);
+        $beem->sendAppointmentCreated($appointment);
 
         return redirect()->route('secretary.appointments.index')
             ->with('success', 'Appointment booked successfully.');
@@ -80,11 +85,15 @@ class AppointmentController extends Controller
             'rch_user_id' => 'nullable|exists:users,id',
             'scheduled_at' => 'required|date',
             'type' => 'required|in:antenatal,postnatal,vaccination,consultation',
-            'status' => 'required|in:pending,confirmed,completed,cancelled',
+            'status' => 'required|in:pending,confirmed,cancelled',
             'notes' => 'nullable|string',
+            'notes_en' => 'nullable|string',
+            'notes_sw' => 'nullable|string',
         ]);
 
         $this->ensureVaccinationPatientHasChild($validated);
+        abort_if($appointment->isArrived(), 409, __('Arrived appointments are read-only until completed.'));
+        $validated['notes'] = ($validated['notes_sw'] ?? null) ?: ($validated['notes_en'] ?? null) ?: ($validated['notes'] ?? null);
 
         $appointment->update($validated);
 
@@ -109,9 +118,11 @@ class AppointmentController extends Controller
 
     public function destroy(Appointment $appointment)
     {
-        $appointment->delete();
+        abort_if($appointment->isArrived(), 409, __('Arrived appointments are read-only until completed.'));
+
+        $appointment->update(['status' => 'cancelled']);
 
         return redirect()->route('secretary.appointments.index')
-            ->with('success', 'Appointment cancelled and removed.');
+            ->with('success', 'Appointment cancelled.');
     }
 }

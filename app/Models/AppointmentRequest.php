@@ -21,7 +21,7 @@ class AppointmentRequest extends Model
 
     protected $fillable = [
         'patient_id', 'requested_by', 'symptom', 'custom_symptom',
-        'preferred_date', 'status', 'reviewed_by', 'resulting_appointment_id', 'notes',
+        'preferred_date', 'status', 'reviewed_by', 'resulting_appointment_id', 'notes', 'secretary_comment',
     ];
 
     protected function casts(): array

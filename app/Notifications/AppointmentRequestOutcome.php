@@ -27,10 +27,14 @@ class AppointmentRequestOutcome extends Notification
             : ucfirst(str_replace('_', ' ', $this->appointmentRequest->symptom));
 
         $message = $this->approved
-            ? 'Your clinic visit request for ('.$symptom.') on '
-              .$this->appointmentRequest->preferred_date->format('d M Y').' was approved.'
-            : 'Your clinic visit request for ('.$symptom.') on '
-              .$this->appointmentRequest->preferred_date->format('d M Y').' was declined.';
+            ? 'Ombi lako la kliniki la ('.$symptom.') tarehe '
+              .$this->appointmentRequest->preferred_date->format('d M Y').' limekubaliwa.'
+            : 'Ombi lako la kliniki la ('.$symptom.') tarehe '
+              .$this->appointmentRequest->preferred_date->format('d M Y').' limekataliwa.';
+
+        if ($this->appointmentRequest->secretary_comment) {
+            $message .= ' Maoni ya katibu: '.$this->appointmentRequest->secretary_comment;
+        }
 
         return [
             'type' => 'appointment_request_outcome',
@@ -38,6 +42,7 @@ class AppointmentRequestOutcome extends Notification
             'approved' => $this->approved,
             'appointment_id' => $this->appointmentRequest->resulting_appointment_id,
             'preferred_date' => $this->appointmentRequest->preferred_date->toDateString(),
+            'secretary_comment' => $this->appointmentRequest->secretary_comment,
             'message' => $message,
         ];
     }

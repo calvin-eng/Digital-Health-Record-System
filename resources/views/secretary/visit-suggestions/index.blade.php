@@ -16,6 +16,7 @@
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Patient') }}</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Visit Type') }}</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Suggested Date') }}</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Next Visit Interval') }}</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Reason') }}</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Suggested By') }}</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Status') }}</th>
@@ -28,6 +29,7 @@
                             <td class="px-6 py-4 text-sm font-medium text-text-primary">{{ $suggestion->patient->name }}</td>
                             <td class="px-6 py-4 text-sm text-text-secondary">{{ __('patients.' . $suggestion->visit_type) }}</td>
                             <td class="px-6 py-4 text-sm text-text-secondary">{{ $suggestion->suggested_date->format('d M Y') }}</td>
+                            <td class="px-6 py-4 text-sm text-text-secondary">{{ $suggestion->nextVisitIntervalLabel() ?? __('N/A') }}</td>
                             <td class="px-6 py-4 text-sm text-text-secondary">{{ $suggestion->reason ?? '—' }}</td>
                             <td class="px-6 py-4 text-sm text-text-secondary">{{ $suggestion->suggestedBy?->name ?? '—' }}</td>
                             <td class="px-6 py-4 text-sm">
@@ -60,7 +62,7 @@
                             </td>
                         </tr>
                         @empty
-                        <tr><td colspan="7" class="px-6 py-8 text-center text-text-secondary">{{ __('No visit suggestions.') }}</td></tr>
+                        <tr><td colspan="8" class="px-6 py-8 text-center text-text-secondary">{{ __('No visit suggestions.') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>

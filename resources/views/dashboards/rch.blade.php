@@ -52,9 +52,10 @@
                                 <span class="capitalize px-2 py-0.5 rounded text-xs font-semibold
                                     {{ $appt->status === 'confirmed' ? 'bg-success-bg text-success' : '' }}
                                     {{ $appt->status === 'pending'   ? 'bg-warning-bg text-warning' : '' }}
+                                    {{ $appt->status === 'arrived'   ? 'bg-info-bg text-info' : '' }}
                                     {{ $appt->status === 'completed' ? 'bg-info-bg text-info' : '' }}
                                     {{ $appt->status === 'cancelled' ? 'bg-danger-bg text-danger' : '' }}">
-                                    {{ $appt->status }}
+                                    {{ __(ucfirst($appt->status)) }}
                                 </span>
                             </td>
                         </tr>

@@ -9,7 +9,6 @@ use App\Notifications\AppointmentReminder;
 use App\Notifications\MilestoneDue;
 use App\Notifications\VaccinationDue;
 use App\Services\BeemSmsService;
-use App\Services\SmsService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Config;
 
@@ -20,7 +19,6 @@ class SendHealthReminders extends Command
     protected $description = 'Send appointment and vaccination due reminders to parents and RCH staff';
 
     public function __construct(
-        private SmsService $sms,
         private BeemSmsService $beem
     ) {
         parent::__construct();
@@ -48,17 +46,6 @@ class SendHealthReminders extends Command
         $notificationsSent = 0;
 
         foreach ($appointments as $appointment) {
-            if ($appointment->scheduled_at->between($now, $now->copy()->addDay())) {
-                if ($appointment->patient?->user) {
-                    $appointment->patient->user->notify(new AppointmentReminder($appointment));
-                    $notificationsSent++;
-                }
-                if ($appointment->rchUser) {
-                    $appointment->rchUser->notify(new AppointmentReminder($appointment));
-                    $notificationsSent++;
-                }
-            }
-
             $daysUntil = (int) round(
                 ($appointment->scheduled_at->startOfDay()->getTimestamp() - $now->startOfDay()->getTimestamp()) / 86400
             );
@@ -72,6 +59,11 @@ class SendHealthReminders extends Command
 
             if (! $checkpoint || in_array($checkpoint, $appointment->sent_reminders ?? [], true)) {
                 continue;
+            }
+
+            if ($appointment->patient?->user) {
+                $appointment->patient->user->notify(new AppointmentReminder($appointment));
+                $notificationsSent++;
             }
 
             $this->sendAppointmentSms($appointment, $checkpoint);
@@ -91,7 +83,9 @@ class SendHealthReminders extends Command
         }
 
         if ($checkpoint === '1_day' && ! empty($patient?->next_of_kin_phone)) {
-            $this->beem->send($patient->next_of_kin_phone, $this->buildNextOfKinReminderMessage($appointment, $anchor));
+            if (! in_array('kin_creation_fallback', $appointment->sent_reminders ?? [], true)) {
+                $this->beem->send($patient->next_of_kin_phone, $this->buildNextOfKinReminderMessage($appointment, $anchor));
+            }
         }
 
         $appointment->sent_reminders = array_values(array_unique(array_merge(
@@ -101,52 +95,52 @@ class SendHealthReminders extends Command
         $appointment->save();
     }
 
+    private function buildNextOfKinReminderMessage(Appointment $appointment, string $anchor): string
+    {
+        $patient = $appointment->patient;
+
+        return sprintf(
+            'Habari %s, hii ni kumbusho kutoka DHRS kwa niaba ya %s kuwa miadi ya %s katika %s imepangwa %s. Tafadhali fika dakika 15 mapema ukiwa na kitambulisho au kadi yako ya afya ya kidijitali kwenye programu ya DHRS. Kwa mabadiliko, wasiliana na kliniki au tumia programu ya DHRS.',
+            $patient->next_of_kin ?? $patient->next_of_kin_phone,
+            $patient->name,
+            $this->appointmentTypeLabel($appointment),
+            config('clinic.name'),
+            $anchor
+        );
+    }
+
     private function checkpointAnchor(Appointment $appointment, string $checkpoint): string
     {
         $date = $appointment->scheduled_at->format('d M Y');
         $time = $appointment->scheduled_at->format('H:i');
 
         return match ($checkpoint) {
-            '3_days' => "in 3 days, on {$date} at {$time}",
-            '1_day' => "tomorrow, {$date} at {$time}",
-            'same_day' => "today at {$time}",
+            '3_days' => "baada ya siku 3, tarehe {$date} saa {$time}",
+            '1_day' => "kesho, tarehe {$date} saa {$time}",
+            'same_day' => "leo saa {$time}",
         };
     }
 
     private function buildPatientReminderMessage(Appointment $appointment, string $anchor): string
     {
         return sprintf(
-            'Dear %s, this is a reminder from DHRS that your %s appointment (%s) at %s is scheduled %s. Please arrive 15 minutes early with your health card. For changes, contact the clinic or use the DHRS app.',
+            'Habari %s, DHRS inakukumbusha kuwa miadi yako ya %s katika %s imepangwa %s. Tafadhali fika dakika 15 mapema ukiwa na kitambulisho au kadi yako ya afya ya kidijitali kwenye programu ya DHRS. Kwa mabadiliko, wasiliana na kliniki au tumia programu ya DHRS.',
             $appointment->patient->name,
-            $appointment->type,
-            $this->appointmentReason($appointment),
+            $this->appointmentTypeLabel($appointment),
             config('clinic.name'),
             $anchor
         );
     }
 
-    private function buildNextOfKinReminderMessage(Appointment $appointment, string $anchor): string
+    private function appointmentTypeLabel(Appointment $appointment): string
     {
-        $patient = $appointment->patient;
-
-        return sprintf(
-            'Dear %s, this is a reminder from DHRS on behalf of %s that the %s appointment (%s) at %s is scheduled %s. Please arrive 15 minutes early with your health card. For changes, contact the clinic or use the DHRS app.',
-            $patient->next_of_kin ?? $patient->next_of_kin_phone,
-            $patient->name,
-            $appointment->type,
-            $this->appointmentReason($appointment),
-            config('clinic.name'),
-            $anchor
-        );
-    }
-
-    private function appointmentReason(Appointment $appointment): string
-    {
-        if ($appointment->type === 'consultation' && ! empty($appointment->notes)) {
-            return $appointment->notes;
-        }
-
-        return $appointment->type;
+        return match ($appointment->type) {
+            'antenatal' => 'kliniki ya wajawazito',
+            'postnatal' => 'kliniki baada ya kujifungua',
+            'vaccination' => 'kliniki ya mtoto',
+            'consultation' => 'ushauri wa afya',
+            default => $appointment->type,
+        };
     }
 
     private function sendVaccinationReminders(): void
@@ -161,14 +155,11 @@ class SendHealthReminders extends Command
             if ($parentUser) {
                 $parentUser->notify(new VaccinationDue($vax));
             }
-            if ($vax->rchUser) {
-                $vax->rchUser->notify(new VaccinationDue($vax));
-            }
-
             if ($vax->child->patient->phone) {
-                $this->sms->send(
+                $this->beem->send(
                     $vax->child->patient->phone,
-                    "{$vax->child->name} is due for {$vax->vaccine_name} on ".$vax->next_due->format('d M Y')
+                    $vax->child->name.' anapaswa kupata '.$vax->vaccine_name.' tarehe '
+                        .$vax->next_due->format('d M Y').'.'
                 );
             }
         }
@@ -221,9 +212,11 @@ class SendHealthReminders extends Command
 
                 if ($child->patient->phone) {
                     $dueDate = $child->dob->copy()->addMonths($next);
-                    $this->sms->send(
+                    $this->beem->send(
                         $child->patient->phone,
-                        "{$child->name} is due for {$cat['label']} on ".$dueDate->format('d M Y')
+                        $child->name.' anapaswa kupata '
+                            .($cat['category'] === 'vitamin_a' ? 'Vitamini A' : 'dawa ya minyoo')
+                            .' tarehe '.$dueDate->format('d M Y').'.'
                     );
                 }
             }

@@ -31,8 +31,9 @@ class NewAppointmentRequest extends Notification
             'symptom' => $this->appointmentRequest->symptom,
             'custom_symptom' => $this->appointmentRequest->custom_symptom,
             'preferred_date' => $this->appointmentRequest->preferred_date->toDateString(),
-            'message' => "{$this->appointmentRequest->patient->name} requested a clinic visit"
-                ." (symptom: {$symptom}) for ".$this->appointmentRequest->preferred_date->format('d M Y'),
+            'notes' => $this->appointmentRequest->notes,
+            'message' => "{$this->appointmentRequest->patient->name} ameomba ziara ya kliniki"
+                ." (dalili: {$symptom}) tarehe ".$this->appointmentRequest->preferred_date->format('d M Y'),
         ];
     }
 }

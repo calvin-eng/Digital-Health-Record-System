@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use App\Models\MaternalVisitSuggestion;
 use App\Notifications\MaternalVisitSuggestionOutcome;
+use App\Services\BeemSmsService;
 use Illuminate\Http\Request;
 
 class MaternalVisitSuggestionController extends Controller
@@ -29,7 +30,7 @@ class MaternalVisitSuggestionController extends Controller
         return view('secretary.visit-suggestions.index', compact('suggestions'));
     }
 
-    public function approve(Request $request, MaternalVisitSuggestion $suggestion)
+    public function approve(Request $request, MaternalVisitSuggestion $suggestion, BeemSmsService $beem)
     {
         abort_if(! $suggestion->isPending(), 409, 'This suggestion has already been actioned.');
 
@@ -37,12 +38,21 @@ class MaternalVisitSuggestionController extends Controller
             'scheduled_at' => 'required|date',
         ]);
 
+        $visitSequence = $suggestion->visit_sequence;
+        if (! $visitSequence) {
+            $visitSequence = Appointment::where('patient_id', $suggestion->patient_id)
+                ->where('type', $suggestion->visit_type)
+                ->where('status', '!=', 'cancelled')
+                ->count() + 1;
+        }
+
         $appointment = Appointment::create([
             'patient_id' => $suggestion->patient_id,
             'created_by' => auth()->id(),
             'scheduled_at' => $validated['scheduled_at'],
             'type' => $suggestion->visit_type,
-            'status' => 'pending',
+            'visit_sequence' => $visitSequence,
+            'status' => 'confirmed',
             'notes' => $suggestion->reason ? 'Visit suggestion: '.$suggestion->reason : 'Visit suggestion',
         ]);
 
@@ -51,6 +61,8 @@ class MaternalVisitSuggestionController extends Controller
             'reviewed_by' => auth()->id(),
             'resulting_appointment_id' => $appointment->id,
         ]);
+
+        $beem->sendAppointmentCreated($appointment);
 
         if ($suggestion->suggestedBy) {
             $suggestion->suggestedBy->notify(new MaternalVisitSuggestionOutcome($suggestion, true));

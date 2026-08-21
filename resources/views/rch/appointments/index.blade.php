@@ -6,6 +6,9 @@
             @if(session('success'))
                 <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">{{ session('success') }}</div>
             @endif
+            <div class="mb-4 flex justify-end">
+                <a href="{{ request()->fullUrl() }}" class="text-sm text-primary hover:underline">{{ __('Refresh') }}</a>
+            </div>
             @include('partials.filters.appointment-filters')
 
             <div class="bg-surface border border-border rounded-lg overflow-hidden">
@@ -29,21 +32,33 @@
                                 <span class="capitalize px-2 py-0.5 rounded text-xs font-semibold
                                     {{ $appt->status === 'confirmed' ? 'bg-success-bg text-success' : '' }}
                                     {{ $appt->status === 'pending'   ? 'bg-warning-bg text-warning' : '' }}
+                                    {{ $appt->status === 'arrived'   ? 'bg-info-bg text-info' : '' }}
                                     {{ $appt->status === 'completed' ? 'bg-info-bg text-info' : '' }}
                                     {{ $appt->status === 'cancelled' ? 'bg-danger-bg text-danger' : '' }}">
-                                    {{ $appt->status }}
+                                    {{ __(ucfirst($appt->status)) }}
                                 </span>
                             </td>
                             <td class="px-6 py-3 text-sm">
-                                <form action="{{ route('rch.appointments.update', $appt) }}" method="POST" class="flex gap-2">
-                                    @csrf @method('PATCH')
-                                    <select name="status" onchange="this.form.submit()" class="rounded-md border border-border bg-surface text-xs px-2 py-1">
-                                        <option value="pending"   {{ $appt->status === 'pending'   ? 'selected' : '' }}>Pending</option>
-                                        <option value="confirmed" {{ $appt->status === 'confirmed' ? 'selected' : '' }}>Confirmed</option>
-                                        <option value="completed" {{ $appt->status === 'completed' ? 'selected' : '' }}>Completed</option>
-                                        <option value="cancelled" {{ $appt->status === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
-                                    </select>
-                                </form>
+                                @if($appt->isArrived())
+                                    @php($visitOptions = $nextVisitOptions[$appt->id] ?? [])
+                                    <form action="{{ route('rch.appointments.update', $appt) }}" method="POST" class="flex gap-2 items-center flex-wrap">
+                                        @csrf @method('PATCH')
+                                        <input type="hidden" name="status" value="completed">
+                                        @if($visitOptions)
+                                            <select name="next_visit_interval" required class="rounded-md border border-border bg-surface text-xs px-2 py-1">
+                                                <option value="">{{ __('Select next visit') }}</option>
+                                                @foreach($visitOptions as $option)
+                                                    <option value="{{ $option['value'] }}">
+                                                        {{ $option['label'] }} ({{ $option['date']->format('d M Y') }})
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        @endif
+                                        <button type="submit" class="text-success hover:underline text-xs">{{ __('Complete') }}</button>
+                                    </form>
+                                @else
+                                    <span class="text-xs text-text-muted">{{ __('Read-only') }}</span>
+                                @endif
                             </td>
                         </tr>
                         @empty

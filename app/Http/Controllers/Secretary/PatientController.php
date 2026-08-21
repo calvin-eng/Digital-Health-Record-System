@@ -92,7 +92,7 @@ class PatientController extends Controller
 
     public function show(Patient $patient)
     {
-        $patient->load(['children', 'appointments']);
+        $patient->load(['children', 'appointments', 'maternalRecords']);
 
         return view('secretary.patients.show', compact('patient'));
     }

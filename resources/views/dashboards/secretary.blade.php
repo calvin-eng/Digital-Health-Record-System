@@ -57,9 +57,10 @@
                                 <span class="capitalize px-2 py-0.5 rounded text-xs font-semibold
                                     {{ $appt->status === 'confirmed' ? 'bg-success-bg text-success' : '' }}
                                     {{ $appt->status === 'pending'   ? 'bg-warning-bg text-warning' : '' }}
+                                    {{ $appt->status === 'arrived'   ? 'bg-info-bg text-info' : '' }}
                                     {{ $appt->status === 'completed' ? 'bg-info-bg text-info' : '' }}
                                     {{ $appt->status === 'cancelled' ? 'bg-danger-bg text-danger' : '' }}">
-                                    {{ $appt->status }}
+                                    {{ __(ucfirst($appt->status)) }}
                                 </span>
                             </td>
                         </tr>
@@ -108,14 +109,25 @@
                                 <p class="text-sm font-medium text-text-primary">{{ $req->appointment->patient->name }}</p>
                                 <span class="capitalize px-2 py-0.5 rounded text-xs bg-warning-bg text-warning">{{ $req->status }}</span>
                             </div>
-                            <p class="text-xs text-text-muted mt-1">{{ $reason }} &middot; {{ __('requested for') }} {{ $req->requested_date?->format('d M Y') ?? __('N/A') }}</p>
+                            <p class="text-xs text-text-muted mt-1">
+                                {{ $reason }} &middot; {{ __('requested for') }} {{ $req->requested_date?->format('d M Y') ?? __('N/A') }}
+                                @if($req->requested_time) {{ __('at') }} {{ $req->requested_time }} @endif
+                            </p>
                             <div class="mt-2 space-x-3">
-                                <form action="{{ route('secretary.appointment-requests.approve', $req) }}" method="POST" class="inline">
+                                @php
+                                    $approvalDateTime = $req->requested_date
+                                        ? $req->requested_date->format('Y-m-d').'T'.($req->requested_time ?: $req->appointment->scheduled_at->format('H:i'))
+                                        : $req->appointment->scheduled_at->format('Y-m-d\TH:i');
+                                @endphp
+                                <form action="{{ route('secretary.appointment-requests.approve', $req) }}" method="POST" class="inline-flex items-end gap-2 flex-wrap">
                                     @csrf
+                                    <input type="datetime-local" name="scheduled_at" value="{{ $approvalDateTime }}" class="rounded-md border-gray-300 shadow-sm text-xs">
+                                    <input type="text" name="secretary_comment" placeholder="{{ __('Optional') }} {{ __('Secretary Comment') }}" class="rounded-md border-gray-300 shadow-sm text-xs">
                                     <button class="text-xs text-success hover:underline font-semibold">{{ __('Approve') }}</button>
                                 </form>
-                                <form action="{{ route('secretary.appointment-requests.reject', $req) }}" method="POST" class="inline" onsubmit="return confirm('Reject this request?')">
+                                <form action="{{ route('secretary.appointment-requests.reject', $req) }}" method="POST" class="inline-flex items-end gap-2">
                                     @csrf
+                                    <input type="text" name="secretary_comment" placeholder="{{ __('Optional') }} {{ __('Secretary Comment') }}" class="rounded-md border-gray-300 shadow-sm text-xs">
                                     <button class="text-xs text-danger hover:underline font-semibold">{{ __('Reject') }}</button>
                                 </form>
                             </div>

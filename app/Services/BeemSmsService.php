@@ -2,7 +2,13 @@
 
 namespace App\Services;
 
+use App\Models\Appointment;
+use App\Models\AppointmentChangeRequest;
+use App\Models\AppointmentRequest;
 use App\Models\SmsLog;
+use App\Notifications\AppointmentCreated;
+use App\Notifications\MaternalCareCompleted;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -95,6 +101,166 @@ class BeemSmsService
 
             return false;
         }
+    }
+
+    public function sendAppointmentCreated(Appointment $appointment): void
+    {
+        $patient = $appointment->patient;
+
+        if ($patient?->user) {
+            $patient->user->notify(new AppointmentCreated($appointment));
+        }
+
+        if ($patient?->phone) {
+            $this->send($patient->phone, sprintf(
+                'Habari %s, miadi yako ya %s katika %s imepangwa tarehe %s saa %s. Tafadhali fika dakika 15 mapema ukiwa na kitambulisho au kadi yako ya afya ya kidijitali kwenye programu ya DHRS.',
+                $patient->name,
+                $this->appointmentTypeLabel($appointment),
+                config('clinic.name'),
+                $appointment->scheduled_at->format('d M Y'),
+                $appointment->scheduled_at->format('H:i')
+            ));
+        }
+
+        $this->maybeSendKinCreationFallback($appointment);
+    }
+
+    /**
+     * Send kin SMS at creation time if appointment is scheduled for today or tomorrow.
+     * This closes the gap where kin would otherwise receive no notification for
+     * short-lead-time appointments (the 1-day cron checkpoint may have already run).
+     *
+     * Adds 'kin_creation_fallback' to sent_reminders to prevent duplicate send from cron.
+     */
+    private function maybeSendKinCreationFallback(Appointment $appointment): void
+    {
+        $patient = $appointment->patient;
+
+        if (! $patient?->next_of_kin_phone) {
+            return;
+        }
+
+        $scheduledDate = $appointment->scheduled_at->copy()->startOfDay();
+        $daysUntil = (int) now()->startOfDay()->diffInDays($scheduledDate, false);
+
+        $isTodayOrTomorrow = in_array($daysUntil, [0, 1], true);
+
+        if (! $isTodayOrTomorrow) {
+            return;
+        }
+
+        if (in_array('kin_creation_fallback', $appointment->sent_reminders ?? [], true)) {
+            return;
+        }
+
+        $anchor = $daysUntil === 0
+            ? "leo saa ".$appointment->scheduled_at->format('H:i')
+            : "kesho, tarehe ".$appointment->scheduled_at->format('d M Y').' saa '.$appointment->scheduled_at->format('H:i');
+
+        $message = sprintf(
+            'Habari %s, hii ni kumbusho kutoka DHRS kwa niaba ya %s kuwa miadi ya %s katika %s imepangwa %s. Tafadhali fika dakika 15 mapema ukiwa na kitambulisho au kadi yako ya afya ya kidijitali kwenye programu ya DHRS. Kwa mabadiliko, wasiliana na kliniki au tumia programu ya DHRS.',
+            $patient->next_of_kin ?? $patient->next_of_kin_phone,
+            $patient->name,
+            $this->appointmentTypeLabel($appointment),
+            config('clinic.name'),
+            $anchor
+        );
+
+        if (! $this->send($patient->next_of_kin_phone, $message)) {
+            return;
+        }
+
+        $appointment->sent_reminders = array_values(array_unique(array_merge(
+            $appointment->sent_reminders ?? [],
+            ['kin_creation_fallback']
+        )));
+        $appointment->save();
+    }
+
+    public function sendAppointmentChangeOutcome(
+        AppointmentChangeRequest $changeRequest,
+        bool $approved,
+        ?Carbon $originalScheduledAt = null
+    ): void {
+        $appointment = $changeRequest->appointment;
+        $patient = $appointment->patient;
+
+        if (! $patient?->phone) {
+            return;
+        }
+
+        $comment = $changeRequest->secretary_comment
+            ? ' Maoni ya katibu: '.$changeRequest->secretary_comment
+            : '';
+
+        if (! $approved) {
+            $message = sprintf(
+                'Habari %s, ombi lako la kubadilisha miadi limekataliwa.%s',
+                $patient->name,
+                $comment
+            );
+        } elseif ($appointment->isCancelled()) {
+            $message = sprintf(
+                'Habari %s, ombi lako la kubadilisha miadi limekubaliwa na miadi yako imeghairiwa.%s',
+                $patient->name,
+                $comment
+            );
+        } elseif ($originalScheduledAt?->isPast() && $originalScheduledAt->notEqualTo($appointment->scheduled_at)) {
+            $message = sprintf(
+                'Habari %s, ombi lako la kubadilisha miadi limekubaliwa na umepewa miadi mpya iliyothibitishwa ya %s tarehe %s saa %s.%s',
+                $patient->name,
+                $this->appointmentTypeLabel($appointment),
+                $appointment->scheduled_at->format('d M Y'),
+                $appointment->scheduled_at->format('H:i'),
+                $comment
+            );
+        } else {
+            $message = sprintf(
+                'Habari %s, ombi lako la kubadilisha miadi limekubaliwa. Miadi yako iliyothibitishwa ya %s ni tarehe %s saa %s.%s',
+                $patient->name,
+                $this->appointmentTypeLabel($appointment),
+                $appointment->scheduled_at->format('d M Y'),
+                $appointment->scheduled_at->format('H:i'),
+                $comment
+            );
+        }
+
+        $this->send($patient->phone, $message);
+    }
+
+    public function sendMaternalCareCompleted(Appointment $appointment): void
+    {
+        $patient = $appointment->patient;
+        if (! $patient) {
+            return;
+        }
+
+        if ($patient->user) {
+            $patient->user->notify(new MaternalCareCompleted($appointment));
+        }
+
+        if (! $patient->phone) {
+            return;
+        }
+
+        $label = $appointment->type === 'antenatal'
+            ? 'huduma ya kliniki ya wajawazito'
+            : 'huduma ya kliniki baada ya kujifungua';
+
+        $this->send($patient->phone,
+            'Hongera '.$patient->name.', umekamilisha '.$label.'. Endelea kutunza afya yako na ya mtoto.'
+        );
+    }
+
+    private function appointmentTypeLabel(Appointment $appointment): string
+    {
+        return match ($appointment->type) {
+            'antenatal' => 'kliniki ya wajawazito',
+            'postnatal' => 'kliniki baada ya kujifungua',
+            'vaccination' => 'kliniki ya mtoto',
+            'consultation' => 'ushauri wa afya',
+            default => $appointment->type,
+        };
     }
 
     /**

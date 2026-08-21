@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AppointmentChangeRequest;
 use App\Notifications\AppointmentChangeApproved;
 use App\Notifications\AppointmentChangeOutcome;
+use App\Services\BeemSmsService;
 use Illuminate\Http\Request;
 
 class AppointmentRequestController extends Controller
@@ -27,20 +28,40 @@ class AppointmentRequestController extends Controller
         return view('secretary.appointment-requests.index', compact('requests'));
     }
 
-    public function approve(AppointmentChangeRequest $changeRequest)
+    public function approve(Request $request, AppointmentChangeRequest $changeRequest, BeemSmsService $beem)
     {
         abort_if(! $changeRequest->isPending(), 409, 'This request has already been actioned.');
 
         $appointment = $changeRequest->appointment;
-
-        $appointment->update([
-            'rescheduled_from' => $appointment->scheduled_at,
-            'scheduled_at' => $changeRequest->requested_date,
+        $validated = $request->validate([
+            'scheduled_at' => 'nullable|date',
+            'secretary_comment' => 'nullable|string|max:1000',
         ]);
+
+        $originalScheduledAt = $appointment->scheduled_at?->copy();
+        $isCancellation = $changeRequest->reason === 'cancel';
+        $scheduledAt = $validated['scheduled_at'] ?? null;
+
+        if (! $isCancellation && ! $scheduledAt && $changeRequest->requested_date) {
+            $scheduledAt = $changeRequest->requested_date->toDateString().' '
+                .($changeRequest->requested_time ?: '00:00:00');
+        }
+
+        $appointmentUpdates = [
+            'status' => $isCancellation ? 'cancelled' : 'confirmed',
+        ];
+
+        if (! $isCancellation && $scheduledAt) {
+            $appointmentUpdates['rescheduled_from'] = $originalScheduledAt;
+            $appointmentUpdates['scheduled_at'] = $scheduledAt;
+        }
+
+        $appointment->update($appointmentUpdates);
 
         $changeRequest->update([
             'status' => 'approved',
             'reviewed_by' => auth()->id(),
+            'secretary_comment' => $validated['secretary_comment'] ?? null,
         ]);
 
         if ($appointment->rchUser) {
@@ -51,22 +72,31 @@ class AppointmentRequestController extends Controller
             $appointment->patient->user->notify(new AppointmentChangeOutcome($changeRequest, true));
         }
 
+        $beem->sendAppointmentChangeOutcome($changeRequest, true, $originalScheduledAt);
+
         return redirect()->route('secretary.appointment-requests.index')
             ->with('success', 'Change request approved and appointment rescheduled.');
     }
 
-    public function reject(AppointmentChangeRequest $changeRequest)
+    public function reject(Request $request, AppointmentChangeRequest $changeRequest, BeemSmsService $beem)
     {
         abort_if(! $changeRequest->isPending(), 409, 'This request has already been actioned.');
+
+        $validated = $request->validate([
+            'secretary_comment' => 'nullable|string|max:1000',
+        ]);
 
         $changeRequest->update([
             'status' => 'rejected',
             'reviewed_by' => auth()->id(),
+            'secretary_comment' => $validated['secretary_comment'] ?? null,
         ]);
 
         if ($changeRequest->appointment->patient?->user) {
             $changeRequest->appointment->patient->user->notify(new AppointmentChangeOutcome($changeRequest, false));
         }
+
+        $beem->sendAppointmentChangeOutcome($changeRequest, false);
 
         return redirect()->route('secretary.appointment-requests.index')
             ->with('success', 'Change request rejected.');

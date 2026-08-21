@@ -11,7 +11,12 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Visit Type</label>
-                        <p class="mt-1 text-sm text-gray-900">{{ ucfirst($record->visit_type) }}</p>
+                        <p class="mt-1 text-sm text-gray-900">
+                            {{ __('patients.' . $record->visit_type) }}
+                            @if($patient->patient_category === 'postnatal' && $record->visit_type === 'antenatal')
+                                ({{ __('Past') }})
+                            @endif
+                        </p>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Gestation Weeks</label>

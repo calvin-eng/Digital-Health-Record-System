@@ -89,7 +89,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'secretary'])->name('dashboard');
         Route::resource('patients', PatientController::class);
         Route::resource('patients.children', SecretaryChildController::class)->only(['create', 'store']);
-        Route::resource('appointments', SecAppointmentController::class);
+         Route::resource('appointments', SecAppointmentController::class);
         Route::get('/appointment-requests', [AppointmentRequestController::class, 'index'])->name('appointment-requests.index');
         Route::post('/appointment-requests/{changeRequest}/approve', [AppointmentRequestController::class, 'approve'])->name('appointment-requests.approve');
         Route::post('/appointment-requests/{changeRequest}/reject', [AppointmentRequestController::class, 'reject'])->name('appointment-requests.reject');

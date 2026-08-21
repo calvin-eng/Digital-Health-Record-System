@@ -31,6 +31,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/children/{child}/vaccinations', [ParentPortalController::class, 'vaccinations']);
         Route::get('/children/{child}/health-summary', [ChildController::class, 'healthSummary']);
         Route::get('/appointments', [ParentPortalController::class, 'appointments']);
+        Route::post('/appointments/{appointment}/arrive', [ParentPortalController::class, 'markArrived']);
         Route::post('/appointments/{appointment}/request-change', [ParentPortalController::class, 'requestChange']);
         Route::post('/appointment-requests', [ParentPortalController::class, 'storeAppointmentRequest']);
         Route::get('/badge', [ParentPortalController::class, 'badge']);

@@ -25,9 +25,14 @@
                         <label class="block text-sm font-medium text-gray-700">Status</label>
                         <p class="mt-1 text-sm text-gray-900">{{ ucfirst($appointment->status) }}</p>
                     </div>
+                    @php
+                        $localizedNotes = app()->getLocale() === 'sw'
+                            ? ($appointment->notes_sw ?: $appointment->notes_en ?: $appointment->notes)
+                            : ($appointment->notes_en ?: $appointment->notes_sw ?: $appointment->notes);
+                    @endphp
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Notes</label>
-                        <p class="mt-1 text-sm text-gray-900">{{ $appointment->notes ?? '--' }}</p>
+                        <label class="block text-sm font-medium text-gray-700">{{ __('Notes') }}</label>
+                        <p class="mt-1 text-sm text-gray-900">{{ $localizedNotes ?? '--' }}</p>
                     </div>
                 </div>
                 <div class="flex justify-end gap-3 mt-6 pt-4 border-t">

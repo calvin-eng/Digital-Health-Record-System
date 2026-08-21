@@ -24,11 +24,17 @@ class AppointmentChangeOutcome extends Notification
     {
         $appointment = $this->changeRequest->appointment;
 
-        $message = $this->approved
-            ? "Your appointment for {$appointment->patient->name} on "
-              .$appointment->scheduled_at->format('d M Y, H:i').' was approved.'
-            : 'Your change request for the appointment on '
-              .$appointment->scheduled_at->format('d M Y, H:i').' was declined.';
+        $message = ! $this->approved
+            ? 'Ombi lako la kubadilisha miadi limekataliwa.'
+            : ($appointment->isCancelled()
+                ? 'Ombi lako la kubadilisha miadi limekubaliwa na miadi yako imeghairiwa.'
+                : 'Ombi lako la kubadilisha miadi limekubaliwa. Miadi yako mpya ni tarehe '
+                  .$appointment->scheduled_at->format('d M Y').' saa '
+                  .$appointment->scheduled_at->format('H:i').'.');
+
+        if ($this->changeRequest->secretary_comment) {
+            $message .= ' Maoni ya katibu: '.$this->changeRequest->secretary_comment;
+        }
 
         return [
             'type' => 'appointment_change_outcome',
@@ -36,6 +42,8 @@ class AppointmentChangeOutcome extends Notification
             'request_id' => $this->changeRequest->id,
             'approved' => $this->approved,
             'requested_date' => $this->changeRequest->requested_date?->toDateString(),
+            'requested_time' => $this->changeRequest->requested_time,
+            'secretary_comment' => $this->changeRequest->secretary_comment,
             'message' => $message,
         ];
     }

@@ -98,7 +98,12 @@
                     <div class="flex justify-between items-start">
                         <div>
                             <span class="font-medium">{{ $record->visit_date->format('d M Y') }}</span>
-                            <span class="ml-2 px-2 py-0.5 bg-info-bg text-info rounded text-xs capitalize">{{ $record->visit_type }}</span>
+                            <span class="ml-2 px-2 py-0.5 bg-info-bg text-info rounded text-xs capitalize">
+                                {{ __('patients.' . $record->visit_type) }}
+                                @if($patient->patient_category === 'postnatal' && $record->visit_type === 'antenatal')
+                                    ({{ __('Past') }})
+                                @endif
+                            </span>
                         </div>
                         <div class="space-x-2">
                             <a href="{{ route('rch.patients.records.edit', [$patient, $record]) }}" class="text-warning hover:underline">{{ __('Edit') }}</a>

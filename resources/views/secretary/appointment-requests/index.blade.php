@@ -34,7 +34,10 @@
                         <tr>
                             <td class="px-6 py-4 text-sm font-medium text-text-primary">{{ $req->appointment->patient->name }}</td>
                             <td class="px-6 py-4 text-sm text-text-secondary">{{ $req->appointment->scheduled_at->format('d M Y, H:i') }}</td>
-                            <td class="px-6 py-4 text-sm text-text-secondary">{{ $req->requested_date?->format('d M Y') ?? __('N/A') }}</td>
+                            <td class="px-6 py-4 text-sm text-text-secondary">
+                                {{ $req->requested_date?->format('d M Y') ?? __('N/A') }}
+                                @if($req->requested_time)<span class="block text-xs">{{ $req->requested_time }}</span>@endif
+                            </td>
                             <td class="px-6 py-4 text-sm text-text-secondary">
                                 {{ $reason }}
                                 @if($req->reason === 'other' && $req->custom_reason)
@@ -51,16 +54,36 @@
                             </td>
                             <td class="px-6 py-4 text-sm space-x-2">
                                 @if($req->isPending())
-                                    <form action="{{ route('secretary.appointment-requests.approve', $req) }}" method="POST" class="inline">
+                                    @php
+                                        $approvalDateTime = $req->requested_date
+                                            ? $req->requested_date->format('Y-m-d').'T'.($req->requested_time ?: $req->appointment->scheduled_at->format('H:i'))
+                                            : $req->appointment->scheduled_at->format('Y-m-d\TH:i');
+                                    @endphp
+                                    <form action="{{ route('secretary.appointment-requests.approve', $req) }}" method="POST" class="inline-flex items-end gap-2 flex-wrap">
                                         @csrf
+                                        <label class="block text-xs text-text-secondary">
+                                            {{ __('Date/Time') }}
+                                            <input type="datetime-local" name="scheduled_at" value="{{ $approvalDateTime }}" class="block rounded-md border-gray-300 shadow-sm sm:text-sm">
+                                        </label>
+                                        <label class="block text-xs text-text-secondary">
+                                            {{ __('Secretary Comment') }}
+                                            <textarea name="secretary_comment" rows="1" class="block rounded-md border-gray-300 shadow-sm sm:text-sm" placeholder="{{ __('Optional') }}"></textarea>
+                                        </label>
                                         <button class="text-success hover:underline">{{ __('Approve') }}</button>
                                     </form>
-                                    <form action="{{ route('secretary.appointment-requests.reject', $req) }}" method="POST" class="inline" onsubmit="return confirm('Reject this request?')">
+                                    <form action="{{ route('secretary.appointment-requests.reject', $req) }}" method="POST" class="inline-flex items-end gap-2">
                                         @csrf
+                                        <label class="block text-xs text-text-secondary">
+                                            {{ __('Secretary Comment') }}
+                                            <textarea name="secretary_comment" rows="1" class="block rounded-md border-gray-300 shadow-sm sm:text-sm" placeholder="{{ __('Optional') }}"></textarea>
+                                        </label>
                                         <button class="text-danger hover:underline">{{ __('Reject') }}</button>
                                     </form>
                                 @else
                                     <span class="text-xs text-gray-400">{{ $req->reviewedBy?->name ?? '—' }}</span>
+                                    @if($req->secretary_comment)
+                                        <span class="block text-xs text-text-secondary">{{ $req->secretary_comment }}</span>
+                                    @endif
                                 @endif
                             </td>
                         </tr>

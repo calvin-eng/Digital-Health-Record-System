@@ -195,13 +195,17 @@ class ParentPortalController extends Controller
                     'scheduled_at' => $a->scheduled_at->toDateTimeString(),
                     'type' => $a->type,
                     'status' => $a->status,
+                    'visit_sequence' => $a->visit_sequence,
                     'rch_staff' => $a->rchUser?->name,
                     'notes' => $a->notes,
+                    'notes_en' => $a->notes_en,
+                    'notes_sw' => $a->notes_sw,
                     'latest_change_request' => $latest ? [
                         'status' => $latest->status,
                         'reason' => $latest->reason,
                         'custom_reason' => $latest->custom_reason,
                         'requested_date' => $latest->requested_date?->toDateString(),
+                        'requested_time' => $latest->requested_time,
                     ] : null,
                 ];
             });
@@ -214,6 +218,7 @@ class ParentPortalController extends Controller
         $patient = $this->patientOrFail($request);
 
         abort_if($appointment->patient_id !== $patient->id, 403);
+        abort_unless(in_array($appointment->status, ['pending', 'confirmed'], true), 403);
 
         $validated = $request->validate([
             'reason' => 'required|in:cancel,reschedule_conflict,reschedule_distance,other',
@@ -223,6 +228,13 @@ class ParentPortalController extends Controller
                 'date',
                 'after_or_equal:today',
                 // Matches the app: the date picker is shown only for reschedule reasons.
+                Rule::requiredIf(
+                    in_array($request->input('reason'), ['reschedule_conflict', 'reschedule_distance'], true)
+                ),
+            ],
+            'requested_time' => [
+                'nullable',
+                'date_format:H:i',
                 Rule::requiredIf(
                     in_array($request->input('reason'), ['reschedule_conflict', 'reschedule_distance'], true)
                 ),
@@ -244,7 +256,12 @@ class ParentPortalController extends Controller
             'requested_by' => $request->user()->id,
             'reason' => $validated['reason'],
             'custom_reason' => $validated['custom_reason'] ?? null,
-            'requested_date' => $validated['requested_date'] ?? null,
+            'requested_date' => $validated['reason'] === 'cancel'
+                ? null
+                : ($validated['requested_date'] ?? null),
+            'requested_time' => in_array($validated['reason'], ['reschedule_conflict', 'reschedule_distance'], true)
+                ? ($validated['requested_time'] ?? null)
+                : null,
             'status' => 'pending',
         ]);
 
@@ -256,9 +273,27 @@ class ParentPortalController extends Controller
                 'reason' => $changeRequest->reason,
                 'custom_reason' => $changeRequest->custom_reason,
                 'requested_date' => $changeRequest->requested_date?->toDateString(),
+                'requested_time' => $changeRequest->requested_time,
                 'status' => $changeRequest->status,
             ],
         ], 201);
+    }
+
+    public function markArrived(Request $request, Appointment $appointment)
+    {
+        $patient = $this->patientOrFail($request);
+
+        abort_if($appointment->patient_id !== $patient->id, 403);
+        abort_if(! $appointment->isConfirmed(), 409, 'Only confirmed appointments can be marked arrived.');
+        abort_if($appointment->scheduled_at->isFuture(), 409, 'Appointments can only be marked arrived at or after their scheduled time.');
+
+        $appointment->update(['status' => 'arrived']);
+
+        return response()->json([
+            'message' => 'Arrival recorded.',
+            'appointment_id' => $appointment->id,
+            'status' => $appointment->status,
+        ]);
     }
 
     public function storeAppointmentRequest(Request $request)
@@ -269,6 +304,7 @@ class ParentPortalController extends Controller
             'symptom' => 'required|in:fever,cough,rash,diarrhea,feeding_difficulty,other',
             'custom_symptom' => 'nullable|string|max:500|required_if:symptom,other',
             'preferred_date' => 'required|date|after_or_equal:today',
+            'notes' => 'nullable|string|max:1000',
         ]);
 
         $appointmentRequest = AppointmentRequest::create([
@@ -277,6 +313,7 @@ class ParentPortalController extends Controller
             'symptom' => $validated['symptom'],
             'custom_symptom' => $validated['custom_symptom'] ?? null,
             'preferred_date' => $validated['preferred_date'],
+            'notes' => $validated['notes'] ?? null,
             'status' => 'pending',
         ]);
 
@@ -295,6 +332,7 @@ class ParentPortalController extends Controller
                 'symptom' => $appointmentRequest->symptom,
                 'custom_symptom' => $appointmentRequest->custom_symptom,
                 'preferred_date' => $appointmentRequest->preferred_date->toDateString(),
+                'notes' => $appointmentRequest->notes,
                 'status' => $appointmentRequest->status,
             ],
         ], 201);
@@ -327,11 +365,12 @@ class ParentPortalController extends Controller
     /**
      * Parent attendance badge.
      *
-     * Missed appointments are derived from the schedule: any confirmed
-     * appointment whose scheduled_at has passed but was never completed.
-     * Pending/upcoming appointments are excluded entirely.
+     * The denominator is every non-cancelled appointment currently recorded
+     * for the patient. Confirmed appointments in the past are reported as
+     * missed, while pending/upcoming rows still prevent a one-visit record
+     * from being presented as perfect attendance.
      *
-     * attendance_rate = completed / (completed + missed) * 100
+     * attendance_rate = completed / all non-cancelled appointments * 100
      * Tier: Gold >= 90, Silver 70-89, Bronze < 70.
      * Stars: round(attendance_rate / 20), capped at 5.
      */
@@ -339,17 +378,19 @@ class ParentPortalController extends Controller
     {
         $patient = $this->patientOrFail($request);
 
-        $completed = (int) $patient->appointments()
-            ->where('status', 'completed')
-            ->count();
+        $scheduledAppointments = $patient->appointments()
+            ->where('status', '!=', 'cancelled')
+            ->get();
 
-        $missed = (int) $patient->appointments()
+        $completed = $scheduledAppointments->where('status', 'completed')->count();
+        $missed = $scheduledAppointments
             ->where('status', 'confirmed')
-            ->where('scheduled_at', '<', now())
+            ->filter(fn ($appointment) => $appointment->scheduled_at->isPast())
             ->count();
+        $denominator = $scheduledAppointments->count();
 
-        $attendanceRate = ($completed + $missed) > 0
-            ? (int) round(($completed / ($completed + $missed)) * 100)
+        $attendanceRate = $denominator > 0
+            ? (int) round(($completed / $denominator) * 100)
             : 0;
 
         $tier = match (true) {
@@ -366,6 +407,7 @@ class ParentPortalController extends Controller
             'attendance_rate' => $attendanceRate,
             'completed' => $completed,
             'missed' => $missed,
+            'total_scheduled' => $denominator,
         ]);
     }
 }

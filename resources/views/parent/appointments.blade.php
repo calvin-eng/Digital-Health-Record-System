@@ -14,9 +14,10 @@
                     <span class="capitalize px-2 py-0.5 rounded text-xs
                         {{ $appt->status === 'confirmed' ? 'bg-green-100 text-green-700' : '' }}
                         {{ $appt->status === 'pending'   ? 'bg-yellow-100 text-yellow-700' : '' }}
+                        {{ $appt->status === 'arrived'   ? 'bg-blue-100 text-blue-700' : '' }}
                         {{ $appt->status === 'completed' ? 'bg-blue-100 text-blue-700' : '' }}
                         {{ $appt->status === 'cancelled' ? 'bg-red-100 text-red-700' : '' }}">
-                        {{ $appt->status }}
+                        {{ __(ucfirst($appt->status)) }}
                     </span>
                 </div>
                 @empty

@@ -27,7 +27,12 @@
                         @endphp
                         <tr>
                             <td class="px-6 py-4 text-sm font-medium text-text-primary">{{ $req->patient->name }}</td>
-                            <td class="px-6 py-4 text-sm text-text-secondary">{{ $symptom }}</td>
+                            <td class="px-6 py-4 text-sm text-text-secondary">
+                                {{ $symptom }}
+                                @if($req->notes)
+                                    <span class="block text-xs text-text-muted">{{ $req->notes }}</span>
+                                @endif
+                            </td>
                             <td class="px-6 py-4 text-sm text-text-secondary">{{ $req->preferred_date?->format('d M Y') }}</td>
                             <td class="px-6 py-4 text-sm">
                                 <span class="capitalize px-2 py-0.5 rounded text-xs
@@ -47,14 +52,25 @@
                                                 value="{{ $req->preferred_date->format('Y-m-d') }}T09:00"
                                                 class="block rounded-md border-gray-300 shadow-sm sm:text-sm">
                                         </div>
+                                        <label class="block text-xs text-text-secondary">
+                                            {{ __('Secretary Comment') }}
+                                            <textarea name="secretary_comment" rows="1" class="block rounded-md border-gray-300 shadow-sm sm:text-sm" placeholder="{{ __('Optional') }}"></textarea>
+                                        </label>
                                         <button class="text-success hover:underline">{{ __('Approve') }}</button>
                                     </form>
-                                    <form action="{{ route('secretary.clinic-requests.reject', $req) }}" method="POST" class="inline" onsubmit="return confirm('Reject this clinic request?')">
+                                    <form action="{{ route('secretary.clinic-requests.reject', $req) }}" method="POST" class="inline-flex items-end gap-2" onsubmit="return confirm('Reject this clinic request?')">
                                         @csrf
+                                        <label class="block text-xs text-text-secondary">
+                                            {{ __('Secretary Comment') }}
+                                            <textarea name="secretary_comment" rows="1" class="block rounded-md border-gray-300 shadow-sm sm:text-sm" placeholder="{{ __('Optional') }}"></textarea>
+                                        </label>
                                         <button class="text-danger hover:underline">{{ __('Reject') }}</button>
                                     </form>
                                 @else
                                     <span class="text-xs text-gray-400">{{ $req->reviewedBy?->name ?? '—' }}</span>
+                                    @if($req->secretary_comment)
+                                        <span class="block text-xs text-text-secondary">{{ $req->secretary_comment }}</span>
+                                    @endif
                                 @endif
                             </td>
                         </tr>

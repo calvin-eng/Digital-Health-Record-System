@@ -23,7 +23,7 @@ class MilestoneDue extends Notification
 
     public function toArray($notifiable): array
     {
-        $label = $this->category === 'vitamin_a' ? 'Vitamin A' : 'Deworming';
+        $label = $this->category === 'vitamin_a' ? 'Vitamini A' : 'dawa ya minyoo';
         $dueDate = $this->child->dob->copy()->addMonths($this->milestoneMonth);
 
         return [
@@ -33,8 +33,8 @@ class MilestoneDue extends Notification
             'milestone_category' => $this->category,
             'milestone_month' => $this->milestoneMonth,
             'due_date' => $dueDate->toDateString(),
-            'message' => "{$this->child->name} is due for {$label} ({$this->milestoneMonth} months) on "
-                                    .$dueDate->format('d M Y'),
+            'message' => $this->child->name.' anapaswa kupata '.$label.' (miezi '
+                                    .$this->milestoneMonth.') tarehe '.$dueDate->format('d M Y').'.',
         ];
     }
 }

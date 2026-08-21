@@ -24,8 +24,20 @@ class AppointmentReminder extends Notification
             'appointment_id' => $this->appointment->id,
             'patient_name'   => $this->appointment->patient->name,
             'scheduled_at'   => $this->appointment->scheduled_at->toDateTimeString(),
-            'message'        => "Upcoming appointment for {$this->appointment->patient->name} on "
-                                . $this->appointment->scheduled_at->format('d M Y, H:i'),
+            'message'        => 'Kumbusho: una '.$this->appointmentTypeLabel().' tarehe '
+                                .$this->appointment->scheduled_at->format('d M Y').' saa '
+                                .$this->appointment->scheduled_at->format('H:i').'.',
         ];
+    }
+
+    private function appointmentTypeLabel(): string
+    {
+        return match ($this->appointment->type) {
+            'antenatal' => 'miadi ya kliniki ya wajawazito',
+            'postnatal' => 'miadi ya kliniki baada ya kujifungua',
+            'vaccination' => 'miadi ya kliniki ya mtoto',
+            'consultation' => 'miadi ya ushauri wa afya',
+            default => 'miadi',
+        };
     }
 }

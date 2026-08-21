@@ -54,6 +54,77 @@ class MaternalProgressService
         return $this->nextAntenatalVisitDate($patient);
     }
 
+    /**
+     * Return selectable next-visit checkpoints from the configured maternal
+     * schedule. Values are stable machine keys used on visit suggestions.
+     */
+    public function nextVisitOptions(Patient $patient, string $visitType, ?int $currentSequence = null): array
+    {
+        if ($visitType === 'antenatal') {
+            $maxWeeks = (int) $patient->maternalRecords()
+                ->where('visit_type', 'antenatal')
+                ->whereNotNull('gestation_weeks')
+                ->max('gestation_weeks');
+
+            return collect(Config::get('maternal-schedule.antenatal.checkpoint_weeks', []))
+                ->filter(fn ($week) => (int) $week > $maxWeeks)
+                ->values()
+                ->map(fn ($week, $index) => [
+                    'value' => 'week:'.(int) $week,
+                    'label' => (int) $week.' '.__('weeks'),
+                    'sequence' => $index + 1,
+                    'date' => now()->startOfDay()->addWeeks((int) $week - $maxWeeks),
+                ])
+                ->values()
+                ->all();
+        }
+
+        if ($visitType !== 'postnatal') {
+            return [];
+        }
+
+        $earliestDob = $patient->children()->orderBy('dob')->value('dob');
+        if ($earliestDob === null) {
+            return [];
+        }
+
+        $anchor = Carbon::parse($earliestDob);
+        $today = now()->startOfDay();
+
+        return collect(Config::get('maternal-schedule.postnatal.postnatal_offsets_days', []))
+            ->values()
+            ->map(fn ($offset, $index) => [
+                'value' => 'day:'.(int) $offset,
+                'label' => __('Visit').' '.($index + 1).' - '.(int) $offset.' '.__('days'),
+                'sequence' => $index + 1,
+                'date' => $anchor->copy()->addDays((int) $offset),
+            ])
+            ->filter(fn ($option) => $currentSequence === null || $option['sequence'] > $currentSequence)
+            ->filter(fn ($option) => $option['date']->gt($today))
+            ->values()
+            ->all();
+    }
+
+    public function isFinalVisit(Patient $patient, string $visitType, int $currentSequence): bool
+    {
+        if ($visitType === 'postnatal') {
+            return $patient->children()->exists()
+                && $currentSequence >= count(Config::get('maternal-schedule.postnatal.postnatal_offsets_days', []));
+        }
+
+        if ($visitType === 'antenatal') {
+            $maxWeeks = (int) $patient->maternalRecords()
+                ->where('visit_type', 'antenatal')
+                ->whereNotNull('gestation_weeks')
+                ->max('gestation_weeks');
+            $finalCheckpoint = (int) collect(Config::get('maternal-schedule.antenatal.checkpoint_weeks', []))->max();
+
+            return $finalCheckpoint > 0 && $maxWeeks >= $finalCheckpoint;
+        }
+
+        return false;
+    }
+
     private function nextAntenatalVisitDate(Patient $patient): ?Carbon
     {
         $maxWeeks = (int) $patient->maternalRecords()

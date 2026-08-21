@@ -12,6 +12,7 @@
                 <option value="">{{ __('All statuses') }}</option>
                 <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>{{ __('Pending') }}</option>
                 <option value="confirmed" {{ request('status') === 'confirmed' ? 'selected' : '' }}>{{ __('Confirmed') }}</option>
+                <option value="arrived" {{ request('status') === 'arrived' ? 'selected' : '' }}>{{ __('Arrived') }}</option>
                 <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>{{ __('Completed') }}</option>
                 <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>{{ __('Cancelled') }}</option>
             </select>

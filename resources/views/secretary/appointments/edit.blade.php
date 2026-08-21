@@ -67,14 +67,20 @@
                         <select name="status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">
                             <option value="pending"   {{ old('status', $appointment->status) === 'pending'   ? 'selected' : '' }}>Pending</option>
                             <option value="confirmed" {{ old('status', $appointment->status) === 'confirmed' ? 'selected' : '' }}>Confirmed</option>
-                            <option value="completed" {{ old('status', $appointment->status) === 'completed' ? 'selected' : '' }}>Completed</option>
                             <option value="cancelled" {{ old('status', $appointment->status) === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Notes</label>
-                        <textarea name="notes" rows="2" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">{{ old('notes', $appointment->notes) }}</textarea>
+                        <label class="block text-sm font-medium text-gray-700">{{ __('Notes (English)') }}</label>
+                        <textarea name="notes_en" rows="2" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">{{ old('notes_en', $appointment->notes_en) }}</textarea>
                     </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">{{ __('Notes (Swahili)') }}</label>
+                        <textarea name="notes_sw" rows="2" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">{{ old('notes_sw', $appointment->notes_sw) }}</textarea>
+                    </div>
+                    @if($appointment->notes && ! $appointment->notes_en && ! $appointment->notes_sw)
+                        <p class="text-xs text-text-secondary">{{ __('Legacy Note') }}: {{ $appointment->notes }}</p>
+                    @endif
                     <div class="flex justify-end gap-3">
                         <a href="{{ route('secretary.appointments.index') }}" class="px-4 py-2 text-sm text-gray-800 bg-gray-200 hover:bg-gray-300 rounded-md dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-gray-100">Cancel</a>
                         <button type="submit" class="px-4 py-2 text-sm text-white bg-blue-600 hover:bg-blue-700 rounded-md dark:bg-blue-500 dark:hover:bg-blue-600">Update Appointment</button>

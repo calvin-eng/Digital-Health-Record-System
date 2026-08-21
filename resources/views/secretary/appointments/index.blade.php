@@ -2,6 +2,7 @@
     <x-slot:sidebarLinks>@include('partials.sidebar-secretary')</x-slot:sidebarLinks>
     @section('page-title', __('Appointments'))
     <x-slot name="header">
+        <a href="{{ request()->fullUrl() }}" class="text-text-secondary px-4 py-2 text-sm hover:underline">{{ __('Refresh') }}</a>
         <a href="{{ route('secretary.appointments.create') }}"
            class="bg-primary text-white px-4 py-2 rounded-md text-sm hover:bg-primary-dark">+ {{ __('Appointments') }}</a>
     </x-slot>
@@ -35,17 +36,22 @@
                                 <span class="capitalize px-2 py-0.5 rounded text-xs
                                     {{ $appt->status === 'confirmed' ? 'bg-success-bg text-success' : '' }}
                                     {{ $appt->status === 'pending'   ? 'bg-warning-bg text-warning' : '' }}
+                                    {{ $appt->status === 'arrived'   ? 'bg-info-bg text-info' : '' }}
                                     {{ $appt->status === 'completed' ? 'bg-info-bg text-info' : '' }}
                                     {{ $appt->status === 'cancelled' ? 'bg-danger-bg text-danger' : '' }}">
-                                    {{ $appt->status }}
+                                    {{ __(ucfirst($appt->status)) }}
                                 </span>
                             </td>
                             <td class="px-6 py-4 text-sm space-x-2">
-                                <a href="{{ route('secretary.appointments.edit', $appt) }}" class="text-text-secondary hover:underline">{{ __('Edit') }}</a>
-                                <form action="{{ route('secretary.appointments.destroy', $appt) }}" method="POST" class="inline" onsubmit="return confirm('Remove this appointment?')">
-                                    @csrf @method('DELETE')
-                                    <button class="text-danger hover:underline">{{ __('Delete') }}</button>
-                                </form>
+                                 @if($appt->isArrived())
+                                     <span class="text-xs text-text-muted">{{ __('Read-only') }}</span>
+                                 @else
+                                     <a href="{{ route('secretary.appointments.edit', $appt) }}" class="text-text-secondary hover:underline">{{ __('Edit') }}</a>
+                                     <form action="{{ route('secretary.appointments.destroy', $appt) }}" method="POST" class="inline" onsubmit="return confirm('Remove this appointment?')">
+                                         @csrf @method('DELETE')
+                                         <button class="text-danger hover:underline">{{ __('Delete') }}</button>
+                                     </form>
+                                 @endif
                             </td>
                         </tr>
                         @empty

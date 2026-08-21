@@ -21,7 +21,7 @@ class MaternalVisitSuggestion extends Model
 
     protected $fillable = [
         'patient_id', 'suggested_by', 'visit_type', 'suggested_date',
-        'reason', 'status', 'reviewed_by', 'resulting_appointment_id',
+        'reason', 'next_visit_interval', 'visit_sequence', 'source_appointment_id', 'status', 'reviewed_by', 'resulting_appointment_id',
     ];
 
     protected function casts(): array
@@ -49,6 +49,11 @@ class MaternalVisitSuggestion extends Model
         return $this->belongsTo(Appointment::class, 'resulting_appointment_id');
     }
 
+    public function sourceAppointment()
+    {
+        return $this->belongsTo(Appointment::class, 'source_appointment_id');
+    }
+
     public function isPending(): bool
     {
         return $this->status === 'pending';
@@ -62,5 +67,16 @@ class MaternalVisitSuggestion extends Model
     public function isRejected(): bool
     {
         return $this->status === 'rejected';
+    }
+
+    public function nextVisitIntervalLabel(): ?string
+    {
+        if (! $this->next_visit_interval) {
+            return null;
+        }
+
+        [$unit, $value] = array_pad(explode(':', $this->next_visit_interval, 2), 2, null);
+
+        return $unit && $value ? $value.' '.__($unit === 'week' ? 'weeks' : 'days') : $this->next_visit_interval;
     }
 }
